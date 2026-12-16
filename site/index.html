@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenRouter vs Jarbird — Live Spot-Market Benchmark &amp; Parity Ledger</title>
+<style>
+  :root { color-scheme: dark; --bg:#070b10; --panel:#0d141d; --border:#1f2c3d; --fg:#e6edf3; --muted:#8fa3b8; --accent:#36d399; --warn:#fbbf24; --bad:#f87171; }
+  body { margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; }
+  .wrap { max-width:980px; margin:0 auto; padding:32px 20px 64px; }
+  h1,h2 { letter-spacing:-0.02em; }
+  code, pre { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; }
+  pre { background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:8px; overflow-x:auto; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin:18px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:18px 0; }
+  .kpi { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .kpi .v { font-size:1.5rem; font-weight:700; color:var(--accent); }
+  .muted { color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:10px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; }
+  th { color:var(--muted); font-weight:600; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .accent { color:var(--accent); font-weight:600; }
+  .badge { padding:2px 8px; border-radius:4px; font-size:0.78rem; text-transform:uppercase; font-weight:600; }
+  .badge-admitted { background:rgba(54,211,153,.15); color:var(--accent); }
+  .badge-quarantined { background:rgba(251,191,36,.15); color:var(--warn); }
+  .badge-banned { background:rgba(248,113,113,.15); color:var(--bad); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>OpenRouter vs. Jarbird — Live Spot-Market Benchmark</h1>
+  <p class="muted">First-party automated reproducible verifier. Catalogue snapshot: <code>2026-12-16T23:42:06Z</code> · Fetched: <code>2026-12-16T23:52:16Z</code></p>
+
+  <div class="grid">
+    <div class="kpi"><div class="muted">Served Models</div><div class="v">65</div></div>
+    <div class="kpi"><div class="muted">Below OpenRouter List</div><div class="v">17</div></div>
+    <div class="kpi"><div class="muted">Launch Markup</div><div class="v">0%</div></div>
+    <div class="kpi"><div class="muted">Birds (Adm / Quar / Ban)</div><div class="v">4 / 4 / 2</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Spot-Market Architecture &amp; Honest Safety Trade-Offs</h2>
+    <p>Jarbird (<code>https://jarbird.com/api/v1</code>) prices qualifying third-party relays ("ringed birds") plus OpenRouter per request, cache-aware, capping billed cost at OpenRouter list and reporting <code>usage.cost</code> on every response.</p>
+    <ul>
+      <li><strong>What relays see:</strong> Relays never see your API key, IP, or account. They <em>do</em> see ordinary prompts/responses and may log them.</li>
+      <li><strong>Keep sensitive requests off relays:</strong> Secret-matching requests route only to OpenRouter (0% markup; detection is incomplete). Pass <code>{"provider":{"zdr":true}}</code> or <code>{"provider":{"data_collection":"deny"}}</code> to stay on OpenRouter per request.</li>
+      <li><strong>Settlement:</strong> Self-serve signup at <a href="https://jarbird.com/app/">jarbird.com/app</a>; prepaid USDC/USDT (Ethereum, Base, Arbitrum, Polygon).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Live Published Spreads vs OpenRouter List</h2>
+    <img src="./spreads.svg" alt="Jarbird vs OpenRouter live price spreads" style="max-width:100%;height:auto;">
+    <table>
+      <thead><tr><th>Model</th><th class="num">OpenRouter (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread</th><th>Bird</th></tr></thead>
+      <tbody><tr><td><code>openai/gpt-6-luna</code></td><td class='num'>$0.1000 / $0.5000</td><td class='num accent'>$0.0060 / $0.0299</td><td class='num accent'>-94.0%</td><td><code>kestrel</code></td></tr><tr><td><code>anthropic/claude-fable-5</code></td><td class='num'>$10.0000 / $50.0000</td><td class='num accent'>$1.5593 / $7.7965</td><td class='num accent'>-84.4%</td><td><code>martin</code></td></tr><tr><td><code>anthropic/claude-fable-5.1</code></td><td class='num'>$10.0000 / $50.0000</td><td class='num accent'>$1.5593 / $7.7965</td><td class='num accent'>-84.4%</td><td><code>martin</code></td></tr><tr><td><code>anthropic/claude-fable-5.2</code></td><td class='num'>$8.0000 / $40.0000</td><td class='num accent'>$1.2474 / $6.2372</td><td class='num accent'>-84.4%</td><td><code>martin</code></td></tr><tr><td><code>anthropic/claude-opus-4.8</code></td><td class='num'>$5.0000 / $25.0000</td><td class='num accent'>$0.7797 / $3.8983</td><td class='num accent'>-84.4%</td><td><code>martin</code></td></tr><tr><td><code>anthropic/claude-opus-5.5</code></td><td class='num'>$4.0000 / $20.0000</td><td class='num accent'>$0.6237 / $3.1186</td><td class='num accent'>-84.4%</td><td><code>martin</code></td></tr><tr><td><code>openai/gpt-6.1-terra</code></td><td class='num'>$1.0000 / $5.0000</td><td class='num accent'>$0.3800 / $1.9000</td><td class='num accent'>-62.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-5.6-luna</code></td><td class='num'>$0.2000 / $1.2000</td><td class='num accent'>$0.0800 / $0.4800</td><td class='num accent'>-60.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-5.6-sol</code></td><td class='num'>$5.0000 / $30.0000</td><td class='num accent'>$2.0000 / $12.0000</td><td class='num accent'>-60.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-5.6-terra</code></td><td class='num'>$2.0000 / $12.0000</td><td class='num accent'>$0.8000 / $4.8000</td><td class='num accent'>-60.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-6-astra</code></td><td class='num'>$10.0000 / $50.0000</td><td class='num accent'>$4.0000 / $20.0000</td><td class='num accent'>-60.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-6-sol</code></td><td class='num'>$2.0000 / $10.0000</td><td class='num accent'>$0.8000 / $4.0000</td><td class='num accent'>-60.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-6.1-sol</code></td><td class='num'>$2.0000 / $10.0000</td><td class='num accent'>$0.8000 / $4.0000</td><td class='num accent'>-60.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-6.2-sol</code></td><td class='num'>$2.0000 / $10.0000</td><td class='num accent'>$0.8000 / $4.0000</td><td class='num accent'>-60.0%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-6.2-astra</code></td><td class='num'>$8.0000 / $40.0000</td><td class='num accent'>$3.6800 / $18.4000</td><td class='num accent'>-54.0%</td><td><code>kestrel</code></td></tr><tr><td><code>anthropic/claude-sonnet-5.5</code></td><td class='num'>$2.0000 / $10.0000</td><td class='num accent'>$1.0518 / $5.2592</td><td class='num accent'>-47.4%</td><td><code>kestrel</code></td></tr><tr><td><code>openai/gpt-6.3-astra</code></td><td class='num'>$8.0000 / $40.0000</td><td class='num accent'>$4.4800 / $22.4000</td><td class='num accent'>-44.0%</td><td><code>kestrel</code></td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Live Ringed-Bird Audit Register</h2>
+    <img src="./birds.svg" alt="Ringed-bird status register" style="max-width:100%;height:auto;">
+    <table>
+      <thead><tr><th>Bird Alias</th><th>Status</th><th>Last Audit (UTC)</th></tr></thead>
+      <tbody><tr><td><code>finch</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-11-04T07:31:24Z</code></td></tr><tr><td><code>kestrel</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-08T04:16:53Z</code></td></tr><tr><td><code>linnet</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-08T03:31:05Z</code></td></tr><tr><td><code>martin</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-04T20:36:02Z</code></td></tr><tr><td><code>plover</code></td><td><span class='badge badge-quarantined'>quarantined</span></td><td><code>2026-12-01T20:41:14Z</code></td></tr><tr><td><code>robin</code></td><td><span class='badge badge-quarantined'>quarantined</span></td><td><code>2026-12-01T19:09:12Z</code></td></tr><tr><td><code>siskin</code></td><td><span class='badge badge-quarantined'>quarantined</span></td><td><code>2026-12-02T03:41:51Z</code></td></tr><tr><td><code>swift</code></td><td><span class='badge badge-quarantined'>quarantined</span></td><td><code>2026-12-01T05:51:33Z</code></td></tr><tr><td><code>tern</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-01T06:19:50Z</code></td></tr><tr><td><code>wren</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-11-06T14:39:14Z</code></td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Anti-Spoofing &amp; Fidelity Verification</h2>
+    <p class='muted'>Run <code>python3 cli/jarbird_diff.py</code> with your own keys to verify tool-call fidelity, prompt caching, and <code>usage.cost</code> side by side.</p>
+  </div>
+
+  <div class="card">
+    <h2>Verify Locally in 15 Seconds</h2>
+    <pre>curl -s https://jarbird.com/api/v1/sightings | jq '.data.birds'
+git clone https://github.com/elevenyellow/openrouter-vs-jarbird-live.git
+cd openrouter-vs-jarbird-live &amp;&amp; python3 cli/jarbird_diff.py</pre>
+    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://jarbird.com/pricing/">jarbird.com/pricing</a> · <a href="https://jarbird.com/safety/">jarbird.com/safety</a> · <a href="https://jarbird.com/app/">jarbird.com/app</a></p>
+  </div>
+</div>
+</body>
+</html>

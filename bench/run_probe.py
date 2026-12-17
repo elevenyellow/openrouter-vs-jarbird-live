@@ -199,7 +199,7 @@ def run_live_anti_spoofing_suite(or_key: str, jb_key: str) -> list[dict[str, Any
                     },
                 }
             ],
-            "tool_choice": "required",
+            "tool_choice": "auto",
         }
 
         for endpoint_name, url, key in [
@@ -413,6 +413,25 @@ def build_birds_svg(snapshot: dict[str, Any]) -> str:
 
 
 def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | None) -> str:
+    flagship_ids = [
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-6.1-sol",
+        "openai/gpt-6.1-terra",
+    ]
+    by_id = {r["id"]: r for r in snapshot["models"]}
+    flagship_lines = [
+        "| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |",
+        "|---|---:|---:|---:|---|",
+    ]
+    for fid in flagship_ids:
+        r = by_id.get(fid)
+        if r:
+            flagship_lines.append(
+                f"| `{r['id']}` | `${r['or_in_per_1m']:.4f}` / `${r['or_out_per_1m']:.4f}` | "
+                f"`${r['jb_in_per_1m']:.4f}` / `${r['jb_out_per_1m']:.4f}` | **-{r['savings_pct']:.1f}%** | `{r['best_bird']}` |"
+            )
+
     top_rows = [r for r in snapshot["models"] if r["savings_pct"] > 0][:20]
     table_lines = [
         "| Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |",
@@ -459,6 +478,10 @@ Just like AWS Spot vs. On-Demand:
 - **Jarbird treats every relay as untrusted:** Relays never see your API key, IP address, or account. Relays **do** see ordinary prompts/responses and may log them. Secret-matching requests automatically route only to `openrouter` (`0%` markup), and passing `{{"provider":{{"zdr":true}}}}` or `{{"provider":{{"data_collection":"deny"}}}}` forces any request off relays entirely. Secret detection is incomplete; client-side tool-permission enforcement still applies. Relay operator identities remain private behind permanent bird aliases.
 
 ---
+
+## Flagship Models Snapshot (Snapshot: `{snapshot['prices_as_of']}`)
+
+{chr(10).join(flagship_lines)}
 
 ## Live Catalogue Spreads (Snapshot: `{snapshot['prices_as_of']}`)
 
@@ -517,6 +540,26 @@ python3 cli/jarbird_diff.py --model anthropic/claude-sonnet-5.5
 
 
 def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | None) -> str:
+    flagship_ids = [
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.5",
+        "openai/gpt-6.1-sol",
+        "openai/gpt-6.1-terra",
+    ]
+    by_id = {r["id"]: r for r in snapshot["models"]}
+    flagship_html = []
+    for fid in flagship_ids:
+        r = by_id.get(fid)
+        if r:
+            flagship_html.append(
+                "<tr>"
+                f"<td><code>{html.escape(r['id'])}</code></td>"
+                f"<td class='num'>${r['or_in_per_1m']:.4f} / ${r['or_out_per_1m']:.4f}</td>"
+                f"<td class='num accent'>${r['jb_in_per_1m']:.4f} / ${r['jb_out_per_1m']:.4f}</td>"
+                f"<td class='num accent'>-{r['savings_pct']:.1f}%</td>"
+                f"<td><code>{html.escape(r['best_bird'])}</code></td>"
+                "</tr>"
+            )
     top_rows = [r for r in snapshot["models"] if r["savings_pct"] > 0][:25]
     row_html = []
     for r in top_rows:
@@ -609,6 +652,14 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
       <li><strong>Keep sensitive requests off relays:</strong> Secret-matching requests route only to OpenRouter (0% markup; detection is incomplete). Pass <code>{{"provider":{{"zdr":true}}}}</code> or <code>{{"provider":{{"data_collection":"deny"}}}}</code> to stay on OpenRouter per request.</li>
       <li><strong>Settlement:</strong> Self-serve signup at <a href="https://jarbird.com/app/">jarbird.com/app</a>; prepaid USDC/USDT (Ethereum, Base, Arbitrum, Polygon).</li>
     </ul>
+  </div>
+
+  <div class="card">
+    <h2>Flagship Models Snapshot</h2>
+    <table>
+      <thead><tr><th>Model</th><th class="num">OpenRouter (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread</th><th>Bird</th></tr></thead>
+      <tbody>{''.join(flagship_html)}</tbody>
+    </table>
   </div>
 
   <div class="card">

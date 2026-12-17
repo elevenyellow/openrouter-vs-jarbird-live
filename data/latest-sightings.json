@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-17T16:11:15Z",
-  "prices_as_of": "2026-12-17T16:03:35Z",
+  "fetched_at": "2026-12-17T17:11:15Z",
+  "prices_as_of": "2026-12-17T17:03:35Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -60,7 +60,7 @@
     "banned": 2
   },
   "models_total": 65,
-  "models_cheaper_than_openrouter": 19,
+  "models_cheaper_than_openrouter": 20,
   "models": [
     {
       "id": "openai/gpt-6-luna",
@@ -164,8 +164,8 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 0.539,
-      "jb_out_per_1m": 2.6951,
+      "jb_in_per_1m": 0.5401,
+      "jb_out_per_1m": 2.7006,
       "jb_cache_read_per_1m": 0.027,
       "best_bird": "kestrel",
       "savings_pct": 73.0
@@ -226,7 +226,7 @@
       "or_cache_read_per_1m": 0.1,
       "jb_in_per_1m": 0.8,
       "jb_out_per_1m": 4.0,
-      "jb_cache_read_per_1m": 0.0399,
+      "jb_cache_read_per_1m": 0.04,
       "best_bird": "kestrel",
       "savings_pct": 60.0
     },
@@ -238,7 +238,7 @@
       "or_cache_read_per_1m": 0.4,
       "jb_in_per_1m": 3.68,
       "jb_out_per_1m": 18.4,
-      "jb_cache_read_per_1m": 0.1841,
+      "jb_cache_read_per_1m": 0.1839,
       "best_bird": "kestrel",
       "savings_pct": 54.0
     },
@@ -248,11 +248,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 1.0709,
-      "jb_out_per_1m": 5.3545,
-      "jb_cache_read_per_1m": 0.0535,
+      "jb_in_per_1m": 1.0097,
+      "jb_out_per_1m": 5.0486,
+      "jb_cache_read_per_1m": 0.0505,
       "best_bird": "kestrel",
-      "savings_pct": 46.5
+      "savings_pct": 49.5
     },
     {
       "id": "anthropic/claude-haiku-5.5",
@@ -260,11 +260,11 @@
       "or_in_per_1m": 0.1,
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.0537,
-      "jb_out_per_1m": 0.2685,
-      "jb_cache_read_per_1m": 0.0054,
+      "jb_in_per_1m": 0.0507,
+      "jb_out_per_1m": 0.2534,
+      "jb_cache_read_per_1m": 0.0051,
       "best_bird": "kestrel",
-      "savings_pct": 46.3
+      "savings_pct": 49.3
     },
     {
       "id": "openai/gpt-6.3-astra",
@@ -289,6 +289,18 @@
       "jb_cache_read_per_1m": 0.4895,
       "best_bird": "kestrel",
       "savings_pct": 2.1
+    },
+    {
+      "id": "anthropic/claude-sonnet-5",
+      "name": "Anthropic: Claude Sonnet 5",
+      "or_in_per_1m": 2.0,
+      "or_out_per_1m": 10.0,
+      "or_cache_read_per_1m": 0.2,
+      "jb_in_per_1m": 1.96,
+      "jb_out_per_1m": 9.8,
+      "jb_cache_read_per_1m": 0.196,
+      "best_bird": "kestrel",
+      "savings_pct": 2.0
     },
     {
       "id": "anthropic/claude-fable-5.1:batch",
@@ -420,18 +432,6 @@
       "jb_out_per_1m": 12.5,
       "jb_cache_read_per_1m": 0.25,
       "best_bird": "openrouter",
-      "savings_pct": 0.0
-    },
-    {
-      "id": "anthropic/claude-sonnet-5",
-      "name": "Anthropic: Claude Sonnet 5",
-      "or_in_per_1m": 2.0,
-      "or_out_per_1m": 10.0,
-      "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 2.0,
-      "jb_out_per_1m": 10.0,
-      "jb_cache_read_per_1m": 0.2,
-      "best_bird": "kestrel",
       "savings_pct": 0.0
     },
     {

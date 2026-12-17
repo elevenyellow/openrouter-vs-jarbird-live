@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-17T14:11:14Z",
-  "prices_as_of": "2026-12-17T14:03:35Z",
+  "fetched_at": "2026-12-17T15:11:14Z",
+  "prices_as_of": "2026-12-17T15:03:35Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -140,11 +140,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 0.5364,
-      "jb_out_per_1m": 2.6819,
-      "jb_cache_read_per_1m": 0.0268,
+      "jb_in_per_1m": 0.5377,
+      "jb_out_per_1m": 2.6885,
+      "jb_cache_read_per_1m": 0.0269,
       "best_bird": "kestrel",
-      "savings_pct": 73.2
+      "savings_pct": 73.1
     },
     {
       "id": "openai/gpt-6.1-terra",
@@ -202,7 +202,7 @@
       "or_cache_read_per_1m": 0.1,
       "jb_in_per_1m": 0.8,
       "jb_out_per_1m": 4.0,
-      "jb_cache_read_per_1m": 0.04,
+      "jb_cache_read_per_1m": 0.0402,
       "best_bird": "kestrel",
       "savings_pct": 60.0
     },
@@ -224,11 +224,11 @@
       "or_in_per_1m": 0.1,
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.05,
-      "jb_out_per_1m": 0.25,
-      "jb_cache_read_per_1m": 0.005,
+      "jb_in_per_1m": 0.048,
+      "jb_out_per_1m": 0.24,
+      "jb_cache_read_per_1m": 0.0048,
       "best_bird": "kestrel",
-      "savings_pct": 50.0
+      "savings_pct": 52.0
     },
     {
       "id": "openai/gpt-6-astra",
@@ -248,8 +248,8 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 1.1121,
-      "jb_out_per_1m": 5.5606,
+      "jb_in_per_1m": 1.1126,
+      "jb_out_per_1m": 5.5632,
       "jb_cache_read_per_1m": 0.0556,
       "best_bird": "kestrel",
       "savings_pct": 44.4
@@ -261,7 +261,7 @@
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0557,
-      "jb_out_per_1m": 0.2786,
+      "jb_out_per_1m": 0.2787,
       "jb_cache_read_per_1m": 0.0056,
       "best_bird": "kestrel",
       "savings_pct": 44.3

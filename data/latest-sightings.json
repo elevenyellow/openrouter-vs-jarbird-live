@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-17T17:11:15Z",
-  "prices_as_of": "2026-12-17T17:03:35Z",
+  "fetched_at": "2026-12-17T18:11:16Z",
+  "prices_as_of": "2026-12-17T18:03:35Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -164,11 +164,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 0.5401,
-      "jb_out_per_1m": 2.7006,
-      "jb_cache_read_per_1m": 0.027,
+      "jb_in_per_1m": 0.5411,
+      "jb_out_per_1m": 2.7056,
+      "jb_cache_read_per_1m": 0.0271,
       "best_bird": "kestrel",
-      "savings_pct": 73.0
+      "savings_pct": 72.9
     },
     {
       "id": "openai/gpt-6.1-terra",
@@ -226,7 +226,7 @@
       "or_cache_read_per_1m": 0.1,
       "jb_in_per_1m": 0.8,
       "jb_out_per_1m": 4.0,
-      "jb_cache_read_per_1m": 0.04,
+      "jb_cache_read_per_1m": 0.0401,
       "best_bird": "kestrel",
       "savings_pct": 60.0
     },
@@ -238,7 +238,7 @@
       "or_cache_read_per_1m": 0.4,
       "jb_in_per_1m": 3.68,
       "jb_out_per_1m": 18.4,
-      "jb_cache_read_per_1m": 0.1839,
+      "jb_cache_read_per_1m": 0.1838,
       "best_bird": "kestrel",
       "savings_pct": 54.0
     },
@@ -248,11 +248,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 1.0097,
-      "jb_out_per_1m": 5.0486,
-      "jb_cache_read_per_1m": 0.0505,
+      "jb_in_per_1m": 1.0121,
+      "jb_out_per_1m": 5.0603,
+      "jb_cache_read_per_1m": 0.0506,
       "best_bird": "kestrel",
-      "savings_pct": 49.5
+      "savings_pct": 49.4
     },
     {
       "id": "anthropic/claude-haiku-5.5",
@@ -260,11 +260,11 @@
       "or_in_per_1m": 0.1,
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.0507,
-      "jb_out_per_1m": 0.2534,
+      "jb_in_per_1m": 0.0508,
+      "jb_out_per_1m": 0.2539,
       "jb_cache_read_per_1m": 0.0051,
       "best_bird": "kestrel",
-      "savings_pct": 49.3
+      "savings_pct": 49.2
     },
     {
       "id": "openai/gpt-6.3-astra",
@@ -296,11 +296,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 1.96,
-      "jb_out_per_1m": 9.8,
-      "jb_cache_read_per_1m": 0.196,
+      "jb_in_per_1m": 1.958,
+      "jb_out_per_1m": 9.79,
+      "jb_cache_read_per_1m": 0.1958,
       "best_bird": "kestrel",
-      "savings_pct": 2.0
+      "savings_pct": 2.1
     },
     {
       "id": "anthropic/claude-fable-5.1:batch",

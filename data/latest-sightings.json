@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T06:49:37Z",
-  "prices_as_of": "2026-12-18T06:45:49Z",
+  "fetched_at": "2026-12-18T07:16:14Z",
+  "prices_as_of": "2026-12-18T07:02:42Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -142,7 +142,7 @@
       "or_cache_read_per_1m": 0.02,
       "jb_in_per_1m": 0.0594,
       "jb_out_per_1m": 0.3564,
-      "jb_cache_read_per_1m": 0.0059,
+      "jb_cache_read_per_1m": 0.006,
       "best_bird": "kestrel",
       "savings_pct": 70.3
     },
@@ -219,13 +219,25 @@
       "savings_pct": 60.0
     },
     {
+      "id": "anthropic/claude-sonnet-5.5",
+      "name": "Anthropic: Claude Sonnet 5.5",
+      "or_in_per_1m": 2.0,
+      "or_out_per_1m": 10.0,
+      "or_cache_read_per_1m": 0.1,
+      "jb_in_per_1m": 0.9109,
+      "jb_out_per_1m": 4.5543,
+      "jb_cache_read_per_1m": 0.0455,
+      "best_bird": "kestrel",
+      "savings_pct": 54.5
+    },
+    {
       "id": "anthropic/claude-haiku-5.5",
       "name": "Anthropic: Claude Haiku 5.5",
       "or_in_per_1m": 0.1,
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0485,
-      "jb_out_per_1m": 0.2423,
+      "jb_out_per_1m": 0.2425,
       "jb_cache_read_per_1m": 0.0048,
       "best_bird": "kestrel",
       "savings_pct": 51.5
@@ -241,18 +253,6 @@
       "jb_cache_read_per_1m": 0.5356,
       "best_bird": "kestrel",
       "savings_pct": 46.4
-    },
-    {
-      "id": "anthropic/claude-sonnet-5.5",
-      "name": "Anthropic: Claude Sonnet 5.5",
-      "or_in_per_1m": 2.0,
-      "or_out_per_1m": 10.0,
-      "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 1.0982,
-      "jb_out_per_1m": 5.4911,
-      "jb_cache_read_per_1m": 0.0549,
-      "best_bird": "kestrel",
-      "savings_pct": 45.1
     },
     {
       "id": "openai/gpt-6.3-astra",
@@ -274,7 +274,7 @@
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0765,
       "jb_out_per_1m": 0.3824,
-      "jb_cache_read_per_1m": 0.0076,
+      "jb_cache_read_per_1m": 0.0077,
       "best_bird": "kestrel",
       "savings_pct": 23.5
     },

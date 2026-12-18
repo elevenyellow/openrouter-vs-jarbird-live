@@ -1,6 +1,6 @@
 # OpenRouter vs. Jarbird — Live Spot-Market Benchmark & Anti-Spoofing Verifier
 
-[![Jarbird vs OpenRouter Live Spreads](./assets/card-live-spreads-16x9.png)](https://jarbird.com/compare/)
+[![Jarbird Relay Audit CCTV](./assets/card-unhinged-cctv.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/)
 
 > **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand baseline) against [Jarbird](https://jarbird.com/compare/) (cache-aware meta-router). Every figure below comes from live public catalogue endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`) or SHA-256-checksummed `chat/completions` receipts.
 >

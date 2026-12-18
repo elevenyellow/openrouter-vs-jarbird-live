@@ -473,6 +473,22 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
 >
 > **[Compare live prices](https://jarbird.com/compare/) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup) · [Safety & privacy](https://jarbird.com/safety/) · [API docs](https://jarbird.com/docs/)**
 
+## 1-Line Terminal Overpayment Auditor (Zero Dependencies, No Keys Needed)
+
+Run a live spread audit against `GET https://jarbird.com/api/v1/sightings` (or parse your exported OpenRouter usage CSV 100% locally — reads zero API keys or env secrets):
+
+```bash
+# Python 3 (stdlib only)
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
+# Or estimate your own monthly OpenRouter spend or local CSV export:
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --spend 300
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
+
+# Node 20+ (zero dependencies)
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --spend 300 --plain
+```
+
 ## Why "AWS Spot vs. On-Demand" for LLM Inference?
 
 Jarbird is an OpenRouter-compatible `POST /api/v1/chat/completions` meta-router (`baseURL: https://jarbird.com/api/v1`, Anthropic `/v1/messages` not served) for **{snapshot['models_total']} `anthropic/*` and `openai/*` text models** at **`{snapshot['markup_rate']}%` launch markup**, capped never to exceed OpenRouter's list price, returning exact `provider`, `usage.cost`, and `usage.cost_details.baseline_cost` on every response. Fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10) — or test with no deposit via the daily starter balance pool when open on [jarbird.com/app/signup](https://jarbird.com/app/signup).

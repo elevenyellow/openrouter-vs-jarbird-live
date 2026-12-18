@@ -1,21 +1,36 @@
-# OpenRouter vs. Jarbird — Live Spot-Market Benchmark & Anti-Spoofing Verifier
+# OpenRouter vs. Jarbird — Live Spot-Market Benchmark & Terminal Cost Auditor
 
-[![Jarbird Relay Audit CCTV](./assets/card-unhinged-cctv.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/)
+[![Watch 13s Live Flagships Split-Flap Briefing — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
 
-> **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand baseline) against [Jarbird](https://jarbird.com/compare/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) (cache-aware meta-router). Every figure below comes from live public catalogue endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`) or SHA-256-checksummed `chat/completions` receipts.
+> **Watch the 13s split-flap briefing + interactive overpayment receipt generator:** [elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video) · **Read the live flagship teardown:** [Why You Are Still Paying $8/$40 for GPT-6.3 Astra & Claude Fable 5.2 (telegra.ph)](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)
 >
-> **[Compare live prices](https://jarbird.com/compare/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) · [Safety & privacy](https://jarbird.com/safety/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) · [API docs](https://jarbird.com/docs/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)**
+> **[Compare all 65 live models](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Safety & relay privacy](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [API docs](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)**
+
+**First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) (cache-aware meta-router, `0%` beta markup, capped at OpenRouter list). Every number below comes from live public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
+
+## Live Flagship Models Snapshot (Snapshot: `2026-12-18T09:27:44Z`)
+
+| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Cache Read (JB vs OR) | Spread |
+|---|---:|---:|---:|---:|
+| `openai/gpt-6.3-astra` | `$8.00` / `$40.00` | **`$4.80` / `$24.00`** | `$0.24` vs `$0.40` | **-40.0%** |
+| `openai/gpt-6.2-astra` | `$8.00` / `$40.00` | **`$3.20` / `$16.00`** | `$0.16` vs `$0.40` | **-60.0%** |
+| `openai/gpt-6.2-sol` | `$2.00` / `$10.00` | **`$0.80` / `$4.00`** | `$0.040` vs `$0.10` | **-60.0%** |
+| `anthropic/claude-fable-5.2` | `$8.00` / `$40.00` | **`$1.26` / `$6.31`** | `$0.032` vs `$0.20` | **-84.2%** |
+| `anthropic/claude-opus-5.5` | `$4.00` / `$20.00` | **`$0.63` / `$3.16`** | `$0.032` vs `$0.20` | **-84.2%** |
+| `anthropic/claude-sonnet-5.5` | `$2.00` / `$10.00` | **`$1.20` / `$6.02`** | `$0.060` vs `$0.10` | **-39.8%** |
+
+*Live published catalogue rates per 1M input/output tokens (`20 of 65` models below OpenRouter list at `0%` beta markup). Spot spreads move as relay liquidity shifts; billed cost never exceeds OpenRouter list.*
+
+---
 
 ## 1-Line Terminal Overpayment Auditor (Zero Dependencies, No Keys Needed)
 
-Run a live spread audit against `GET https://jarbird.com/api/v1/sightings` (or parse your exported OpenRouter usage CSV 100% locally — reads zero API keys or env secrets):
+Audit live `GET https://jarbird.com/api/v1/sightings` spreads — or parse your exported OpenRouter usage CSV 100% locally (reads zero API keys or env secrets):
 
 ```bash
 # Python 3 (stdlib only)
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
-# Audit GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2, Opus 5.5, or your local CSV export:
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --model openai/gpt-6.3-astra --spend 800
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --spend 300
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
 
 # Node 20+ (zero dependencies)
@@ -23,85 +38,58 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --model openai/gpt-6.2-astra --spend 800 --plain
 ```
 
-## Why "AWS Spot vs. On-Demand" for LLM Inference?
+## Scope, Privacy & Funding (Plain Truth)
 
-Jarbird is an OpenRouter-compatible `POST /api/v1/chat/completions` meta-router (`baseURL: https://jarbird.com/api/v1`, Anthropic `/v1/messages` not served) for **65 `anthropic/*` and `openai/*` text models** at **`0%` launch markup**, capped never to exceed OpenRouter's list price, returning exact `provider`, `usage.cost`, and `usage.cost_details.baseline_cost` on every response. Fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10) — or test with no deposit via the daily starter balance pool when open on [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6).
-
-Just like AWS Spot vs. On-Demand:
-- **Cheap spot relays trade compliance for price:** Third-party relays ("ringed birds") offer steep discounts (**20 of 65 models currently below OpenRouter list**) because they sit outside enterprise compliance rails.
-- **Jarbird treats every relay as untrusted:** Relays never see your API key, IP address, or account. Relays **do** see ordinary prompts/responses and may log them. Secret-matching requests automatically route only to `openrouter` (`0%` markup), and passing `{"provider":{"zdr":true}}` or `{"provider":{"data_collection":"deny"}}` forces any request off relays entirely. Secret detection is incomplete; client-side tool-permission enforcement still applies. Relay operator identities remain private behind permanent bird aliases.
+- **Endpoint scope:** `POST https://jarbird.com/api/v1/chat/completions` (`base_url: "https://jarbird.com/api/v1"`) for **65 `anthropic/*` and `openai/*` text models** only (Anthropic `/v1/messages` is not served). Every response returns inline `usage.cost` and `usage.cost_details.baseline_cost`.
+- **Honest relay privacy:** Third-party discount relays never see your API key, IP, or account, **but they DO see and may log ordinary prompts and completions**. Do not send private PII, production secrets, or confidential code to discount relays. Pass `{"provider": {"zdr": true}}` or `{"provider": {"data_collection": "deny"}}` to force sensitive requests to OpenRouter only (`0%` beta markup, no third-party discount relays). Full limits: [jarbird.com/safety](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships).
+- **Funding & starter balance:** Prepaid **USDC from `$1`** on Base, Polygon, or Arbitrum; **`$10` minimum** on Ethereum mainnet for USDC or USDT (USDT is Ethereum-only). A daily starter pool (`$5–$20` when daily capacity is open) is available in-app via Google sign-in at [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships).
 
 ---
 
-## Latest Flagship Models Snapshot (Snapshot: `2026-12-18T09:17:42Z`)
+## Live Relay Admission Gate (4 Admitted · 2 Quarantined · 4 Banned)
 
-| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |
-|---|---:|---:|---:|---|
-| `openai/gpt-6.3-astra` | `$8.0000` / `$40.0000` | `$4.7520` / `$23.7600` | **-40.6%** | `kestrel` |
-| `openai/gpt-6.2-astra` | `$8.0000` / `$40.0000` | `$3.2000` / `$16.0000` | **-60.0%** | `kestrel` |
-| `openai/gpt-6.2-sol` | `$2.0000` / `$10.0000` | `$0.8000` / `$4.0000` | **-60.0%** | `kestrel` |
-| `anthropic/claude-fable-5.2` | `$8.0000` / `$40.0000` | `$1.2624` / `$6.3122` | **-84.2%** | `martin` |
-| `anthropic/claude-opus-5.5` | `$4.0000` / `$20.0000` | `$0.6312` / `$3.1561` | **-84.2%** | `martin` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$0.4492` / `$2.2462` | **-77.5%** | `kestrel` |
+[![Jarbird Relay Audit Gate](./assets/card-unhinged-cctv.png)](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
 
-## Live Catalogue Spreads (Snapshot: `2026-12-18T09:17:42Z`)
+Jarbird runs continuous canary and quality probes before admitting any upstream relay. Inspect the live public admission feed directly:
+
+```bash
+curl -s https://jarbird.com/api/v1/sightings | jq '{prices_as_of: .data.prices_as_of, counts: (.data.birds | group_by(.status) | map({(.[0].status): length}) | add)}'
+```
+
+---
+
+## Full Live Catalogue Spreads (Snapshot: `2026-12-18T09:27:44Z`)
 
 ![Live Spreads](./site/spreads.svg)
 
-| Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |
-|---|---:|---:|---:|---|
-| `openai/gpt-6-luna` | `$0.1000` / `$0.5000` | `$0.0114` / `$0.0572` | **-88.6%** | `kestrel` |
-| `anthropic/claude-fable-5` | `$10.0000` / `$50.0000` | `$1.5781` / `$7.8903` | **-84.2%** | `martin` |
-| `anthropic/claude-fable-5.1` | `$10.0000` / `$50.0000` | `$1.5781` / `$7.8903` | **-84.2%** | `martin` |
-| `anthropic/claude-fable-5.2` | `$8.0000` / `$40.0000` | `$1.2624` / `$6.3122` | **-84.2%** | `martin` |
-| `anthropic/claude-opus-4.8` | `$5.0000` / `$25.0000` | `$0.7890` / `$3.9451` | **-84.2%** | `martin` |
-| `anthropic/claude-opus-5.5` | `$4.0000` / `$20.0000` | `$0.6312` / `$3.1561` | **-84.2%** | `martin` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$0.4492` / `$2.2462` | **-77.5%** | `kestrel` |
-| `openai/gpt-6.1-sol` | `$2.0000` / `$10.0000` | `$0.5408` / `$2.7038` | **-73.0%** | `kestrel` |
-| `openai/gpt-5.6-luna` | `$0.2000` / `$1.2000` | `$0.0594` / `$0.3564` | **-70.3%** | `kestrel` |
-| `openai/gpt-6.1-terra` | `$1.0000` / `$5.0000` | `$0.3762` / `$1.8810` | **-62.4%** | `kestrel` |
-| `openai/gpt-5.6-sol` | `$5.0000` / `$30.0000` | `$1.9800` / `$11.8800` | **-60.4%** | `kestrel` |
-| `openai/gpt-5.6-terra` | `$2.0000` / `$12.0000` | `$0.7920` / `$4.7520` | **-60.4%** | `kestrel` |
-| `openai/gpt-6-sol` | `$2.0000` / `$10.0000` | `$0.7920` / `$3.9600` | **-60.4%** | `kestrel` |
-| `openai/gpt-6.2-astra` | `$8.0000` / `$40.0000` | `$3.2000` / `$16.0000` | **-60.0%** | `kestrel` |
-| `openai/gpt-6.2-sol` | `$2.0000` / `$10.0000` | `$0.8000` / `$4.0000` | **-60.0%** | `kestrel` |
-| `openai/gpt-6-astra` | `$10.0000` / `$50.0000` | `$5.3562` / `$26.7808` | **-46.4%** | `kestrel` |
-| `anthropic/claude-haiku-5.5` | `$0.1000` / `$0.5000` | `$0.0585` / `$0.2925` | **-41.5%** | `kestrel` |
-| `openai/gpt-6.3-astra` | `$8.0000` / `$40.0000` | `$4.7520` / `$23.7600` | **-40.6%** | `kestrel` |
-| `anthropic/claude-opus-5` | `$5.0000` / `$25.0000` | `$4.7950` / `$23.9750` | **-4.1%** | `kestrel` |
-| `anthropic/claude-sonnet-5` | `$2.0000` / `$10.0000` | `$1.9580` / `$9.7900` | **-2.1%** | `kestrel` |
-
-*All values are live published catalogue rates per 1M input/output tokens. Rates move dynamically with qualifying relays; billed cost never exceeds OpenRouter list.*
+| Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread |
+|---|---:|---:|---:|
+| `anthropic/claude-fable-5` | `$10.00` / `$50.00` | `$1.58` / `$7.89` | **-84.2%** |
+| `anthropic/claude-fable-5.1` | `$10.00` / `$50.00` | `$1.58` / `$7.89` | **-84.2%** |
+| `anthropic/claude-fable-5.2` | `$8.00` / `$40.00` | `$1.26` / `$6.31` | **-84.2%** |
+| `anthropic/claude-opus-4.8` | `$5.00` / `$25.00` | `$0.79` / `$3.95` | **-84.2%** |
+| `anthropic/claude-opus-5.5` | `$4.00` / `$20.00` | `$0.63` / `$3.16` | **-84.2%** |
+| `openai/gpt-6.1-sol` | `$2.00` / `$10.00` | `$0.54` / `$2.71` | **-72.9%** |
+| `openai/gpt-5.6-luna` | `$0.20` / `$1.20` | `$0.059` / `$0.36` | **-70.3%** |
+| `openai/gpt-6.1-terra` | `$1.00` / `$5.00` | `$0.38` / `$1.88` | **-62.4%** |
+| `openai/gpt-5.6-sol` | `$5.00` / `$30.00` | `$1.98` / `$11.88` | **-60.4%** |
+| `openai/gpt-5.6-terra` | `$2.00` / `$12.00` | `$0.79` / `$4.75` | **-60.4%** |
+| `openai/gpt-6-sol` | `$2.00` / `$10.00` | `$0.79` / `$3.96` | **-60.4%** |
+| `openai/gpt-6.2-astra` | `$8.00` / `$40.00` | `$3.20` / `$16.00` | **-60.0%** |
+| `openai/gpt-6.2-sol` | `$2.00` / `$10.00` | `$0.80` / `$4.00` | **-60.0%** |
+| `openai/gpt-6-astra` | `$10.00` / `$50.00` | `$5.36` / `$26.78` | **-46.4%** |
+| `anthropic/claude-haiku-5.5` | `$0.10` / `$0.50` | `$0.059` / `$0.29` | **-41.5%** |
+| `openai/gpt-6.3-astra` | `$8.00` / `$40.00` | `$4.80` / `$24.00` | **-40.0%** |
+| `anthropic/claude-sonnet-5.5` | `$2.00` / `$10.00` | `$1.20` / `$6.02` | **-39.8%** |
+| `openai/gpt-6-luna` | `$0.10` / `$0.50` | `$0.076` / `$0.38` | **-23.5%** |
+| `anthropic/claude-opus-5` | `$5.00` / `$25.00` | `$4.79` / `$23.98` | **-4.1%** |
+| `anthropic/claude-sonnet-5` | `$2.00` / `$10.00` | `$1.96` / `$9.79` | **-2.1%** |
 
 ---
 
-## Live Ringed-Bird Audit Register (4 Admitted · 2 Quarantined · 4 Banned)
+## Fidelity & Quality Verification Probes
 
-Verify directly right now:
-```bash
-curl -s https://jarbird.com/api/v1/sightings | jq '.data.birds'
-```
-
-![Ringed Bird Register](./site/birds.svg)
-
-| Bird Alias | Status | Last Audit (UTC) |
-|---|---|---|
-| `finch` | **banned** | `2026-11-04T07:31:24Z` |
-| `kestrel` | **admitted** | `2026-12-08T04:16:53Z` |
-| `linnet` | **admitted** | `2026-12-08T03:31:05Z` |
-| `martin` | **admitted** | `2026-12-04T20:36:02Z` |
-| `plover` | **banned** | `2026-12-01T20:41:14Z` |
-| `robin` | **quarantined** | `2026-12-01T19:09:12Z` |
-| `siskin` | **quarantined** | `2026-12-02T03:41:51Z` |
-| `swift` | **banned** | `2026-12-01T05:51:33Z` |
-| `tern` | **admitted** | `2026-12-01T06:19:50Z` |
-| `wren` | **banned** | `2026-11-06T14:39:14Z` |
-
----
-
-## Anti-Spoofing & Fidelity Verification Probes
-
-Price and latency alone do **not** prove model authenticity (a smaller spoofed model is also faster and cheaper). Our `--run-live` suite checks:
+Price and latency alone do **not** prove quality parity. Our `--run-live` suite checks:
 1. **Strict Tool-Call Fidelity** (`temperature=0`, schema-validated multi-arg tool calling)
 2. **Deterministic Code-Bug Parity** (`temperature=0`, exact line + operator fix)
 3. **Prompt-Cache Affinity** (repeated prefix + `cache_control: ephemeral` checking `cached_tokens` & lower `usage.cost`)
@@ -120,12 +108,13 @@ cd openrouter-vs-jarbird-live
 # 1. Refresh live sightings & catalogue spreads (no API keys required):
 python3 bench/run_probe.py
 
-# 2. Run side-by-side anti-spoofing + usage.cost diff with your own keys:
+# 2. Run side-by-side fidelity + usage.cost diff with your own keys:
 export OPENROUTER_API_KEY="sk-or-..."
 export JARBIRD_API_KEY="jb-..."
 python3 cli/jarbird_diff.py --model anthropic/claude-sonnet-5.5
 ```
 
-- **Live Pricing:** [jarbird.com/pricing](https://jarbird.com/pricing/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)
-- **Safety & Audit Register:** [jarbird.com/safety](https://jarbird.com/safety/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)
-- **Self-Serve Signup (Google / passkey; prepaid USDC from $1 on Base/Polygon/Arbitrum, Ethereum USDC/USDT from $10):** [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)
+- **Live Comparator:** [jarbird.com/compare](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
+- **Live Teardown Article:** [GPT-6.3 Astra & Claude Fable 5.2 Spot-Relay Teardown (telegra.ph)](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)
+- **Safety & Privacy Limits:** [jarbird.com/safety](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
+- **Self-Serve Signup:** [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)

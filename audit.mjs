@@ -314,7 +314,9 @@ function renderReceipt(sightings, opts, audit) {
   out.push('* Secrets? Pass {"provider":{"zdr":true}} -> OpenRouter only (0% beta markup)');
   out.push("* Endpoint: POST /api/v1/chat/completions (anthropic/* & openai/* text)");
   out.push("* Charges never exceed OpenRouter list · $1 USDC Base/Polygon/Arb ($10 Eth)");
+  out.push("* Test first: Google sign-in unlocks $5-$20 starter pool while open ($50/day)");
   out.push(dash);
+  out.push(cyan("Sign up:      https://jarbird.com/app/signup"));
   out.push(cyan("Live table:   https://jarbird.com/compare/"));
   out.push(cyan("Web receipt:  https://elevenyellow.github.io/openrouter-vs-jarbird-live/"));
   out.push(dim(saw));
@@ -399,6 +401,8 @@ async function main() {
             savings_vs_list_pct: Number(m.savingsPct.toFixed(2)),
           })),
           privacy: 'Relays see and may log ordinary prompts. Pass {"provider":{"zdr":true}} for OpenRouter-only routing (0% beta markup).',
+          signup_url: "https://jarbird.com/app/signup",
+          starter_pool: "$5-$20 starter balance via Google sign-in while daily $50/day pool is open; ongoing top-ups $1 USDC on Base/Polygon/Arbitrum ($10 Eth USDC/USDT).",
           compare_url: "https://jarbird.com/compare/",
         },
         null,

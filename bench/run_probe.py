@@ -543,49 +543,93 @@ python3 cli/jarbird_diff.py --model anthropic/claude-sonnet-5.5
 """
 
 
+def _fmt_price(v: float) -> str:
+    if v >= 0.10:
+        return f"${v:.2f}"
+    if v >= 0.01:
+        return f"${v:.3f}"
+    return f"${v:.4f}"
+
+
 def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | None) -> str:
-    flagship_ids = [
-        "anthropic/claude-opus-5.5",
-        "anthropic/claude-sonnet-5.5",
-        "openai/gpt-6.1-sol",
-        "openai/gpt-6.1-terra",
+    flagship_candidates = [
+        ("anthropic/claude-opus-5.5", ["anthropic/claude-opus-4.8", "anthropic/claude-fable-5.2"]),
+        ("anthropic/claude-sonnet-5.5", ["anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5"]),
+        ("openai/gpt-6.1-sol", ["openai/gpt-6.2-sol", "openai/gpt-6-sol", "openai/gpt-6.2-astra"]),
+        ("openai/gpt-6.1-terra", ["openai/gpt-5.6-terra", "openai/gpt-6.3-astra"]),
     ]
     by_id = {r["id"]: r for r in snapshot["models"]}
     flagship_html = []
-    for fid in flagship_ids:
-        r = by_id.get(fid)
+    seen_flag = set()
+    for primary, fallbacks in flagship_candidates:
+        r = None
+        for cid in [primary, *fallbacks]:
+            cand = by_id.get(cid)
+            if cand and cid not in seen_flag and 0 < cand["savings_pct"] < 95.0 and cand["jb_in_per_1m"] > 0:
+                r = cand
+                seen_flag.add(cid)
+                break
         if r:
+            mult = r["or_in_per_1m"] / r["jb_in_per_1m"]
             flagship_html.append(
                 "<tr>"
                 f"<td><code>{html.escape(r['id'])}</code></td>"
-                f"<td class='num'>${r['or_in_per_1m']:.4f} / ${r['or_out_per_1m']:.4f}</td>"
-                f"<td class='num accent'>${r['jb_in_per_1m']:.4f} / ${r['jb_out_per_1m']:.4f}</td>"
-                f"<td class='num accent'>-{r['savings_pct']:.1f}%</td>"
-                f"<td><code>{html.escape(r['best_bird'])}</code></td>"
+                f"<td class='num'>{_fmt_price(r['or_in_per_1m'])} / {_fmt_price(r['or_out_per_1m'])}</td>"
+                f"<td class='num accent'>{_fmt_price(r['jb_in_per_1m'])} / {_fmt_price(r['jb_out_per_1m'])}</td>"
+                f"<td class='num accent'>-{r['savings_pct']:.1f}% ({mult:.1f}x route)</td>"
                 "</tr>"
             )
-    top_rows = [r for r in snapshot["models"] if r["savings_pct"] > 0][:25]
+    top_rows = [r for r in snapshot["models"] if 0 < r["savings_pct"] < 95.0][:25]
     row_html = []
     for r in top_rows:
+        mult = (r["or_in_per_1m"] / r["jb_in_per_1m"]) if r["jb_in_per_1m"] > 0 else 1.0
         row_html.append(
             "<tr>"
             f"<td><code>{html.escape(r['id'])}</code></td>"
-            f"<td class='num'>${r['or_in_per_1m']:.4f} / ${r['or_out_per_1m']:.4f}</td>"
-            f"<td class='num accent'>${r['jb_in_per_1m']:.4f} / ${r['jb_out_per_1m']:.4f}</td>"
-            f"<td class='num accent'>-{r['savings_pct']:.1f}%</td>"
-            f"<td><code>{html.escape(r['best_bird'])}</code></td>"
+            f"<td class='num'>{_fmt_price(r['or_in_per_1m'])} / {_fmt_price(r['or_out_per_1m'])}</td>"
+            f"<td class='num accent'>{_fmt_price(r['jb_in_per_1m'])} / {_fmt_price(r['jb_out_per_1m'])}</td>"
+            f"<td class='num accent'>-{r['savings_pct']:.1f}% ({mult:.1f}x)</td>"
             "</tr>"
         )
-    bird_html = []
-    for b in snapshot["birds"]:
-        st = html.escape(b.get("status", ""))
-        bird_html.append(
-            f"<tr><td><code>{html.escape(b['name'])}</code></td>"
+
+    # Anonymized Live Relay Audit Scoreboard (Relay #01..#N, zero internal aliases, ADR-safety-001 compliant)
+    status_order = {"admitted": 0, "quarantined": 1, "banned": 2}
+    sorted_birds = sorted(
+        snapshot["birds"],
+        key=lambda b: (status_order.get(b.get("status", ""), 9), str(b.get("last_audit_at", ""))),
+    )
+    relay_rows_html = []
+    for idx, b in enumerate(sorted_birds, start=1):
+        st = html.escape(b.get("status", "unknown"))
+        audit_at = html.escape(str(b.get("last_audit_at", "") or "—"))
+        note = {
+            "admitted": "Eligible for non-sensitive chat/completions routes",
+            "quarantined": "Held off live routing pending quality & canary re-check",
+            "banned": "Permanently removed from routing after failing audits",
+        }.get(b.get("status", ""), "Status reported by live catalogue")
+        relay_rows_html.append(
+            f"<tr><td><code>Relay #{idx:02d}</code></td>"
             f"<td><span class='badge badge-{st}'>{st}</span></td>"
-            f"<td><code>{html.escape(str(b.get('last_audit_at', '')))}</code></td></tr>"
+            f"<td><code>{audit_at}</code></td>"
+            f"<td class='muted'>{html.escape(note)}</td></tr>"
         )
 
-    live_block = "<p class='muted'>Run <code>python3 cli/jarbird_diff.py</code> with your own keys to verify tool-call fidelity, prompt caching, and <code>usage.cost</code> side by side.</p>"
+    # Interactive Thermal Receipt model catalog (exclude >95% outlier anomalies so math stays bulletproof)
+    calc_models = [
+        {
+            "id": r["id"],
+            "orIn": round(r["or_in_per_1m"], 4),
+            "orOut": round(r["or_out_per_1m"], 4),
+            "jbIn": round(r["jb_in_per_1m"], 4),
+            "jbOut": round(r["jb_out_per_1m"], 4),
+            "savePct": round(r["savings_pct"], 1),
+        }
+        for r in snapshot["models"]
+        if 0 < r["savings_pct"] < 95.0 and r["jb_in_per_1m"] > 0 and r["or_in_per_1m"] > 0
+    ]
+    calc_models_json = json.dumps(calc_models).replace("</", "<\\/")
+
+    live_block = "<p class='muted'>Run <code>python3 cli/jarbird_diff.py</code> with your own keys to verify tool-call parity, prompt caching, and <code>usage.cost</code> vs <code>usage.cost_details.baseline_cost</code> side by side.</p>"
     if live_results:
         lrows = []
         for lr in live_results:
@@ -606,97 +650,302 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
         )
 
     c = snapshot["bird_counts"]
+    prices_as_of_esc = html.escape(str(snapshot["prices_as_of"]))
+    fetched_at_esc = html.escape(snapshot["fetched_at"])
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OpenRouter vs Jarbird — Live Spot-Market Benchmark &amp; Parity Ledger</title>
+<title>OpenRouter vs Jarbird — Live Overpayment Receipt &amp; Relay Audit Scoreboard</title>
 <style>
-  :root {{ color-scheme: dark; --bg:#070b10; --panel:#0d141d; --border:#1f2c3d; --fg:#e6edf3; --muted:#8fa3b8; --accent:#36d399; --warn:#fbbf24; --bad:#f87171; }}
-  body {{ margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); line-height:1.55; }}
-  .wrap {{ max-width:980px; margin:0 auto; padding:32px 20px 64px; }}
-  h1,h2 {{ letter-spacing:-0.02em; }}
-  code, pre {{ font-family: ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.9em; }}
-  pre {{ background:var(--panel); border:1px solid var(--border); padding:14px; border-radius:8px; overflow-x:auto; }}
-  .card {{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin:18px 0; }}
-  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:18px 0; }}
-  .kpi {{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:14px; }}
-  .kpi .v {{ font-size:1.5rem; font-weight:700; color:var(--accent); }}
+  :root {{
+    color-scheme: dark;
+    --bg:#080b10;
+    --panel:#10151f;
+    --border:#222c3c;
+    --fg:#edf2f7;
+    --muted:#8d9cb0;
+    --lime:#c8ff2e;
+    --red:#ff4545;
+    --amber:#f5b027;
+    --paper:#f5f2e8;
+    --ink:#14171c;
+  }}
+  * {{ box-sizing:border-box; }}
+  body {{ margin:0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }}
+  .wrap {{ max-width:1040px; margin:0 auto; padding:28px 18px 72px; }}
+  h1 {{ font-size:clamp(1.85rem,4vw,2.75rem); font-weight:900; letter-spacing:-0.04em; line-height:1.08; margin:0 0 10px; }}
+  h2 {{ font-size:1.25rem; font-weight:800; letter-spacing:-0.025em; margin:0 0 10px; }}
+  code, pre, .mono {{ font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }}
+  code {{ font-size:0.88em; }}
+  pre {{ background:#0b0f17; border:1px solid var(--border); padding:14px; border-radius:6px; overflow-x:auto; font-size:0.86rem; }}
+  .eyebrow {{ display:inline-block; font-size:0.74rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--lime); border:1px solid rgba(200,255,46,.35); padding:4px 9px; border-radius:3px; margin-bottom:12px; }}
+  .sub {{ color:var(--muted); max-width:740px; margin:0 0 18px; font-size:0.98rem; }}
+  .cta-bar {{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px; }}
+  .btn {{ display:inline-block; padding:10px 16px; border-radius:5px; font-weight:800; text-decoration:none; font-size:0.92rem; cursor:pointer; border:1px solid transparent; }}
+  .btn-lime {{ background:var(--lime); color:#090c10; }}
+  .btn-lime:hover {{ filter:brightness(0.94); }}
+  .btn-ghost {{ background:transparent; color:var(--fg); border-color:var(--border); }}
+  .btn-ghost:hover {{ border-color:var(--lime); color:var(--lime); }}
+  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin:18px 0; }}
+  .kpi {{ background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:14px 16px; }}
+  .kpi .k {{ font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); font-weight:700; }}
+  .kpi .v {{ font-size:1.55rem; font-weight:900; color:var(--lime); margin-top:4px; font-variant-numeric:tabular-nums; }}
+  .kpi .v.danger {{ color:var(--red); }}
+  .card {{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:20px; margin:20px 0; }}
+  .receipt-grid {{ display:grid; grid-template-columns:1fr 390px; gap:22px; align-items:start; }}
+  @media (max-width: 840px) {{ .receipt-grid {{ grid-template-columns:1fr; }} }}
+  .ctrl-group {{ margin-bottom:14px; }}
+  .ctrl-group label {{ display:block; font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:6px; }}
+  .presets {{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }}
+  .preset {{ background:#0b0f17; color:var(--fg); border:1px solid var(--border); padding:7px 11px; border-radius:4px; font-size:0.82rem; font-weight:700; cursor:pointer; }}
+  .preset.active, .preset:hover {{ border-color:var(--lime); color:var(--lime); }}
+  select, input[type="number"] {{ width:100%; background:#0b0f17; color:var(--fg); border:1px solid var(--border); border-radius:5px; padding:9px 11px; font-size:0.92rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }}
+  .paper {{ background:var(--paper); color:var(--ink); padding:20px 18px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.82rem; line-height:1.45; position:relative; box-shadow:0 16px 40px rgba(0,0,0,.55); border-top:4px dashed #14171c; border-bottom:4px dashed #14171c; }}
+  .paper-head {{ text-align:center; border-bottom:1px dashed #333; padding-bottom:10px; margin-bottom:10px; }}
+  .paper-title {{ font-weight:900; font-size:0.96rem; letter-spacing:0.04em; }}
+  .paper-stamp {{ display:inline-block; margin-top:6px; border:2px solid #c62828; color:#c62828; font-weight:900; padding:2px 8px; transform:rotate(-3deg); font-size:0.78rem; letter-spacing:0.08em; }}
+  .r-line {{ display:flex; justify-content:space-between; gap:8px; margin:4px 0; }}
+  .r-sep {{ border-top:1px dashed #444; margin:9px 0; }}
+  .r-big {{ font-weight:900; font-size:0.95rem; }}
+  .r-red {{ color:#b71c1c; font-weight:900; }}
+  .r-warn {{ background:#14171c; color:#f5f2e8; padding:8px 10px; margin-top:10px; font-size:0.74rem; line-height:1.4; }}
+  .r-warn strong {{ color:var(--lime); }}
+  .copy-status {{ font-size:0.8rem; color:var(--lime); margin-left:8px; font-weight:700; }}
   .muted {{ color:var(--muted); }}
-  table {{ width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:10px; }}
+  table {{ width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px; }}
   th, td {{ padding:8px 10px; border-bottom:1px solid var(--border); text-align:left; }}
-  th {{ color:var(--muted); font-weight:600; }}
+  th {{ color:var(--muted); font-weight:700; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; }}
   .num {{ text-align:right; font-variant-numeric:tabular-nums; }}
-  .accent {{ color:var(--accent); font-weight:600; }}
-  .badge {{ padding:2px 8px; border-radius:4px; font-size:0.78rem; text-transform:uppercase; font-weight:600; }}
-  .badge-admitted {{ background:rgba(54,211,153,.15); color:var(--accent); }}
-  .badge-quarantined {{ background:rgba(251,191,36,.15); color:var(--warn); }}
-  .badge-banned {{ background:rgba(248,113,113,.15); color:var(--bad); }}
-  a {{ color:var(--accent); }}
+  .accent {{ color:var(--lime); font-weight:700; }}
+  .badge {{ padding:2px 8px; border-radius:3px; font-size:0.74rem; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; }}
+  .badge-admitted {{ background:rgba(200,255,46,.14); color:var(--lime); }}
+  .badge-quarantined {{ background:rgba(245,176,39,.16); color:var(--amber); }}
+  .badge-banned {{ background:rgba(255,69,69,.16); color:var(--red); }}
+  a {{ color:var(--lime); }}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>OpenRouter vs. Jarbird — Live Spot-Market Benchmark</h1>
-  <p class="muted">First-party automated reproducible verifier. Catalogue snapshot: <code>{html.escape(str(snapshot['prices_as_of']))}</code> · Fetched: <code>{html.escape(snapshot['fetched_at'])}</code></p>
+  <span class="eyebrow mono">LIVE CATALOGUE LEDGER · {prices_as_of_esc}</span>
+  <h1>Print your OpenRouter overpayment receipt.</h1>
+  <p class="sub">First-party hourly diff between OpenRouter list pricing and <a href="https://jarbird.com/compare/">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
 
-  <div class="grid">
-    <div class="kpi"><div class="muted">Served Models</div><div class="v">{snapshot['models_total']}</div></div>
-    <div class="kpi"><div class="muted">Below OpenRouter List</div><div class="v">{snapshot['models_cheaper_than_openrouter']}</div></div>
-    <div class="kpi"><div class="muted">Launch Markup</div><div class="v">{snapshot['markup_rate']}%</div></div>
-    <div class="kpi"><div class="muted">Birds (Adm / Quar / Ban)</div><div class="v">{c['admitted']} / {c['quarantined']} / {c['banned']}</div></div>
+  <div class="cta-bar">
+    <a class="btn btn-lime" href="https://jarbird.com/app/signup">Pitch the AI credit bouncer ($5–$20 starter pool)</a>
+    <a class="btn btn-ghost" href="https://jarbird.com/compare/">Compare all {snapshot['models_total']} models</a>
+    <a class="btn btn-ghost" href="https://jarbird.com/safety/">Read safety limits</a>
   </div>
 
-  <div class="card">
-    <h2>Spot-Market Architecture &amp; Honest Safety Trade-Offs</h2>
-    <p>Jarbird (<code>https://jarbird.com/api/v1</code>) prices qualifying third-party relays ("ringed birds") plus OpenRouter per request, cache-aware, capping billed cost at OpenRouter list and reporting <code>usage.cost</code> on every response.</p>
-    <ul>
-      <li><strong>What relays see:</strong> Relays never see your API key, IP, or account. They <em>do</em> see ordinary prompts/responses and may log them.</li>
-      <li><strong>Keep sensitive requests off relays:</strong> Secret-matching requests route only to OpenRouter (0% markup; detection is incomplete). Pass <code>{{"provider":{{"zdr":true}}}}</code> or <code>{{"provider":{{"data_collection":"deny"}}}}</code> to stay on OpenRouter per request.</li>
-      <li><strong>Settlement:</strong> Self-serve signup at <a href="https://jarbird.com/app/">jarbird.com/app</a>; prepaid USDC/USDT (Ethereum, Base, Arbitrum, Polygon).</li>
-    </ul>
+  <div class="grid">
+    <div class="kpi"><div class="k">Models Below OR List</div><div class="v">{snapshot['models_cheaper_than_openrouter']} / {snapshot['models_total']}</div></div>
+    <div class="kpi"><div class="k">Beta Markup</div><div class="v">{snapshot['markup_rate']}%</div></div>
+    <div class="kpi"><div class="k">Admitted Relays</div><div class="v">{c['admitted']}</div></div>
+    <div class="kpi"><div class="k">Quarantined / Banned</div><div class="v danger">{c['quarantined']} / {c['banned']}</div></div>
+  </div>
+
+  <div class="card" id="receipt-generator">
+    <h2>Thermal Overpayment Receipt Generator (Live Catalogue Math)</h2>
+    <p class="muted" style="margin-top:0">Pick a workload or enter your monthly OpenRouter spend. Math uses live <code>{prices_as_of_esc}</code> rates (4:1 input/output token split) plus OpenRouter's published 5.5% credit-purchase fee.</p>
+
+    <div class="receipt-grid">
+      <div>
+        <div class="ctrl-group">
+          <label>Workload Preset</label>
+          <div class="presets">
+            <button type="button" class="preset active" data-spend="300" data-model="anthropic/claude-opus-5.5" data-family="anthropic/" data-label="3AM HTML SCRAPER">3am HTML Scraper ($300/mo)</button>
+            <button type="button" class="preset" data-spend="1200" data-model="anthropic/claude-opus-5.5" data-family="anthropic/" data-label="UNATTENDED OPUS LOOP">Unattended Opus Loop ($1,200/mo)</button>
+            <button type="button" class="preset" data-spend="5000" data-model="openai/gpt-6.2-sol" data-family="openai/" data-label="NIGHTLY EVAL ARSON">Nightly Eval Arson ($5,000/mo)</button>
+            <button type="button" class="preset" data-spend="600" data-model="anthropic/claude-sonnet-5.5" data-family="anthropic/" data-label="BATCH CLASSIFIER">Batch Classifier ($600/mo)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="calc-model">Model (live cheaper than OpenRouter list)</label>
+          <select id="calc-model"></select>
+        </div>
+
+        <div class="ctrl-group">
+          <label for="calc-spend">Monthly OpenRouter List Spend (USD)</label>
+          <input id="calc-spend" type="number" min="10" max="500000" step="10" value="300">
+        </div>
+
+        <div class="cta-bar" style="margin-bottom:6px">
+          <button type="button" class="btn btn-lime" id="copy-receipt-btn">Copy receipt for Slack / Bluesky</button>
+          <a class="btn btn-ghost" href="https://jarbird.com/app/signup">Test via Google sign-up</a>
+          <span class="copy-status" id="copy-status"></span>
+        </div>
+        <p class="muted" style="font-size:0.82rem;margin:6px 0 0">
+          <strong>Bouncer note:</strong> New accounts can pitch Jarbird's AI credit judge in-app while today's $50/day starter pool is open ($5 indie / $10 startup / $20 company; gibberish or prompt-injection gets $0 permanently). After testing, fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10).
+        </p>
+      </div>
+
+      <div class="paper" id="thermal-paper" aria-live="polite">
+        <div class="paper-head">
+          <div class="paper-title">OPENROUTER OVERPAYMENT RECEIPT</div>
+          <div>SNAPSHOT: {prices_as_of_esc}</div>
+          <div class="paper-stamp" id="r-stamp">PAYING 6.3x</div>
+        </div>
+        <div class="r-line"><span>WORKLOAD</span><span id="r-label">3AM HTML SCRAPER</span></div>
+        <div class="r-line"><span>MODEL</span><span id="r-model">anthropic/claude-opus-5.5</span></div>
+        <div class="r-line"><span>OR LIST (IN/OUT 1M)</span><span id="r-or-rate">$4.00 / $20.00</span></div>
+        <div class="r-line"><span>JARBIRD (IN/OUT 1M)</span><span id="r-jb-rate">$0.63 / $3.16</span></div>
+        <div class="r-sep"></div>
+        <div class="r-line"><span>OPENROUTER LIST / MO</span><span id="r-or-mo">$300.00</span></div>
+        <div class="r-line"><span>OR 5.5% TOP-UP FEE</span><span id="r-or-fee">+$16.50</span></div>
+        <div class="r-line r-big"><span>TOTAL AT OPENROUTER</span><span id="r-or-tot">$316.50</span></div>
+        <div class="r-sep"></div>
+        <div class="r-line r-big"><span>JARBIRD SPOT (0% BETA)</span><span id="r-jb-mo">$47.40</span></div>
+        <div class="r-line r-big r-red"><span>EXTRA PAID / MONTH</span><span id="r-diff-mo">$269.10</span></div>
+        <div class="r-line r-big r-red"><span>EXTRA PAID / YEAR</span><span id="r-diff-yr">$3,229.20</span></div>
+        <div class="r-warn">
+          <strong>READ BEFORE ROUTING:</strong> Third-party relays see and may log ordinary prompts. Never send secrets, PII, or confidential code to discount relays. Pass <code>{{"provider":{{"zdr":true}}}}</code> or <code>data_collection:"deny"</code> to stay on OpenRouter only (0% beta markup). Scope: <code>POST /api/v1/chat/completions</code> only (no Anthropic <code>/v1/messages</code>).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="relay-scoreboard">
+    <h2>Live Anonymized Relay Audit Scoreboard</h2>
+    <p class="muted" style="margin-top:0">Current live register from <code>GET /api/v1/sightings</code>: <strong>{c['admitted']} admitted</strong>, <strong>{c['quarantined']} quarantined</strong>, <strong>{c['banned']} banned</strong>. Relays are probed with canaries and audited for quality; relay tool calls are checked against declared tool names, supported argument rules, and a denylist. Statuses reflect observed audit checks only — full methodology and limits at <a href="https://jarbird.com/safety/">jarbird.com/safety/</a>.</p>
+    <table>
+      <thead><tr><th>Relay</th><th>Status</th><th>Last Audit (UTC)</th><th>Routing State</th></tr></thead>
+      <tbody>{''.join(relay_rows_html)}</tbody>
+    </table>
   </div>
 
   <div class="card">
     <h2>Flagship Models Snapshot</h2>
     <table>
-      <thead><tr><th>Model</th><th class="num">OpenRouter (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread</th><th>Bird</th></tr></thead>
+      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
       <tbody>{''.join(flagship_html)}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <h2>Live Published Spreads vs OpenRouter List</h2>
-    <img src="./spreads.svg" alt="Jarbird vs OpenRouter live price spreads" style="max-width:100%;height:auto;">
+    <h2>All Published Spreads Below OpenRouter List</h2>
     <table>
-      <thead><tr><th>Model</th><th class="num">OpenRouter (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread</th><th>Bird</th></tr></thead>
+      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
       <tbody>{''.join(row_html)}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <h2>Live Ringed-Bird Audit Register</h2>
-    <img src="./birds.svg" alt="Ringed-bird status register" style="max-width:100%;height:auto;">
-    <table>
-      <thead><tr><th>Bird Alias</th><th>Status</th><th>Last Audit (UTC)</th></tr></thead>
-      <tbody>{''.join(bird_html)}</tbody>
-    </table>
-  </div>
-
-  <div class="card">
-    <h2>Anti-Spoofing &amp; Fidelity Verification</h2>
+    <h2>Canary &amp; Fidelity Verification</h2>
     {live_block}
   </div>
 
   <div class="card">
     <h2>Verify Locally in 15 Seconds</h2>
-    <pre>curl -s https://jarbird.com/api/v1/sightings | jq '.data.birds'
+    <pre>curl -s https://jarbird.com/api/v1/sightings | jq '.data.birds | group_by(.status) | map({{status: .[0].status, count: length}})'
 git clone https://github.com/elevenyellow/openrouter-vs-jarbird-live.git
 cd openrouter-vs-jarbird-live &amp;&amp; python3 cli/jarbird_diff.py</pre>
-    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://jarbird.com/pricing/">jarbird.com/pricing</a> · <a href="https://jarbird.com/safety/">jarbird.com/safety</a> · <a href="https://jarbird.com/app/">jarbird.com/app</a></p>
+    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://jarbird.com/compare/">jarbird.com/compare</a> · <a href="https://jarbird.com/pricing/">jarbird.com/pricing</a> · <a href="https://jarbird.com/safety/">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup">jarbird.com/app/signup</a></p>
   </div>
 </div>
+<script>
+(() => {{
+  const MODELS = {calc_models_json};
+  const SNAPSHOT = "{prices_as_of_esc}";
+  const sel = document.getElementById("calc-model");
+  const spendInput = document.getElementById("calc-spend");
+  const presets = Array.from(document.querySelectorAll(".preset"));
+  const copyBtn = document.getElementById("copy-receipt-btn");
+  const copyStatus = document.getElementById("copy-status");
+  let activeLabel = "3AM HTML SCRAPER";
+
+  function fmtRate(v) {{
+    if (v >= 0.1) return "$" + v.toFixed(2);
+    if (v >= 0.01) return "$" + v.toFixed(3);
+    return "$" + v.toFixed(4);
+  }}
+  function fmtUsd(v) {{
+    return "$" + v.toLocaleString("en-US", {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+  }}
+
+  MODELS.forEach((m) => {{
+    const opt = document.createElement("option");
+    opt.value = m.id;
+    opt.textContent = m.id + " (-" + m.savePct.toFixed(1) + "% vs list)";
+    sel.appendChild(opt);
+  }});
+  const defaultId = MODELS.some((m) => m.id === "anthropic/claude-opus-5.5")
+    ? "anthropic/claude-opus-5.5"
+    : (MODELS[0] ? MODELS[0].id : "");
+  if (defaultId) sel.value = defaultId;
+
+  function render() {{
+    const m = MODELS.find((x) => x.id === sel.value) || MODELS[0];
+    if (!m) return null;
+    const spend = Math.max(1, Number(spendInput.value) || 300);
+    // 4:1 input:output token mix => blended rate proportional to (4*in + 1*out)
+    const orBlend = 4 * m.orIn + m.orOut;
+    const jbBlend = 4 * m.jbIn + m.jbOut;
+    const ratio = orBlend > 0 ? (jbBlend / orBlend) : 1;
+    const mult = jbBlend > 0 ? (orBlend / jbBlend) : 1;
+    const orFee = spend * 0.055;
+    const orTotal = spend + orFee;
+    const jbSpend = spend * ratio;
+    const diffMo = Math.max(0, orTotal - jbSpend);
+    const diffYr = diffMo * 12;
+
+    document.getElementById("r-stamp").textContent = "PAYING " + mult.toFixed(1) + "x";
+    document.getElementById("r-label").textContent = activeLabel;
+    document.getElementById("r-model").textContent = m.id;
+    document.getElementById("r-or-rate").textContent = fmtRate(m.orIn) + " / " + fmtRate(m.orOut);
+    document.getElementById("r-jb-rate").textContent = fmtRate(m.jbIn) + " / " + fmtRate(m.jbOut);
+    document.getElementById("r-or-mo").textContent = fmtUsd(spend);
+    document.getElementById("r-or-fee").textContent = "+" + fmtUsd(orFee);
+    document.getElementById("r-or-tot").textContent = fmtUsd(orTotal);
+    document.getElementById("r-jb-mo").textContent = fmtUsd(jbSpend);
+    document.getElementById("r-diff-mo").textContent = fmtUsd(diffMo);
+    document.getElementById("r-diff-yr").textContent = fmtUsd(diffYr);
+
+    return [
+      "OPENROUTER OVERPAYMENT RECEIPT (" + SNAPSHOT + ")",
+      "Workload: " + activeLabel + " | Model: " + m.id,
+      "OpenRouter list + 5.5% fee: " + fmtUsd(orTotal) + "/mo (paying " + mult.toFixed(1) + "x route cost)",
+      "Jarbird spot route (0% beta): " + fmtUsd(jbSpend) + "/mo (-" + m.savePct.toFixed(1) + "%)",
+      "Extra paid: " + fmtUsd(diffMo) + "/mo (" + fmtUsd(diffYr) + "/yr)",
+      "Note: relays may log ordinary prompts; pass provider.zdr:true for sensitive calls.",
+      "Live ledger: https://elevenyellow.github.io/openrouter-vs-jarbird-live/ | https://jarbird.com/compare/"
+    ].join("\\n");
+  }}
+
+  presets.forEach((btn) => {{
+    btn.addEventListener("click", () => {{
+      presets.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      spendInput.value = btn.dataset.spend;
+      if (MODELS.some((m) => m.id === btn.dataset.model)) {{
+        sel.value = btn.dataset.model;
+      }} else if (btn.dataset.family) {{
+        const famMatch = MODELS.find((m) => m.id.startsWith(btn.dataset.family));
+        if (famMatch) sel.value = famMatch.id;
+      }}
+      activeLabel = btn.dataset.label || "CUSTOM";
+      render();
+    }});
+  }});
+  sel.addEventListener("change", () => {{ activeLabel = "CUSTOM"; render(); }});
+  spendInput.addEventListener("input", () => {{ activeLabel = "CUSTOM"; render(); }});
+
+  copyBtn.addEventListener("click", async () => {{
+    const txt = render();
+    if (!txt) return;
+    try {{
+      await navigator.clipboard.writeText(txt);
+      copyStatus.textContent = "Copied!";
+      setTimeout(() => {{ copyStatus.textContent = ""; }}, 2000);
+    }} catch {{
+      copyStatus.textContent = "Copy blocked by browser";
+    }}
+  }});
+
+  render();
+}})();
+</script>
 </body>
 </html>
 """

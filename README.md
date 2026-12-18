@@ -8,7 +8,7 @@
 
 **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) (cache-aware meta-router, `0%` beta markup, capped at OpenRouter list). Every number below comes from live public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
 
-## Live Flagship Models Snapshot (Snapshot: `2026-12-18T16:01:51Z`)
+## Live Flagship Models Snapshot (Snapshot: `2026-12-18T17:01:51Z`)
 
 | Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Cache Read (JB vs OR) | Spread |
 |---|---:|---:|---:|---:|
@@ -58,7 +58,7 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{prices_as_of: .data.prices_a
 
 ---
 
-## Full Live Catalogue Spreads (Snapshot: `2026-12-18T16:01:51Z`)
+## Full Live Catalogue Spreads (Snapshot: `2026-12-18T17:01:51Z`)
 
 ![Live Spreads](./site/spreads.svg)
 
@@ -97,20 +97,20 @@ Price and latency alone do **not** prove quality parity. Our `--run-live` suite 
 
 | Probe | Model | Endpoint | HTTP | Latency (ms) | Passed | `usage.cost` |
 |---|---|---|---:|---:|---|---:|
-| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 1160.7 | PASS | $0.002054 |
-| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 2113.8 | PASS | $0.000924 |
-| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 739.0 | PASS | $0.000488 |
-| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1152.0 | PASS | $0.000215 |
-| `prompt_cache_call_1` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 2417.3 | PASS | $0.003816 |
-| `prompt_cache_call_2` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1789.3 | PASS | $0.000184 |
-| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 2482.9 | PASS | $0.000502 |
-| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1871.6 | PASS | $0.000151 |
-| `code_bug_parity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 1504.3 | PASS | $0.000350 |
-| `code_bug_parity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 2186.9 | PASS | $0.000105 |
-| `prompt_cache_call_1` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1652.6 | PASS | $0.001919 |
-| `prompt_cache_call_2` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1839.4 | PASS | $0.000090 |
-| `zdr_openrouter_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 928.3 | PASS | $0.000130 |
-| `secret_guard_trusted_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1270.7 | PASS | $0.000250 |
+| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 1250.6 | PASS | $0.002054 |
+| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 2146.6 | PASS | $0.000883 |
+| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 719.8 | PASS | $0.000488 |
+| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1447.2 | PASS | $0.000220 |
+| `prompt_cache_call_1` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1977.2 | PASS | $0.003904 |
+| `prompt_cache_call_2` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1641.0 | PASS | $0.000184 |
+| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 1830.8 | PASS | $0.000502 |
+| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 4162.3 | PASS | $0.000151 |
+| `code_bug_parity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 1632.6 | PASS | $0.000490 |
+| `code_bug_parity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1896.1 | PASS | $0.000105 |
+| `prompt_cache_call_1` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1746.3 | PASS | $0.001919 |
+| `prompt_cache_call_2` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1828.3 | PASS | $0.000090 |
+| `zdr_openrouter_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1114.1 | PASS | $0.000130 |
+| `secret_guard_trusted_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1479.1 | PASS | $0.000250 |
 
 ---
 

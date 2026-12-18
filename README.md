@@ -8,7 +8,7 @@
 
 **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) (cache-aware meta-router, `0%` beta markup, capped at OpenRouter list). Every number below comes from live public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
 
-## Live Flagship Models Snapshot (Snapshot: `2026-12-18T17:01:51Z`)
+## Live Flagship Models Snapshot (Snapshot: `2026-12-18T18:10:17Z`)
 
 | Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Cache Read (JB vs OR) | Spread |
 |---|---:|---:|---:|---:|
@@ -17,7 +17,7 @@
 | `openai/gpt-6.2-sol` | `$2.00` / `$10.00` | **`$0.80` / `$4.00`** | `$0.040` vs `$0.10` | **-60.0%** |
 | `anthropic/claude-fable-5.2` | `$8.00` / `$40.00` | **`$1.26` / `$6.31`** | `$0.032` vs `$0.20` | **-84.2%** |
 | `anthropic/claude-opus-5.5` | `$4.00` / `$20.00` | **`$0.63` / `$3.15`** | `$0.032` vs `$0.20` | **-84.2%** |
-| `anthropic/claude-sonnet-5.5` | `$2.00` / `$10.00` | **`$0.89` / `$4.46`** | `$0.045` vs `$0.10` | **-55.4%** |
+| `anthropic/claude-sonnet-5.5` | `$2.00` / `$10.00` | **`$0.93` / `$4.67`** | `$0.047` vs `$0.10` | **-53.3%** |
 
 *Live published catalogue rates per 1M input/output tokens (`23 of 65` models below OpenRouter list at `0%` beta markup). Spot spreads move as relay liquidity shifts; billed cost never exceeds OpenRouter list.*
 
@@ -58,7 +58,7 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{prices_as_of: .data.prices_a
 
 ---
 
-## Full Live Catalogue Spreads (Snapshot: `2026-12-18T17:01:51Z`)
+## Full Live Catalogue Spreads (Snapshot: `2026-12-18T18:10:17Z`)
 
 ![Live Spreads](./site/spreads.svg)
 
@@ -71,7 +71,7 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{prices_as_of: .data.prices_a
 | `anthropic/claude-fable-5.2` | `$8.00` / `$40.00` | `$1.26` / `$6.31` | **-84.2%** |
 | `anthropic/claude-opus-4.8` | `$5.00` / `$25.00` | `$0.79` / `$3.94` | **-84.2%** |
 | `anthropic/claude-opus-5.5` | `$4.00` / `$20.00` | `$0.63` / `$3.15` | **-84.2%** |
-| `openai/gpt-6.1-sol` | `$2.00` / `$10.00` | `$0.54` / `$2.70` | **-73.0%** |
+| `openai/gpt-6.1-sol` | `$2.00` / `$10.00` | `$0.54` / `$2.71` | **-72.9%** |
 | `openai/gpt-5.6-luna` | `$0.20` / `$1.20` | `$0.059` / `$0.36` | **-70.3%** |
 | `openai/gpt-6.1-terra` | `$1.00` / `$5.00` | `$0.38` / `$1.88` | **-62.4%** |
 | `openai/gpt-5.6-sol` | `$5.00` / `$30.00` | `$1.98` / `$11.88` | **-60.4%** |
@@ -79,11 +79,11 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{prices_as_of: .data.prices_a
 | `openai/gpt-6-sol` | `$2.00` / `$10.00` | `$0.79` / `$3.96` | **-60.4%** |
 | `openai/gpt-6.2-astra` | `$8.00` / `$40.00` | `$3.20` / `$16.00` | **-60.0%** |
 | `openai/gpt-6.2-sol` | `$2.00` / `$10.00` | `$0.80` / `$4.00` | **-60.0%** |
-| `anthropic/claude-sonnet-5.5` | `$2.00` / `$10.00` | `$0.89` / `$4.46` | **-55.4%** |
-| `anthropic/claude-haiku-5.5` | `$0.10` / `$0.50` | `$0.045` / `$0.23` | **-54.8%** |
+| `anthropic/claude-sonnet-5.5` | `$2.00` / `$10.00` | `$0.93` / `$4.67` | **-53.3%** |
+| `anthropic/claude-haiku-5.5` | `$0.10` / `$0.50` | `$0.047` / `$0.24` | **-52.7%** |
 | `openai/gpt-6.3-astra` | `$8.00` / `$40.00` | `$4.80` / `$24.00` | **-40.0%** |
-| `anthropic/claude-opus-5` | `$5.00` / `$25.00` | `$4.30` / `$21.50` | **-14.0%** |
-| `anthropic/claude-sonnet-5` | `$2.00` / `$10.00` | `$1.72` / `$8.60` | **-14.0%** |
+| `anthropic/claude-opus-5` | `$5.00` / `$25.00` | `$4.50` / `$22.50` | **-10.0%** |
+| `anthropic/claude-sonnet-5` | `$2.00` / `$10.00` | `$1.80` / `$9.00` | **-10.0%** |
 
 ---
 
@@ -97,20 +97,20 @@ Price and latency alone do **not** prove quality parity. Our `--run-live` suite 
 
 | Probe | Model | Endpoint | HTTP | Latency (ms) | Passed | `usage.cost` |
 |---|---|---|---:|---:|---|---:|
-| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 1250.6 | PASS | $0.002054 |
-| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 2146.6 | PASS | $0.000883 |
-| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 719.8 | PASS | $0.000488 |
-| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1447.2 | PASS | $0.000220 |
-| `prompt_cache_call_1` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1977.2 | PASS | $0.003904 |
-| `prompt_cache_call_2` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1641.0 | PASS | $0.000184 |
-| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 1830.8 | PASS | $0.000502 |
-| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 4162.3 | PASS | $0.000151 |
-| `code_bug_parity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 1632.6 | PASS | $0.000490 |
-| `code_bug_parity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1896.1 | PASS | $0.000105 |
-| `prompt_cache_call_1` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1746.3 | PASS | $0.001919 |
-| `prompt_cache_call_2` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1828.3 | PASS | $0.000090 |
-| `zdr_openrouter_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1114.1 | PASS | $0.000130 |
-| `secret_guard_trusted_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1479.1 | PASS | $0.000250 |
+| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 1216.5 | PASS | $0.002054 |
+| `tool_call_fidelity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 2928.6 | PASS | $0.000924 |
+| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `openrouter` | 200 | 796.1 | PASS | $0.000488 |
+| `code_bug_parity` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1060.3 | PASS | $0.000220 |
+| `prompt_cache_call_1` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1669.3 | PASS | $0.003904 |
+| `prompt_cache_call_2` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1690.3 | PASS | $0.000190 |
+| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 1699.0 | PASS | $0.000502 |
+| `tool_call_fidelity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1960.8 | PASS | $0.000151 |
+| `code_bug_parity` | `openai/gpt-6.1-sol` | `openrouter` | 200 | 1361.9 | PASS | $0.000360 |
+| `code_bug_parity` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 2194.9 | PASS | $0.000105 |
+| `prompt_cache_call_1` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1968.7 | PASS | $0.001919 |
+| `prompt_cache_call_2` | `openai/gpt-6.1-sol` | `jarbird` | 200 | 1493.7 | PASS | $0.000090 |
+| `zdr_openrouter_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1204.1 | PASS | $0.000130 |
+| `secret_guard_trusted_route` | `anthropic/claude-sonnet-5.5` | `jarbird` | 200 | 1368.5 | PASS | $0.000250 |
 
 ---
 

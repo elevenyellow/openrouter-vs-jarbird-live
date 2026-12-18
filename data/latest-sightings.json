@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T17:16:16Z",
-  "prices_as_of": "2026-12-18T17:01:51Z",
+  "fetched_at": "2026-12-18T18:16:15Z",
+  "prices_as_of": "2026-12-18T18:10:17Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -70,7 +70,7 @@
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0114,
       "jb_out_per_1m": 0.0572,
-      "jb_cache_read_per_1m": 0.0011,
+      "jb_cache_read_per_1m": 0.0012,
       "best_bird": "kestrel",
       "savings_pct": 88.6
     },
@@ -152,11 +152,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 0.5396,
-      "jb_out_per_1m": 2.698,
-      "jb_cache_read_per_1m": 0.027,
+      "jb_in_per_1m": 0.5428,
+      "jb_out_per_1m": 2.7141,
+      "jb_cache_read_per_1m": 0.0271,
       "best_bird": "kestrel",
-      "savings_pct": 73.0
+      "savings_pct": 72.9
     },
     {
       "id": "openai/gpt-5.6-luna",
@@ -248,11 +248,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 0.8923,
-      "jb_out_per_1m": 4.4617,
-      "jb_cache_read_per_1m": 0.0446,
+      "jb_in_per_1m": 0.9332,
+      "jb_out_per_1m": 4.666,
+      "jb_cache_read_per_1m": 0.0467,
       "best_bird": "kestrel",
-      "savings_pct": 55.4
+      "savings_pct": 53.3
     },
     {
       "id": "anthropic/claude-haiku-5.5",
@@ -260,11 +260,11 @@
       "or_in_per_1m": 0.1,
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.0452,
-      "jb_out_per_1m": 0.226,
-      "jb_cache_read_per_1m": 0.0045,
+      "jb_in_per_1m": 0.0473,
+      "jb_out_per_1m": 0.2365,
+      "jb_cache_read_per_1m": 0.0047,
       "best_bird": "kestrel",
-      "savings_pct": 54.8
+      "savings_pct": 52.7
     },
     {
       "id": "openai/gpt-6.3-astra",
@@ -284,11 +284,11 @@
       "or_in_per_1m": 5.0,
       "or_out_per_1m": 25.0,
       "or_cache_read_per_1m": 0.5,
-      "jb_in_per_1m": 4.3,
-      "jb_out_per_1m": 21.5,
-      "jb_cache_read_per_1m": 0.43,
+      "jb_in_per_1m": 4.5,
+      "jb_out_per_1m": 22.5,
+      "jb_cache_read_per_1m": 0.45,
       "best_bird": "kestrel",
-      "savings_pct": 14.0
+      "savings_pct": 10.0
     },
     {
       "id": "anthropic/claude-sonnet-5",
@@ -296,11 +296,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 1.72,
-      "jb_out_per_1m": 8.6,
-      "jb_cache_read_per_1m": 0.172,
+      "jb_in_per_1m": 1.8,
+      "jb_out_per_1m": 9.0,
+      "jb_cache_read_per_1m": 0.18,
       "best_bird": "kestrel",
-      "savings_pct": 14.0
+      "savings_pct": 10.0
     },
     {
       "id": "openai/gpt-5.6-luna-pro",
@@ -308,11 +308,11 @@
       "or_in_per_1m": 0.2,
       "or_out_per_1m": 1.2,
       "or_cache_read_per_1m": 0.02,
-      "jb_in_per_1m": 0.172,
-      "jb_out_per_1m": 1.032,
-      "jb_cache_read_per_1m": 0.0172,
+      "jb_in_per_1m": 0.18,
+      "jb_out_per_1m": 1.08,
+      "jb_cache_read_per_1m": 0.018,
       "best_bird": "kestrel",
-      "savings_pct": 14.0
+      "savings_pct": 10.0
     },
     {
       "id": "openai/gpt-5.6-sol-pro",
@@ -320,11 +320,11 @@
       "or_in_per_1m": 5.0,
       "or_out_per_1m": 30.0,
       "or_cache_read_per_1m": 0.5,
-      "jb_in_per_1m": 4.3,
-      "jb_out_per_1m": 25.8,
-      "jb_cache_read_per_1m": 0.43,
+      "jb_in_per_1m": 4.5,
+      "jb_out_per_1m": 27.0,
+      "jb_cache_read_per_1m": 0.45,
       "best_bird": "kestrel",
-      "savings_pct": 14.0
+      "savings_pct": 10.0
     },
     {
       "id": "openai/gpt-5.6-terra-pro",
@@ -332,11 +332,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 12.0,
       "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 1.72,
-      "jb_out_per_1m": 10.32,
-      "jb_cache_read_per_1m": 0.172,
+      "jb_in_per_1m": 1.8,
+      "jb_out_per_1m": 10.8,
+      "jb_cache_read_per_1m": 0.18,
       "best_bird": "kestrel",
-      "savings_pct": 14.0
+      "savings_pct": 10.0
     },
     {
       "id": "anthropic/claude-fable-5.1:batch",

@@ -16,41 +16,41 @@ Just like AWS Spot vs. On-Demand:
 
 ---
 
-## Flagship Models Snapshot (Snapshot: `2026-12-18T03:30:49Z`)
+## Flagship Models Snapshot (Snapshot: `2026-12-18T04:15:49Z`)
 
 | Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |
 |---|---:|---:|---:|---|
 | `anthropic/claude-opus-5.5` | `$4.0000` / `$20.0000` | `$0.6312` / `$3.1561` | **-84.2%** | `martin` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0989` / `$5.4947` | **-45.1%** | `kestrel` |
-| `openai/gpt-6.1-sol` | `$2.0000` / `$10.0000` | `$0.0274` / `$0.1369` | **-98.6%** | `kestrel` |
-| `openai/gpt-6.1-terra` | `$1.0000` / `$5.0000` | `$0.0200` / `$0.1000` | **-98.0%** | `kestrel` |
+| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0983` / `$5.4916` | **-45.1%** | `kestrel` |
+| `openai/gpt-6.1-sol` | `$2.0000` / `$10.0000` | `$0.5477` / `$2.7385` | **-72.6%** | `kestrel` |
+| `openai/gpt-6.1-terra` | `$1.0000` / `$5.0000` | `$0.3800` / `$1.9000` | **-62.0%** | `kestrel` |
 
-## Live Catalogue Spreads (Snapshot: `2026-12-18T03:30:49Z`)
+## Live Catalogue Spreads (Snapshot: `2026-12-18T04:15:49Z`)
 
 ![Live Spreads](./site/spreads.svg)
 
 | Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |
 |---|---:|---:|---:|---|
-| `openai/gpt-5.6-luna` | `$0.2000` / `$1.2000` | `$0.0004` / `$0.0026` | **-99.8%** | `kestrel` |
-| `openai/gpt-6.1-sol` | `$2.0000` / `$10.0000` | `$0.0274` / `$0.1369` | **-98.6%** | `kestrel` |
-| `openai/gpt-6.1-terra` | `$1.0000` / `$5.0000` | `$0.0200` / `$0.1000` | **-98.0%** | `kestrel` |
-| `openai/gpt-6-astra` | `$10.0000` / `$50.0000` | `$0.2678` / `$1.3390` | **-97.3%** | `kestrel` |
-| `openai/gpt-5.6-sol` | `$5.0000` / `$30.0000` | `$0.1910` / `$1.1460` | **-96.2%** | `kestrel` |
-| `openai/gpt-5.6-terra` | `$2.0000` / `$12.0000` | `$0.0756` / `$0.4536` | **-96.2%** | `kestrel` |
-| `openai/gpt-6.2-astra` | `$8.0000` / `$40.0000` | `$0.3008` / `$1.5040` | **-96.2%** | `kestrel` |
-| `openai/gpt-6-sol` | `$2.0000` / `$10.0000` | `$0.0792` / `$0.3960` | **-96.0%** | `kestrel` |
-| `openai/gpt-6.3-astra` | `$8.0000` / `$40.0000` | `$0.3168` / `$1.5840` | **-96.0%** | `kestrel` |
 | `openai/gpt-6-luna` | `$0.1000` / `$0.5000` | `$0.0114` / `$0.0572` | **-88.6%** | `kestrel` |
 | `anthropic/claude-fable-5` | `$10.0000` / `$50.0000` | `$1.5781` / `$7.8903` | **-84.2%** | `martin` |
 | `anthropic/claude-fable-5.1` | `$10.0000` / `$50.0000` | `$1.5781` / `$7.8903` | **-84.2%** | `martin` |
 | `anthropic/claude-fable-5.2` | `$8.0000` / `$40.0000` | `$1.2624` / `$6.3122` | **-84.2%** | `martin` |
 | `anthropic/claude-opus-4.8` | `$5.0000` / `$25.0000` | `$0.7890` / `$3.9451` | **-84.2%** | `martin` |
 | `anthropic/claude-opus-5.5` | `$4.0000` / `$20.0000` | `$0.6312` / `$3.1561` | **-84.2%** | `martin` |
+| `openai/gpt-6.1-sol` | `$2.0000` / `$10.0000` | `$0.5477` / `$2.7385` | **-72.6%** | `kestrel` |
+| `openai/gpt-5.6-luna` | `$0.2000` / `$1.2000` | `$0.0594` / `$0.3564` | **-70.3%** | `kestrel` |
+| `openai/gpt-6.1-terra` | `$1.0000` / `$5.0000` | `$0.3800` / `$1.9000` | **-62.0%** | `kestrel` |
+| `openai/gpt-5.6-sol` | `$5.0000` / `$30.0000` | `$1.9800` / `$11.8800` | **-60.4%** | `kestrel` |
+| `openai/gpt-5.6-terra` | `$2.0000` / `$12.0000` | `$0.7920` / `$4.7520` | **-60.4%** | `kestrel` |
+| `openai/gpt-6-sol` | `$2.0000` / `$10.0000` | `$0.8000` / `$4.0000` | **-60.0%** | `kestrel` |
+| `openai/gpt-6.2-astra` | `$8.0000` / `$40.0000` | `$3.2000` / `$16.0000` | **-60.0%** | `kestrel` |
 | `openai/gpt-6.2-sol` | `$2.0000` / `$10.0000` | `$0.8000` / `$4.0000` | **-60.0%** | `kestrel` |
-| `anthropic/claude-haiku-5.5` | `$0.1000` / `$0.5000` | `$0.0530` / `$0.2651` | **-47.0%** | `kestrel` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0989` / `$5.4947` | **-45.1%** | `kestrel` |
+| `anthropic/claude-haiku-5.5` | `$0.1000` / `$0.5000` | `$0.0530` / `$0.2650` | **-47.0%** | `kestrel` |
+| `openai/gpt-6-astra` | `$10.0000` / `$50.0000` | `$5.3562` / `$26.7808` | **-46.4%** | `kestrel` |
+| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0983` / `$5.4916` | **-45.1%** | `kestrel` |
+| `openai/gpt-6.3-astra` | `$8.0000` / `$40.0000` | `$4.8000` / `$24.0000` | **-40.0%** | `kestrel` |
 | `anthropic/claude-opus-5` | `$5.0000` / `$25.0000` | `$4.7590` / `$23.7950` | **-4.8%** | `kestrel` |
-| `anthropic/claude-sonnet-5` | `$2.0000` / `$10.0000` | `$1.9620` / `$9.8100` | **-1.9%** | `kestrel` |
+| `anthropic/claude-sonnet-5` | `$2.0000` / `$10.0000` | `$1.9936` / `$9.9680` | **-0.3%** | `kestrel` |
 
 *All values are live published catalogue rates per 1M input/output tokens. Rates move dynamically with qualifying relays; billed cost never exceeds OpenRouter list.*
 

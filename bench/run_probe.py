@@ -693,6 +693,10 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   .kpi .k {{ font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); font-weight:700; }}
   .kpi .v {{ font-size:1.55rem; font-weight:900; color:var(--lime); margin-top:4px; font-variant-numeric:tabular-nums; }}
   .kpi .v.danger {{ color:var(--red); }}
+  .video-card {{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:16px; margin:20px 0; }}
+  .video-head {{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; }}
+  .video-wrap {{ position:relative; background:#000; border:1px solid var(--border); border-radius:6px; overflow:hidden; }}
+  .video-wrap video {{ display:block; width:100%; height:auto; max-height:540px; background:#000; }}
   .card {{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:20px; margin:20px 0; }}
   .receipt-grid {{ display:grid; grid-template-columns:1fr 390px; gap:22px; align-items:start; }}
   @media (max-width: 840px) {{ .receipt-grid {{ grid-template-columns:1fr; }} }}
@@ -743,6 +747,21 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <div class="kpi"><div class="k">Beta Markup</div><div class="v">{snapshot['markup_rate']}%</div></div>
     <div class="kpi"><div class="k">Admitted Relays</div><div class="v">{c['admitted']}</div></div>
     <div class="kpi"><div class="k">Quarantined / Banned</div><div class="v danger">{c['quarantined']} / {c['banned']}</div></div>
+  </div>
+
+  <div class="video-card" id="briefing-video">
+    <div class="video-head">
+      <div>
+        <h2 style="margin:0">14-Second Field Briefing (Audio Recommended)</h2>
+        <div class="muted" style="font-size:0.84rem">Seven visual universes, live OpenRouter vs. Jarbird spreads, zero dark-mode slide decks.</div>
+      </div>
+      <button type="button" class="btn btn-lime" id="unmute-video-btn">Unmute &amp; restart from 0:00</button>
+    </div>
+    <div class="video-wrap">
+      <video id="wave4-video" autoplay muted loop playsinline controls preload="metadata" poster="./assets/frame_cut4b.png">
+        <source src="./assets/jarbird-wave4-14s.mp4" type="video/mp4">
+      </video>
+    </div>
   </div>
 
   <div class="card" id="receipt-generator">
@@ -942,6 +961,22 @@ cd openrouter-vs-jarbird-live &amp;&amp; python3 cli/jarbird_diff.py</pre>
       copyStatus.textContent = "Copy blocked by browser";
     }}
   }});
+
+  const vid = document.getElementById("wave4-video");
+  const unmuteBtn = document.getElementById("unmute-video-btn");
+  if (vid && unmuteBtn) {{
+    unmuteBtn.addEventListener("click", () => {{
+      if (vid.muted) {{
+        vid.muted = false;
+        vid.currentTime = 0;
+        vid.play().catch(() => {{}});
+        unmuteBtn.textContent = "Mute audio";
+      }} else {{
+        vid.muted = true;
+        unmuteBtn.textContent = "Unmute & restart from 0:00";
+      }}
+    }});
+  }}
 
   render();
 }})();

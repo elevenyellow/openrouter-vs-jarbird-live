@@ -871,12 +871,18 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     {live_block}
   </div>
 
-  <div class="card">
-    <h2>Verify Locally in 15 Seconds</h2>
-    <pre>curl -s https://jarbird.com/api/v1/sightings | jq '.data.birds | group_by(.status) | map({{status: .[0].status, count: length}})'
-git clone https://github.com/elevenyellow/openrouter-vs-jarbird-live.git
-cd openrouter-vs-jarbird-live &amp;&amp; python3 cli/jarbird_diff.py</pre>
-    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://jarbird.com/compare/">jarbird.com/compare</a> · <a href="https://jarbird.com/pricing/">jarbird.com/pricing</a> · <a href="https://jarbird.com/safety/">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup">jarbird.com/app/signup</a></p>
+  <div class="card" id="cli-auditor">
+    <h2>1-Line Terminal Overpayment Auditor (Zero Dependencies, No Keys Needed)</h2>
+    <p class="muted" style="margin-top:0">Prints a live ASCII thermal overpayment receipt directly from <code>GET /api/v1/sightings</code> (or audits your local OpenRouter activity CSV — reads zero API keys or env secrets):</p>
+    <pre># Python 3 (stdlib only)
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --spend 300
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
+
+# Node 20+ (zero dependencies)
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --spend 300 --plain</pre>
+    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://gist.github.com/fagenorn/8a1fd81f886714bba14b6450f7b269d5">Public Gist</a> · <a href="https://jarbird.com/compare/">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup">jarbird.com/app/signup</a></p>
   </div>
 </div>
 <script>

@@ -32,16 +32,16 @@ Just like AWS Spot vs. On-Demand:
 
 ---
 
-## Flagship Models Snapshot (Snapshot: `2026-12-18T05:30:49Z`)
+## Flagship Models Snapshot (Snapshot: `2026-12-18T06:00:49Z`)
 
 | Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |
 |---|---:|---:|---:|---|
 | `anthropic/claude-opus-5.5` | `$4.0000` / `$20.0000` | `$0.6312` / `$3.1561` | **-84.2%** | `martin` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0981` / `$5.4905` | **-45.1%** | `kestrel` |
+| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0981` / `$5.4903` | **-45.1%** | `kestrel` |
 | `openai/gpt-6.1-sol` | `$2.0000` / `$10.0000` | `$0.5088` / `$2.5440` | **-74.6%** | `kestrel` |
 | `openai/gpt-6.1-terra` | `$1.0000` / `$5.0000` | `$0.3570` / `$1.7850` | **-64.3%** | `kestrel` |
 
-## Live Catalogue Spreads (Snapshot: `2026-12-18T05:30:49Z`)
+## Live Catalogue Spreads (Snapshot: `2026-12-18T06:00:49Z`)
 
 ![Live Spreads](./site/spreads.svg)
 
@@ -62,11 +62,11 @@ Just like AWS Spot vs. On-Demand:
 | `openai/gpt-6-sol` | `$2.0000` / `$10.0000` | `$0.7520` / `$3.7600` | **-62.4%** | `kestrel` |
 | `openai/gpt-6.2-astra` | `$8.0000` / `$40.0000` | `$3.0080` / `$15.0400` | **-62.4%** | `kestrel` |
 | `openai/gpt-6.2-sol` | `$2.0000` / `$10.0000` | `$0.7520` / `$3.7600` | **-62.4%** | `kestrel` |
-| `anthropic/claude-haiku-5.5` | `$0.1000` / `$0.5000` | `$0.0485` / `$0.2426` | **-51.5%** | `kestrel` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0981` / `$5.4905` | **-45.1%** | `kestrel` |
-| `openai/gpt-6.3-astra` | `$8.0000` / `$40.0000` | `$4.5104` / `$22.5520` | **-43.6%** | `kestrel` |
-| `anthropic/claude-opus-5` | `$5.0000` / `$25.0000` | `$3.9700` / `$19.8500` | **-20.6%** | `kestrel` |
+| `anthropic/claude-haiku-5.5` | `$0.1000` / `$0.5000` | `$0.0523` / `$0.2616` | **-47.7%** | `kestrel` |
+| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0981` / `$5.4903` | **-45.1%** | `kestrel` |
+| `openai/gpt-6.3-astra` | `$8.0000` / `$40.0000` | `$4.4656` / `$22.3280` | **-44.2%** | `kestrel` |
 | `anthropic/claude-sonnet-5` | `$2.0000` / `$10.0000` | `$1.7412` / `$8.7060` | **-12.9%** | `kestrel` |
+| `anthropic/claude-opus-5` | `$5.0000` / `$25.0000` | `$4.7950` / `$23.9750` | **-4.1%** | `kestrel` |
 
 *All values are live published catalogue rates per 1M input/output tokens. Rates move dynamically with qualifying relays; billed cost never exceeds OpenRouter list.*
 

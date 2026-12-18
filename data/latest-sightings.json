@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T05:32:31Z",
-  "prices_as_of": "2026-12-18T05:30:49Z",
+  "fetched_at": "2026-12-18T06:12:08Z",
+  "prices_as_of": "2026-12-18T06:00:49Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -70,7 +70,7 @@
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0114,
       "jb_out_per_1m": 0.0572,
-      "jb_cache_read_per_1m": 0.0012,
+      "jb_cache_read_per_1m": 0.0011,
       "best_bird": "kestrel",
       "savings_pct": 88.6
     },
@@ -248,11 +248,11 @@
       "or_in_per_1m": 0.1,
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.0485,
-      "jb_out_per_1m": 0.2426,
-      "jb_cache_read_per_1m": 0.0049,
+      "jb_in_per_1m": 0.0523,
+      "jb_out_per_1m": 0.2616,
+      "jb_cache_read_per_1m": 0.0052,
       "best_bird": "kestrel",
-      "savings_pct": 51.5
+      "savings_pct": 47.7
     },
     {
       "id": "anthropic/claude-sonnet-5.5",
@@ -261,7 +261,7 @@
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
       "jb_in_per_1m": 1.0981,
-      "jb_out_per_1m": 5.4905,
+      "jb_out_per_1m": 5.4903,
       "jb_cache_read_per_1m": 0.0549,
       "best_bird": "kestrel",
       "savings_pct": 45.1
@@ -272,23 +272,11 @@
       "or_in_per_1m": 8.0,
       "or_out_per_1m": 40.0,
       "or_cache_read_per_1m": 0.4,
-      "jb_in_per_1m": 4.5104,
-      "jb_out_per_1m": 22.552,
-      "jb_cache_read_per_1m": 0.2255,
+      "jb_in_per_1m": 4.4656,
+      "jb_out_per_1m": 22.328,
+      "jb_cache_read_per_1m": 0.2233,
       "best_bird": "kestrel",
-      "savings_pct": 43.6
-    },
-    {
-      "id": "anthropic/claude-opus-5",
-      "name": "Anthropic: Claude Opus 5",
-      "or_in_per_1m": 5.0,
-      "or_out_per_1m": 25.0,
-      "or_cache_read_per_1m": 0.5,
-      "jb_in_per_1m": 3.97,
-      "jb_out_per_1m": 19.85,
-      "jb_cache_read_per_1m": 0.397,
-      "best_bird": "kestrel",
-      "savings_pct": 20.6
+      "savings_pct": 44.2
     },
     {
       "id": "anthropic/claude-sonnet-5",
@@ -301,6 +289,18 @@
       "jb_cache_read_per_1m": 0.1741,
       "best_bird": "kestrel",
       "savings_pct": 12.9
+    },
+    {
+      "id": "anthropic/claude-opus-5",
+      "name": "Anthropic: Claude Opus 5",
+      "or_in_per_1m": 5.0,
+      "or_out_per_1m": 25.0,
+      "or_cache_read_per_1m": 0.5,
+      "jb_in_per_1m": 4.795,
+      "jb_out_per_1m": 23.975,
+      "jb_cache_read_per_1m": 0.4795,
+      "best_bird": "kestrel",
+      "savings_pct": 4.1
     },
     {
       "id": "anthropic/claude-fable-5.1:batch",

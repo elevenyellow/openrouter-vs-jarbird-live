@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T09:16:14Z",
-  "prices_as_of": "2026-12-18T09:02:42Z",
+  "fetched_at": "2026-12-18T09:22:01Z",
+  "prices_as_of": "2026-12-18T09:17:42Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -70,7 +70,7 @@
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0114,
       "jb_out_per_1m": 0.0572,
-      "jb_cache_read_per_1m": 0.0012,
+      "jb_cache_read_per_1m": 0.0011,
       "best_bird": "kestrel",
       "savings_pct": 88.6
     },
@@ -135,6 +135,18 @@
       "savings_pct": 84.2
     },
     {
+      "id": "anthropic/claude-sonnet-5.5",
+      "name": "Anthropic: Claude Sonnet 5.5",
+      "or_in_per_1m": 2.0,
+      "or_out_per_1m": 10.0,
+      "or_cache_read_per_1m": 0.1,
+      "jb_in_per_1m": 0.4492,
+      "jb_out_per_1m": 2.2462,
+      "jb_cache_read_per_1m": 0.0225,
+      "best_bird": "kestrel",
+      "savings_pct": 77.5
+    },
+    {
       "id": "openai/gpt-6.1-sol",
       "name": "OpenAI: GPT-6.1 Sol",
       "or_in_per_1m": 2.0,
@@ -154,7 +166,7 @@
       "or_cache_read_per_1m": 0.02,
       "jb_in_per_1m": 0.0594,
       "jb_out_per_1m": 0.3564,
-      "jb_cache_read_per_1m": 0.0059,
+      "jb_cache_read_per_1m": 0.006,
       "best_bird": "kestrel",
       "savings_pct": 70.3
     },
@@ -250,21 +262,9 @@
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0585,
       "jb_out_per_1m": 0.2925,
-      "jb_cache_read_per_1m": 0.0059,
+      "jb_cache_read_per_1m": 0.0058,
       "best_bird": "kestrel",
       "savings_pct": 41.5
-    },
-    {
-      "id": "anthropic/claude-sonnet-5.5",
-      "name": "Anthropic: Claude Sonnet 5.5",
-      "or_in_per_1m": 2.0,
-      "or_out_per_1m": 10.0,
-      "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 1.1991,
-      "jb_out_per_1m": 5.9955,
-      "jb_cache_read_per_1m": 0.06,
-      "best_bird": "kestrel",
-      "savings_pct": 40.0
     },
     {
       "id": "openai/gpt-6.3-astra",
@@ -272,11 +272,11 @@
       "or_in_per_1m": 8.0,
       "or_out_per_1m": 40.0,
       "or_cache_read_per_1m": 0.4,
-      "jb_in_per_1m": 4.8,
-      "jb_out_per_1m": 24.0,
-      "jb_cache_read_per_1m": 0.24,
+      "jb_in_per_1m": 4.752,
+      "jb_out_per_1m": 23.76,
+      "jb_cache_read_per_1m": 0.2376,
       "best_bird": "kestrel",
-      "savings_pct": 40.0
+      "savings_pct": 40.6
     },
     {
       "id": "anthropic/claude-opus-5",

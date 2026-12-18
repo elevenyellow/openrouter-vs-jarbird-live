@@ -773,6 +773,21 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <a class="btn btn-ghost" href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Read safety limits</a>
   </div>
 
+  <div class="video-card" id="flagships-video">
+    <div class="video-head">
+      <div>
+        <h2 style="margin:0">13-Second Live Flagships Ticker (GPT-6.3 Astra · GPT-6.2 Astra · Claude Fable 5.2 · Opus 5.5)</h2>
+        <div class="muted" style="font-size:0.84rem">Split-flap flagship spreads vs OpenRouter list, honest relay prompt privacy notice, and <code>provider.zdr: true</code> — 30fps neural voiceover.</div>
+      </div>
+      <button type="button" class="btn btn-lime" id="unmute-wave9-btn">Unmute &amp; restart from 0:00</button>
+    </div>
+    <div class="video-wrap">
+      <video id="wave9-video" autoplay muted loop playsinline controls preload="metadata" poster="./assets/wave9_poster_splitflap.png">
+        <source src="./assets/jarbird-wave9-flagships-12s.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+
   <div class="grid">
     <div class="kpi"><div class="k">Models Below OR List</div><div class="v">{snapshot['models_cheaper_than_openrouter']} / {snapshot['models_total']}</div></div>
     <div class="kpi"><div class="k">Beta Markup</div><div class="v">{snapshot['markup_rate']}%</div></div>
@@ -797,7 +812,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
       <button type="button" class="btn btn-lime" id="unmute-video-btn">Unmute &amp; restart from 0:00</button>
     </div>
     <div class="video-wrap">
-      <video id="wave5-video" autoplay muted loop playsinline controls preload="metadata" poster="./assets/wave5_poster_scene3.png">
+      <video id="wave5-video" muted loop playsinline controls preload="metadata" poster="./assets/wave5_poster_scene3.png">
         <source src="./assets/jarbird-wave5-v3-28s-director.mp4" type="video/mp4">
       </video>
     </div>
@@ -1000,21 +1015,31 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
     }}
   }});
 
-  const vid = document.getElementById("wave5-video");
-  const unmuteBtn = document.getElementById("unmute-video-btn");
-  if (vid && unmuteBtn) {{
-    unmuteBtn.addEventListener("click", () => {{
-      if (vid.muted) {{
-        vid.muted = false;
-        vid.currentTime = 0;
-        vid.play().catch(() => {{}});
-        unmuteBtn.textContent = "Mute audio";
+  function wireUnmute(videoId, btnId, otherVideoId, otherBtnId) {{
+    const v = document.getElementById(videoId);
+    const b = document.getElementById(btnId);
+    const otherV = document.getElementById(otherVideoId);
+    const otherB = document.getElementById(otherBtnId);
+    if (!v || !b) return;
+    b.addEventListener("click", () => {{
+      if (v.muted) {{
+        if (otherV && !otherV.muted) {{
+          otherV.muted = true;
+          otherV.pause();
+          if (otherB) otherB.textContent = "Unmute & restart from 0:00";
+        }}
+        v.muted = false;
+        v.currentTime = 0;
+        v.play().catch(() => {{}});
+        b.textContent = "Mute audio";
       }} else {{
-        vid.muted = true;
-        unmuteBtn.textContent = "Unmute & restart from 0:00";
+        v.muted = true;
+        b.textContent = "Unmute & restart from 0:00";
       }}
     }});
   }}
+  wireUnmute("wave9-video", "unmute-wave9-btn", "wave5-video", "unmute-video-btn");
+  wireUnmute("wave5-video", "unmute-video-btn", "wave9-video", "unmute-wave9-btn");
 
   render();
 }})();

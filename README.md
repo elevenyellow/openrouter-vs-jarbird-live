@@ -11,27 +11,26 @@
 Jarbird is an OpenRouter-compatible `POST /api/v1/chat/completions` meta-router (`baseURL: https://jarbird.com/api/v1`, Anthropic `/v1/messages` not served) for **65 `anthropic/*` and `openai/*` text models** at **`0%` launch markup**, capped never to exceed OpenRouter's list price, returning exact `provider`, `usage.cost`, and `usage.cost_details.baseline_cost` on every response. Fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10) — or test with no deposit via the daily starter balance pool when open on [jarbird.com/app/signup](https://jarbird.com/app/signup).
 
 Just like AWS Spot vs. On-Demand:
-- **Cheap spot relays trade compliance for price:** Third-party relays ("ringed birds") offer steep discounts (**20 of 65 models currently below OpenRouter list**) because they sit outside enterprise compliance rails.
+- **Cheap spot relays trade compliance for price:** Third-party relays ("ringed birds") offer steep discounts (**19 of 65 models currently below OpenRouter list**) because they sit outside enterprise compliance rails.
 - **Jarbird treats every relay as untrusted:** Relays never see your API key, IP address, or account. Relays **do** see ordinary prompts/responses and may log them. Secret-matching requests automatically route only to `openrouter` (`0%` markup), and passing `{"provider":{"zdr":true}}` or `{"provider":{"data_collection":"deny"}}` forces any request off relays entirely. Secret detection is incomplete; client-side tool-permission enforcement still applies. Relay operator identities remain private behind permanent bird aliases.
 
 ---
 
-## Flagship Models Snapshot (Snapshot: `2026-12-18T04:15:49Z`)
+## Flagship Models Snapshot (Snapshot: `2026-12-18T05:00:49Z`)
 
 | Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |
 |---|---:|---:|---:|---|
 | `anthropic/claude-opus-5.5` | `$4.0000` / `$20.0000` | `$0.6312` / `$3.1561` | **-84.2%** | `martin` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0983` / `$5.4916` | **-45.1%** | `kestrel` |
+| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0981` / `$5.4904` | **-45.1%** | `kestrel` |
 | `openai/gpt-6.1-sol` | `$2.0000` / `$10.0000` | `$0.5477` / `$2.7385` | **-72.6%** | `kestrel` |
 | `openai/gpt-6.1-terra` | `$1.0000` / `$5.0000` | `$0.3800` / `$1.9000` | **-62.0%** | `kestrel` |
 
-## Live Catalogue Spreads (Snapshot: `2026-12-18T04:15:49Z`)
+## Live Catalogue Spreads (Snapshot: `2026-12-18T05:00:49Z`)
 
 ![Live Spreads](./site/spreads.svg)
 
 | Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread | Active Bird |
 |---|---:|---:|---:|---|
-| `openai/gpt-6-luna` | `$0.1000` / `$0.5000` | `$0.0114` / `$0.0572` | **-88.6%** | `kestrel` |
 | `anthropic/claude-fable-5` | `$10.0000` / `$50.0000` | `$1.5781` / `$7.8903` | **-84.2%** | `martin` |
 | `anthropic/claude-fable-5.1` | `$10.0000` / `$50.0000` | `$1.5781` / `$7.8903` | **-84.2%** | `martin` |
 | `anthropic/claude-fable-5.2` | `$8.0000` / `$40.0000` | `$1.2624` / `$6.3122` | **-84.2%** | `martin` |
@@ -47,10 +46,10 @@ Just like AWS Spot vs. On-Demand:
 | `openai/gpt-6.2-sol` | `$2.0000` / `$10.0000` | `$0.8000` / `$4.0000` | **-60.0%** | `kestrel` |
 | `anthropic/claude-haiku-5.5` | `$0.1000` / `$0.5000` | `$0.0530` / `$0.2650` | **-47.0%** | `kestrel` |
 | `openai/gpt-6-astra` | `$10.0000` / `$50.0000` | `$5.3562` / `$26.7808` | **-46.4%** | `kestrel` |
-| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0983` / `$5.4916` | **-45.1%** | `kestrel` |
+| `anthropic/claude-sonnet-5.5` | `$2.0000` / `$10.0000` | `$1.0981` / `$5.4904` | **-45.1%** | `kestrel` |
 | `openai/gpt-6.3-astra` | `$8.0000` / `$40.0000` | `$4.8000` / `$24.0000` | **-40.0%** | `kestrel` |
+| `openai/gpt-6-luna` | `$0.1000` / `$0.5000` | `$0.0764` / `$0.3822` | **-23.6%** | `kestrel` |
 | `anthropic/claude-opus-5` | `$5.0000` / `$25.0000` | `$4.7590` / `$23.7950` | **-4.8%** | `kestrel` |
-| `anthropic/claude-sonnet-5` | `$2.0000` / `$10.0000` | `$1.9936` / `$9.9680` | **-0.3%** | `kestrel` |
 
 *All values are live published catalogue rates per 1M input/output tokens. Rates move dynamically with qualifying relays; billed cost never exceeds OpenRouter list.*
 

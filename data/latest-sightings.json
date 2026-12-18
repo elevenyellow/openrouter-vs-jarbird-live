@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T07:31:51Z",
-  "prices_as_of": "2026-12-18T07:17:42Z",
+  "fetched_at": "2026-12-18T08:16:14Z",
+  "prices_as_of": "2026-12-18T08:02:42Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -70,7 +70,7 @@
       "or_cache_read_per_1m": 0.01,
       "jb_in_per_1m": 0.0114,
       "jb_out_per_1m": 0.0572,
-      "jb_cache_read_per_1m": 0.0012,
+      "jb_cache_read_per_1m": 0.0011,
       "best_bird": "kestrel",
       "savings_pct": 88.6
     },
@@ -231,30 +231,6 @@
       "savings_pct": 60.0
     },
     {
-      "id": "anthropic/claude-sonnet-5.5",
-      "name": "Anthropic: Claude Sonnet 5.5",
-      "or_in_per_1m": 2.0,
-      "or_out_per_1m": 10.0,
-      "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 0.9109,
-      "jb_out_per_1m": 4.5547,
-      "jb_cache_read_per_1m": 0.0455,
-      "best_bird": "kestrel",
-      "savings_pct": 54.5
-    },
-    {
-      "id": "anthropic/claude-haiku-5.5",
-      "name": "Anthropic: Claude Haiku 5.5",
-      "or_in_per_1m": 0.1,
-      "or_out_per_1m": 0.5,
-      "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.0486,
-      "jb_out_per_1m": 0.2432,
-      "jb_cache_read_per_1m": 0.0049,
-      "best_bird": "kestrel",
-      "savings_pct": 51.4
-    },
-    {
       "id": "openai/gpt-6-astra",
       "name": "OpenAI: GPT-6 Astra",
       "or_in_per_1m": 10.0,
@@ -267,28 +243,40 @@
       "savings_pct": 46.4
     },
     {
+      "id": "anthropic/claude-sonnet-5.5",
+      "name": "Anthropic: Claude Sonnet 5.5",
+      "or_in_per_1m": 2.0,
+      "or_out_per_1m": 10.0,
+      "or_cache_read_per_1m": 0.1,
+      "jb_in_per_1m": 1.0996,
+      "jb_out_per_1m": 5.4979,
+      "jb_cache_read_per_1m": 0.055,
+      "best_bird": "kestrel",
+      "savings_pct": 45.0
+    },
+    {
+      "id": "anthropic/claude-haiku-5.5",
+      "name": "Anthropic: Claude Haiku 5.5",
+      "or_in_per_1m": 0.1,
+      "or_out_per_1m": 0.5,
+      "or_cache_read_per_1m": 0.01,
+      "jb_in_per_1m": 0.0552,
+      "jb_out_per_1m": 0.2762,
+      "jb_cache_read_per_1m": 0.0055,
+      "best_bird": "kestrel",
+      "savings_pct": 44.8
+    },
+    {
       "id": "openai/gpt-6.3-astra",
       "name": "OpenAI: GPT-6.3 Astra",
       "or_in_per_1m": 8.0,
       "or_out_per_1m": 40.0,
       "or_cache_read_per_1m": 0.4,
-      "jb_in_per_1m": 6.08,
-      "jb_out_per_1m": 30.4,
-      "jb_cache_read_per_1m": 0.304,
+      "jb_in_per_1m": 4.8,
+      "jb_out_per_1m": 24.0,
+      "jb_cache_read_per_1m": 0.24,
       "best_bird": "kestrel",
-      "savings_pct": 24.0
-    },
-    {
-      "id": "anthropic/claude-sonnet-5",
-      "name": "Anthropic: Claude Sonnet 5",
-      "or_in_per_1m": 2.0,
-      "or_out_per_1m": 10.0,
-      "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 1.7428,
-      "jb_out_per_1m": 8.714,
-      "jb_cache_read_per_1m": 0.1743,
-      "best_bird": "kestrel",
-      "savings_pct": 12.9
+      "savings_pct": 40.0
     },
     {
       "id": "anthropic/claude-opus-5",
@@ -301,6 +289,18 @@
       "jb_cache_read_per_1m": 0.4795,
       "best_bird": "kestrel",
       "savings_pct": 4.1
+    },
+    {
+      "id": "anthropic/claude-sonnet-5",
+      "name": "Anthropic: Claude Sonnet 5",
+      "or_in_per_1m": 2.0,
+      "or_out_per_1m": 10.0,
+      "or_cache_read_per_1m": 0.2,
+      "jb_in_per_1m": 1.958,
+      "jb_out_per_1m": 9.79,
+      "jb_cache_read_per_1m": 0.1958,
+      "best_bird": "kestrel",
+      "savings_pct": 2.1
     },
     {
       "id": "anthropic/claude-fable-5.1:batch",

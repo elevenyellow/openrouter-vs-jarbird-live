@@ -752,14 +752,14 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   <div class="video-card" id="briefing-video">
     <div class="video-head">
       <div>
-        <h2 style="margin:0">16-Second Field Briefing (Audio Recommended)</h2>
+        <h2 style="margin:0">28-Second Field Briefing (Audio Recommended)</h2>
         <div class="muted" style="font-size:0.84rem">Live thermal printer, 10-relay catapult conveyor, courtroom raccoon lawyer, and $1 Base USDC — 30fps motion graphics.</div>
       </div>
       <button type="button" class="btn btn-lime" id="unmute-video-btn">Unmute &amp; restart from 0:00</button>
     </div>
     <div class="video-wrap">
       <video id="wave5-video" autoplay muted loop playsinline controls preload="metadata" poster="./assets/wave5_poster_scene3.png">
-        <source src="./assets/jarbird-wave5-remotion-16s.mp4" type="video/mp4">
+        <source src="./assets/jarbird-wave5-v3-28s-director.mp4" type="video/mp4">
       </video>
     </div>
   </div>

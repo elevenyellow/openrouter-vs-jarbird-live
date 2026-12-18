@@ -338,12 +338,14 @@ def render_receipt(
         (m for m in catalogue.values() if m["cheaper"]),
         key=lambda x: (-x["save_pct"], x["id"]),
     )
-    # Show diverse flagship slice (Opus, GPT, Sonnet, etc.)
+    # Feature latest-gen flagships FIRST (GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol, Claude Fable 5.2, Opus 5.5, Sonnet 5.5)
     preferred = [
-        "anthropic/claude-opus-5.5",
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.2-astra",
         "openai/gpt-6.2-sol",
+        "anthropic/claude-fable-5.2",
+        "anthropic/claude-opus-5.5",
         "anthropic/claude-sonnet-5.5",
-        "anthropic/claude-haiku-5.5",
     ]
     shown: list[dict[str, Any]] = []
     seen: set[str] = set()
@@ -352,13 +354,13 @@ def render_receipt(
             shown.append(catalogue[pid])
             seen.add(pid)
     for m in top:
-        if len(shown) >= 5:
+        if len(shown) >= 6:
             break
         if m["id"] not in seen:
             shown.append(m)
             seen.add(m["id"])
 
-    lines.append(f"| {st.bold('LIVE CHEAPEST ADMITTED SPREADS (<=95% FILTERED)'.ljust(W))} |")
+    lines.append(f"| {st.bold('LATEST FLAGSHIP LIVE SPREADS (<=95% FILTERED)'.ljust(W))} |")
     for m in shown:
         left = f"{m['id'][:29]:<29} {fmt_rate(m['jb_in_m'])}/{fmt_rate(m['jb_out_m'])}"
         right = f"-{m['save_pct']:.1f}% ({m['mult']:.1f}x)"

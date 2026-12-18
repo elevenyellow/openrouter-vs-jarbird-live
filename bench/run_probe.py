@@ -414,10 +414,12 @@ def build_birds_svg(snapshot: dict[str, Any]) -> str:
 
 def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | None) -> str:
     flagship_ids = [
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-sol",
+        "anthropic/claude-fable-5.2",
         "anthropic/claude-opus-5.5",
         "anthropic/claude-sonnet-5.5",
-        "openai/gpt-6.1-sol",
-        "openai/gpt-6.1-terra",
     ]
     by_id = {r["id"]: r for r in snapshot["models"]}
     flagship_lines = [
@@ -480,13 +482,14 @@ Run a live spread audit against `GET https://jarbird.com/api/v1/sightings` (or p
 ```bash
 # Python 3 (stdlib only)
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
-# Or estimate your own monthly OpenRouter spend or local CSV export:
+# Audit GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2, Opus 5.5, or your local CSV export:
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --model openai/gpt-6.3-astra --spend 800
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --spend 300
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
 
 # Node 20+ (zero dependencies)
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --spend 300 --plain
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --model openai/gpt-6.2-astra --spend 800 --plain
 ```
 
 ## Why "AWS Spot vs. On-Demand" for LLM Inference?
@@ -499,7 +502,7 @@ Just like AWS Spot vs. On-Demand:
 
 ---
 
-## Flagship Models Snapshot (Snapshot: `{snapshot['prices_as_of']}`)
+## Latest Flagship Models Snapshot (Snapshot: `{snapshot['prices_as_of']}`)
 
 {chr(10).join(flagship_lines)}
 
@@ -568,11 +571,21 @@ def _fmt_price(v: float) -> str:
 
 
 def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | None) -> str:
+    flagship_order = [
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-sol",
+        "anthropic/claude-fable-5.2",
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.5",
+    ]
     flagship_candidates = [
-        ("anthropic/claude-opus-5.5", ["anthropic/claude-opus-4.8", "anthropic/claude-fable-5.2"]),
-        ("anthropic/claude-sonnet-5.5", ["anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5"]),
-        ("openai/gpt-6.1-sol", ["openai/gpt-6.2-sol", "openai/gpt-6-sol", "openai/gpt-6.2-astra"]),
-        ("openai/gpt-6.1-terra", ["openai/gpt-5.6-terra", "openai/gpt-6.3-astra"]),
+        ("openai/gpt-6.3-astra", []),
+        ("openai/gpt-6.2-astra", ["openai/gpt-6-astra"]),
+        ("openai/gpt-6.2-sol", ["openai/gpt-6.1-sol"]),
+        ("anthropic/claude-fable-5.2", ["anthropic/claude-fable-5.1"]),
+        ("anthropic/claude-opus-5.5", ["anthropic/claude-opus-4.8"]),
+        ("anthropic/claude-sonnet-5.5", ["anthropic/claude-haiku-5.5"]),
     ]
     by_id = {r["id"]: r for r in snapshot["models"]}
     flagship_html = []
@@ -630,7 +643,8 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
             f"<td class='muted'>{html.escape(note)}</td></tr>"
         )
 
-    # Interactive Thermal Receipt model catalog (exclude >95% outlier anomalies so math stays bulletproof)
+    # Interactive Thermal Receipt model catalog (flagships first; exclude >95% outlier anomalies)
+    flagship_rank = {mid: i for i, mid in enumerate(flagship_order)}
     calc_models = [
         {
             "id": r["id"],
@@ -643,6 +657,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
         for r in snapshot["models"]
         if 0 < r["savings_pct"] < 95.0 and r["jb_in_per_1m"] > 0 and r["or_in_per_1m"] > 0
     ]
+    calc_models.sort(key=lambda m: (flagship_rank.get(m["id"], 999), -m["savePct"]))
     calc_models_json = json.dumps(calc_models).replace("</", "<\\/")
 
     live_block = "<p class='muted'>Run <code>python3 cli/jarbird_diff.py</code> with your own keys to verify tool-call parity, prompt caching, and <code>usage.cost</code> vs <code>usage.cost_details.baseline_cost</code> side by side.</p>"
@@ -765,6 +780,14 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <div class="kpi"><div class="k">Quarantined / Banned</div><div class="v danger">{c['quarantined']} / {c['banned']}</div></div>
   </div>
 
+  <div class="card" id="latest-flagships">
+    <h2>Latest Flagship Models Snapshot (GPT-6.3 Astra · GPT-6.2 Astra · GPT-6.2 Sol · Claude Fable 5.2 · Opus 5.5 · Sonnet 5.5)</h2>
+    <table>
+      <thead><tr><th>Latest Flagship Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
+      <tbody>{''.join(flagship_html)}</tbody>
+    </table>
+  </div>
+
   <div class="video-card" id="briefing-video">
     <div class="video-head">
       <div>
@@ -789,10 +812,11 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
         <div class="ctrl-group">
           <label>Workload Preset</label>
           <div class="presets">
-            <button type="button" class="preset active" data-spend="300" data-model="anthropic/claude-opus-5.5" data-family="anthropic/" data-label="3AM HTML SCRAPER">3am HTML Scraper ($300/mo)</button>
-            <button type="button" class="preset" data-spend="1200" data-model="anthropic/claude-opus-5.5" data-family="anthropic/" data-label="UNATTENDED OPUS LOOP">Unattended Opus Loop ($1,200/mo)</button>
-            <button type="button" class="preset" data-spend="5000" data-model="openai/gpt-6.2-sol" data-family="openai/" data-label="NIGHTLY EVAL ARSON">Nightly Eval Arson ($5,000/mo)</button>
-            <button type="button" class="preset" data-spend="600" data-model="anthropic/claude-sonnet-5.5" data-family="anthropic/" data-label="BATCH CLASSIFIER">Batch Classifier ($600/mo)</button>
+            <button type="button" class="preset active" data-spend="800" data-model="openai/gpt-6.3-astra" data-family="openai/" data-label="GPT-6.3 ASTRA AGENT">GPT-6.3 Astra ($800/mo)</button>
+            <button type="button" class="preset" data-spend="1500" data-model="openai/gpt-6.2-astra" data-family="openai/" data-label="GPT-6.2 ASTRA LOOP">GPT-6.2 Astra ($1,500/mo)</button>
+            <button type="button" class="preset" data-spend="2000" data-model="anthropic/claude-fable-5.2" data-family="anthropic/" data-label="CLAUDE FABLE 5.2 EVALS">Claude Fable 5.2 ($2,000/mo)</button>
+            <button type="button" class="preset" data-spend="1200" data-model="anthropic/claude-opus-5.5" data-family="anthropic/" data-label="UNATTENDED OPUS 5.5">Claude Opus 5.5 ($1,200/mo)</button>
+            <button type="button" class="preset" data-spend="600" data-model="anthropic/claude-sonnet-5.5" data-family="anthropic/" data-label="SONNET 5.5 BATCH">Claude Sonnet 5.5 ($600/mo)</button>
           </div>
         </div>
 
@@ -803,7 +827,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 
         <div class="ctrl-group">
           <label for="calc-spend">Monthly OpenRouter List Spend (USD)</label>
-          <input id="calc-spend" type="number" min="10" max="500000" step="10" value="300">
+          <input id="calc-spend" type="number" min="10" max="500000" step="10" value="800">
         </div>
 
         <div class="cta-bar" style="margin-bottom:6px">
@@ -851,14 +875,6 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   </div>
 
   <div class="card">
-    <h2>Flagship Models Snapshot</h2>
-    <table>
-      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
-      <tbody>{''.join(flagship_html)}</tbody>
-    </table>
-  </div>
-
-  <div class="card">
     <h2>All Published Spreads Below OpenRouter List</h2>
     <table>
       <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
@@ -876,12 +892,12 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <p class="muted" style="margin-top:0">Prints a live ASCII thermal overpayment receipt directly from <code>GET /api/v1/sightings</code> (or audits your local OpenRouter activity CSV — reads zero API keys or env secrets):</p>
     <pre># Python 3 (stdlib only)
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --spend 300
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --model openai/gpt-6.3-astra --spend 800
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
 
 # Node 20+ (zero dependencies)
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --spend 300 --plain</pre>
+curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --model openai/gpt-6.2-astra --spend 800 --plain</pre>
     <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://gist.github.com/fagenorn/8a1fd81f886714bba14b6450f7b269d5">Public Gist</a> · <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/app/signup</a></p>
   </div>
 </div>
@@ -894,7 +910,7 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
   const presets = Array.from(document.querySelectorAll(".preset"));
   const copyBtn = document.getElementById("copy-receipt-btn");
   const copyStatus = document.getElementById("copy-status");
-  let activeLabel = "3AM HTML SCRAPER";
+  let activeLabel = "GPT-6.3 ASTRA AGENT";
 
   function fmtRate(v) {{
     if (v >= 0.1) return "$" + v.toFixed(2);

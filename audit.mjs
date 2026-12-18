@@ -11,6 +11,14 @@
 const SIGHTINGS_URL = "https://jarbird.com/api/v1/sightings";
 const OR_CREDIT_FEE = 0.055;
 const MAX_SAVINGS_PCT = 95.0; // exclude extreme transient relay anomalies
+const FLAGSHIP_IDS = [
+  "openai/gpt-6.3-astra",
+  "openai/gpt-6.2-astra",
+  "openai/gpt-6.2-sol",
+  "anthropic/claude-fable-5.2",
+  "anthropic/claude-opus-5.5",
+  "anthropic/claude-sonnet-5.5",
+];
 
 function parseArgs(argv) {
   const opts = {
@@ -19,7 +27,7 @@ function parseArgs(argv) {
     outM: null,
     spend: null,
     csv: null,
-    top: 5,
+    top: 6,
     plain: false,
     json: false,
     help: false,
@@ -118,9 +126,15 @@ function normalizeSightings(payload) {
     });
   }
 
+  const flagshipRank = new Map(FLAGSHIP_IDS.map((id, i) => [id, i]));
   const discounted = models
     .filter((m) => m.hasDiscount)
-    .sort((a, b) => b.savingsPct - a.savingsPct || b.listOut - a.listOut);
+    .sort((a, b) => {
+      const ra = flagshipRank.has(a.id) ? flagshipRank.get(a.id) : 999;
+      const rb = flagshipRank.has(b.id) ? flagshipRank.get(b.id) : 999;
+      if (ra !== rb) return ra - rb;
+      return b.savingsPct - a.savingsPct || b.listOut - a.listOut;
+    });
 
   return { pricesAsOf, markupRate, counts, totalTracked: (data.models ?? []).length, models, discounted };
 }
@@ -302,7 +316,7 @@ function renderReceipt(sightings, opts, audit) {
   out.push(eq);
   out.push(red(roastLine(mult, savingsVsList)));
   out.push(dash);
-  out.push(bold(`TOP LIVE SPREADS (<=95% OUTLIER GUARD · ${sightings.discounted.length} CHEAPER)`));
+  out.push(bold(`LATEST FLAGSHIP SPREADS (<=95% GUARD · ${sightings.discounted.length} CHEAPER)`));
   for (const m of sightings.discounted.slice(0, opts.top)) {
     const left = `${m.id.slice(0, 29).padEnd(29)} ${fmtRate(m.routeIn)}/${fmtRate(m.routeOut)}`;
     const right = `vs ${fmtRate(m.listIn)}/${fmtRate(m.listOut)} (-${m.savingsPct.toFixed(1)}%)`;

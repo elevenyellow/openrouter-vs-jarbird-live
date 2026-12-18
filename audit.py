@@ -291,7 +291,8 @@ def render_receipt(
         lines.append(f"Overpaid: {fmt_usd(calc['extra'])} ({fmt_usd(calc['extra'] * 12)}/yr at this pace)")
         lines.append(f"Relay register: {counts['admitted']} admitted, {counts['quarantined']} quarantined, {counts['banned']} banned")
         lines.append("Note: relays see & may log ordinary prompts; pass {\"provider\":{\"zdr\":true}} for secrets (OpenRouter only).")
-        lines.append("Live compare: https://jarbird.com/compare/ | https://elevenyellow.github.io/openrouter-vs-jarbird-live/")
+        lines.append("Live compare: https://jarbird.com/compare/?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6 | https://elevenyellow.github.io/openrouter-vs-jarbird-live/")
+        lines.append("Start testing: https://jarbird.com/app/signup?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6")
         return "\n".join(lines)
 
     markup_label = f"{markup_rate*100:.0f}% BETA MARKUP"
@@ -385,6 +386,8 @@ def render_receipt(
     lines.append(f"| {st.cyan(pad_line('START TESTING:', 'https://jarbird.com/app/signup', W))} |")
     lines.append(f"| {st.dim(' ||| || |||| | ||| || ||| |||| | || ||| |||| ||| || |||| '.center(W))} |")
     lines.append(st.dim(teeth))
+    lines.append(st.cyan("Compare: https://jarbird.com/compare/?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6"))
+    lines.append(st.cyan("Sign up: https://jarbird.com/app/signup?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6"))
 
     return "\n".join(lines)
 
@@ -479,7 +482,8 @@ def main() -> int:
                     "markup_rate": markup_rate,
                     "relay_register": counts,
                     "audit": calc,
-                    "compare_url": "https://jarbird.com/compare/",
+                    "compare_url": "https://jarbird.com/compare/?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6",
+                    "signup_url": "https://jarbird.com/app/signup?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6",
                 },
                 indent=2,
             )

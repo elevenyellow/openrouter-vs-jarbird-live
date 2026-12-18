@@ -469,9 +469,9 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
 
 [![Jarbird Relay Audit CCTV](./assets/card-unhinged-cctv.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/)
 
-> **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand baseline) against [Jarbird](https://jarbird.com/compare/) (cache-aware meta-router). Every figure below comes from live public catalogue endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`) or SHA-256-checksummed `chat/completions` receipts.
+> **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand baseline) against [Jarbird](https://jarbird.com/compare/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) (cache-aware meta-router). Every figure below comes from live public catalogue endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`) or SHA-256-checksummed `chat/completions` receipts.
 >
-> **[Compare live prices](https://jarbird.com/compare/) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup) · [Safety & privacy](https://jarbird.com/safety/) · [API docs](https://jarbird.com/docs/)**
+> **[Compare live prices](https://jarbird.com/compare/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) · [Safety & privacy](https://jarbird.com/safety/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6) · [API docs](https://jarbird.com/docs/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)**
 
 ## 1-Line Terminal Overpayment Auditor (Zero Dependencies, No Keys Needed)
 
@@ -491,7 +491,7 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
 
 ## Why "AWS Spot vs. On-Demand" for LLM Inference?
 
-Jarbird is an OpenRouter-compatible `POST /api/v1/chat/completions` meta-router (`baseURL: https://jarbird.com/api/v1`, Anthropic `/v1/messages` not served) for **{snapshot['models_total']} `anthropic/*` and `openai/*` text models** at **`{snapshot['markup_rate']}%` launch markup**, capped never to exceed OpenRouter's list price, returning exact `provider`, `usage.cost`, and `usage.cost_details.baseline_cost` on every response. Fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10) — or test with no deposit via the daily starter balance pool when open on [jarbird.com/app/signup](https://jarbird.com/app/signup).
+Jarbird is an OpenRouter-compatible `POST /api/v1/chat/completions` meta-router (`baseURL: https://jarbird.com/api/v1`, Anthropic `/v1/messages` not served) for **{snapshot['models_total']} `anthropic/*` and `openai/*` text models** at **`{snapshot['markup_rate']}%` launch markup**, capped never to exceed OpenRouter's list price, returning exact `provider`, `usage.cost`, and `usage.cost_details.baseline_cost` on every response. Fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10) — or test with no deposit via the daily starter balance pool when open on [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6).
 
 Just like AWS Spot vs. On-Demand:
 - **Cheap spot relays trade compliance for price:** Third-party relays ("ringed birds") offer steep discounts (**{snapshot['models_cheaper_than_openrouter']} of {snapshot['models_total']} models currently below OpenRouter list**) because they sit outside enterprise compliance rails.
@@ -553,9 +553,9 @@ export JARBIRD_API_KEY="jb-..."
 python3 cli/jarbird_diff.py --model anthropic/claude-sonnet-5.5
 ```
 
-- **Live Pricing:** [jarbird.com/pricing](https://jarbird.com/pricing/)
-- **Safety & Audit Register:** [jarbird.com/safety](https://jarbird.com/safety/)
-- **Self-Serve Signup (Passkey / Google, prepaid USDC/USDT on ETH/Base/Arbitrum/Polygon):** [jarbird.com/app](https://jarbird.com/app/)
+- **Live Pricing:** [jarbird.com/pricing](https://jarbird.com/pricing/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)
+- **Safety & Audit Register:** [jarbird.com/safety](https://jarbird.com/safety/?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)
+- **Self-Serve Signup (Google / passkey; prepaid USDC from $1 on Base/Polygon/Arbitrum, Ethereum USDC/USDT from $10):** [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=gh_repo&utm_medium=readme&utm_campaign=wave6)
 """
 
 
@@ -750,12 +750,12 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 <div class="wrap">
   <span class="eyebrow mono">LIVE CATALOGUE LEDGER · {prices_as_of_esc}</span>
   <h1>Print your OpenRouter overpayment receipt.</h1>
-  <p class="sub">First-party hourly diff between OpenRouter list pricing and <a href="https://jarbird.com/compare/">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
+  <p class="sub">First-party hourly diff between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
 
   <div class="cta-bar">
-    <a class="btn btn-lime" href="https://jarbird.com/app/signup">Pitch the AI credit bouncer ($5–$20 starter pool)</a>
-    <a class="btn btn-ghost" href="https://jarbird.com/compare/">Compare all {snapshot['models_total']} models</a>
-    <a class="btn btn-ghost" href="https://jarbird.com/safety/">Read safety limits</a>
+    <a class="btn btn-lime" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Pitch the AI credit bouncer ($5–$20 starter pool)</a>
+    <a class="btn btn-ghost" href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Compare all {snapshot['models_total']} models</a>
+    <a class="btn btn-ghost" href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Read safety limits</a>
   </div>
 
   <div class="grid">
@@ -808,7 +808,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 
         <div class="cta-bar" style="margin-bottom:6px">
           <button type="button" class="btn btn-lime" id="copy-receipt-btn">Copy receipt for Slack / Bluesky</button>
-          <a class="btn btn-ghost" href="https://jarbird.com/app/signup">Test via Google sign-up</a>
+          <a class="btn btn-ghost" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Test via Google sign-up</a>
           <span class="copy-status" id="copy-status"></span>
         </div>
         <p class="muted" style="font-size:0.82rem;margin:6px 0 0">
@@ -843,7 +843,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 
   <div class="card" id="relay-scoreboard">
     <h2>Live Anonymized Relay Audit Scoreboard</h2>
-    <p class="muted" style="margin-top:0">Current live register from <code>GET /api/v1/sightings</code>: <strong>{c['admitted']} admitted</strong>, <strong>{c['quarantined']} quarantined</strong>, <strong>{c['banned']} banned</strong>. Relays are probed with canaries and audited for quality; relay tool calls are checked against declared tool names, supported argument rules, and a denylist. Statuses reflect observed audit checks only — full methodology and limits at <a href="https://jarbird.com/safety/">jarbird.com/safety/</a>.</p>
+    <p class="muted" style="margin-top:0">Current live register from <code>GET /api/v1/sightings</code>: <strong>{c['admitted']} admitted</strong>, <strong>{c['quarantined']} quarantined</strong>, <strong>{c['banned']} banned</strong>. Relays are probed with canaries and audited for quality; relay tool calls are checked against declared tool names, supported argument rules, and a denylist. Statuses reflect observed audit checks only — full methodology and limits at <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety/</a>.</p>
     <table>
       <thead><tr><th>Relay</th><th>Status</th><th>Last Audit (UTC)</th><th>Routing State</th></tr></thead>
       <tbody>{''.join(relay_rows_html)}</tbody>
@@ -882,7 +882,7 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
 # Node 20+ (zero dependencies)
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
 curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --spend 300 --plain</pre>
-    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://gist.github.com/fagenorn/8a1fd81f886714bba14b6450f7b269d5">Public Gist</a> · <a href="https://jarbird.com/compare/">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup">jarbird.com/app/signup</a></p>
+    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://gist.github.com/fagenorn/8a1fd81f886714bba14b6450f7b269d5">Public Gist</a> · <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/app/signup</a></p>
   </div>
 </div>
 <script>
@@ -950,7 +950,7 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
       "Jarbird spot route (0% beta): " + fmtUsd(jbSpend) + "/mo (-" + m.savePct.toFixed(1) + "%)",
       "Extra paid: " + fmtUsd(diffMo) + "/mo (" + fmtUsd(diffYr) + "/yr)",
       "Note: relays may log ordinary prompts; pass provider.zdr:true for sensitive calls.",
-      "Live ledger: https://elevenyellow.github.io/openrouter-vs-jarbird-live/ | https://jarbird.com/compare/"
+      "Live ledger: https://elevenyellow.github.io/openrouter-vs-jarbird-live/ | https://jarbird.com/compare/?utm_source=gh_pages&utm_medium=receipt_copy&utm_campaign=wave6"
     ].join("\\n");
   }}
 

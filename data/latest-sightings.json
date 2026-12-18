@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-18T06:12:08Z",
-  "prices_as_of": "2026-12-18T06:00:49Z",
+  "fetched_at": "2026-12-18T06:16:14Z",
+  "prices_as_of": "2026-12-18T06:15:49Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -248,11 +248,11 @@
       "or_in_per_1m": 0.1,
       "or_out_per_1m": 0.5,
       "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.0523,
-      "jb_out_per_1m": 0.2616,
-      "jb_cache_read_per_1m": 0.0052,
+      "jb_in_per_1m": 0.053,
+      "jb_out_per_1m": 0.2649,
+      "jb_cache_read_per_1m": 0.0053,
       "best_bird": "kestrel",
-      "savings_pct": 47.7
+      "savings_pct": 47.0
     },
     {
       "id": "anthropic/claude-sonnet-5.5",
@@ -272,23 +272,11 @@
       "or_in_per_1m": 8.0,
       "or_out_per_1m": 40.0,
       "or_cache_read_per_1m": 0.4,
-      "jb_in_per_1m": 4.4656,
-      "jb_out_per_1m": 22.328,
-      "jb_cache_read_per_1m": 0.2233,
+      "jb_in_per_1m": 4.5104,
+      "jb_out_per_1m": 22.552,
+      "jb_cache_read_per_1m": 0.2255,
       "best_bird": "kestrel",
-      "savings_pct": 44.2
-    },
-    {
-      "id": "anthropic/claude-sonnet-5",
-      "name": "Anthropic: Claude Sonnet 5",
-      "or_in_per_1m": 2.0,
-      "or_out_per_1m": 10.0,
-      "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 1.7412,
-      "jb_out_per_1m": 8.706,
-      "jb_cache_read_per_1m": 0.1741,
-      "best_bird": "kestrel",
-      "savings_pct": 12.9
+      "savings_pct": 43.6
     },
     {
       "id": "anthropic/claude-opus-5",
@@ -296,11 +284,23 @@
       "or_in_per_1m": 5.0,
       "or_out_per_1m": 25.0,
       "or_cache_read_per_1m": 0.5,
-      "jb_in_per_1m": 4.795,
-      "jb_out_per_1m": 23.975,
-      "jb_cache_read_per_1m": 0.4795,
+      "jb_in_per_1m": 4.759,
+      "jb_out_per_1m": 23.795,
+      "jb_cache_read_per_1m": 0.4759,
       "best_bird": "kestrel",
-      "savings_pct": 4.1
+      "savings_pct": 4.8
+    },
+    {
+      "id": "anthropic/claude-sonnet-5",
+      "name": "Anthropic: Claude Sonnet 5",
+      "or_in_per_1m": 2.0,
+      "or_out_per_1m": 10.0,
+      "or_cache_read_per_1m": 0.2,
+      "jb_in_per_1m": 1.9436,
+      "jb_out_per_1m": 9.718,
+      "jb_cache_read_per_1m": 0.1944,
+      "best_bird": "kestrel",
+      "savings_pct": 2.8
     },
     {
       "id": "anthropic/claude-fable-5.1:batch",

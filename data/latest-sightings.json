@@ -1,6 +1,6 @@
 {
-  "fetched_at": "2026-12-19T12:22:16Z",
-  "prices_as_of": "2026-12-19T12:16:24Z",
+  "fetched_at": "2026-12-19T16:22:16Z",
+  "prices_as_of": "2026-12-19T16:08:58Z",
   "markup_rate": "0",
   "birds": [
     {
@@ -16,12 +16,12 @@
     {
       "name": "linnet",
       "status": "admitted",
-      "last_audit_at": "2026-12-08T03:31:05Z"
+      "last_audit_at": "2026-12-19T16:19:42Z"
     },
     {
       "name": "martin",
       "status": "admitted",
-      "last_audit_at": "2026-12-04T20:36:02Z"
+      "last_audit_at": "2026-12-19T15:59:13Z"
     },
     {
       "name": "plover",
@@ -31,7 +31,7 @@
     {
       "name": "robin",
       "status": "admitted",
-      "last_audit_at": "2026-12-01T19:09:12Z"
+      "last_audit_at": "2026-12-19T16:17:33Z"
     },
     {
       "name": "siskin",
@@ -60,8 +60,20 @@
     "banned": 4
   },
   "models_total": 65,
-  "models_cheaper_than_openrouter": 20,
+  "models_cheaper_than_openrouter": 24,
   "models": [
+    {
+      "id": "openai/gpt-6-luna",
+      "name": "OpenAI: GPT-6 Luna",
+      "or_in_per_1m": 0.1,
+      "or_out_per_1m": 0.5,
+      "or_cache_read_per_1m": 0.01,
+      "jb_in_per_1m": 0.015,
+      "jb_out_per_1m": 0.0749,
+      "jb_cache_read_per_1m": 0.0015,
+      "best_bird": "kestrel",
+      "savings_pct": 85.0
+    },
     {
       "id": "anthropic/claude-fable-5",
       "name": "Anthropic: Claude Fable 5",
@@ -176,23 +188,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 10.0,
       "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 0.5507,
-      "jb_out_per_1m": 2.7536,
-      "jb_cache_read_per_1m": 0.0275,
+      "jb_in_per_1m": 0.5529,
+      "jb_out_per_1m": 2.7645,
+      "jb_cache_read_per_1m": 0.0276,
       "best_bird": "kestrel",
-      "savings_pct": 72.5
-    },
-    {
-      "id": "openai/gpt-5.6-luna",
-      "name": "OpenAI: GPT-5.6 Luna",
-      "or_in_per_1m": 0.2,
-      "or_out_per_1m": 1.2,
-      "or_cache_read_per_1m": 0.02,
-      "jb_in_per_1m": 0.0594,
-      "jb_out_per_1m": 0.3564,
-      "jb_cache_read_per_1m": 0.0059,
-      "best_bird": "kestrel",
-      "savings_pct": 70.3
+      "savings_pct": 72.4
     },
     {
       "id": "openai/gpt-6.1-terra",
@@ -207,16 +207,28 @@
       "savings_pct": 62.0
     },
     {
+      "id": "openai/gpt-5.6-luna",
+      "name": "OpenAI: GPT-5.6 Luna",
+      "or_in_per_1m": 0.2,
+      "or_out_per_1m": 1.2,
+      "or_cache_read_per_1m": 0.02,
+      "jb_in_per_1m": 0.08,
+      "jb_out_per_1m": 0.48,
+      "jb_cache_read_per_1m": 0.008,
+      "best_bird": "kestrel",
+      "savings_pct": 60.0
+    },
+    {
       "id": "openai/gpt-5.6-sol",
       "name": "OpenAI: GPT-5.6 Sol",
       "or_in_per_1m": 5.0,
       "or_out_per_1m": 30.0,
       "or_cache_read_per_1m": 0.5,
-      "jb_in_per_1m": 1.98,
-      "jb_out_per_1m": 11.88,
-      "jb_cache_read_per_1m": 0.198,
+      "jb_in_per_1m": 2.0,
+      "jb_out_per_1m": 12.0,
+      "jb_cache_read_per_1m": 0.2,
       "best_bird": "kestrel",
-      "savings_pct": 60.4
+      "savings_pct": 60.0
     },
     {
       "id": "openai/gpt-5.6-terra",
@@ -224,11 +236,11 @@
       "or_in_per_1m": 2.0,
       "or_out_per_1m": 12.0,
       "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 0.792,
-      "jb_out_per_1m": 4.752,
-      "jb_cache_read_per_1m": 0.0792,
+      "jb_in_per_1m": 0.8,
+      "jb_out_per_1m": 4.8,
+      "jb_cache_read_per_1m": 0.08,
       "best_bird": "kestrel",
-      "savings_pct": 60.4
+      "savings_pct": 60.0
     },
     {
       "id": "openai/gpt-6-sol",
@@ -291,16 +303,52 @@
       "savings_pct": 46.4
     },
     {
-      "id": "openai/gpt-6-luna",
-      "name": "OpenAI: GPT-6 Luna",
-      "or_in_per_1m": 0.1,
-      "or_out_per_1m": 0.5,
-      "or_cache_read_per_1m": 0.01,
-      "jb_in_per_1m": 0.0764,
-      "jb_out_per_1m": 0.3822,
-      "jb_cache_read_per_1m": 0.0077,
+      "id": "anthropic/claude-haiku-4.5",
+      "name": "Anthropic: Claude Haiku 4.5",
+      "or_in_per_1m": 1.0,
+      "or_out_per_1m": 5.0,
+      "or_cache_read_per_1m": 0.1,
+      "jb_in_per_1m": 0.649,
+      "jb_out_per_1m": 3.245,
+      "jb_cache_read_per_1m": 0.0649,
+      "best_bird": "linnet",
+      "savings_pct": 35.1
+    },
+    {
+      "id": "openai/gpt-5.6-luna-pro",
+      "name": "OpenAI: GPT-5.6 Luna Pro",
+      "or_in_per_1m": 0.2,
+      "or_out_per_1m": 1.2,
+      "or_cache_read_per_1m": 0.02,
+      "jb_in_per_1m": 0.176,
+      "jb_out_per_1m": 1.056,
+      "jb_cache_read_per_1m": 0.0176,
       "best_bird": "kestrel",
-      "savings_pct": 23.6
+      "savings_pct": 12.0
+    },
+    {
+      "id": "openai/gpt-5.6-sol-pro",
+      "name": "OpenAI: GPT-5.6 Sol Pro",
+      "or_in_per_1m": 5.0,
+      "or_out_per_1m": 30.0,
+      "or_cache_read_per_1m": 0.5,
+      "jb_in_per_1m": 4.4,
+      "jb_out_per_1m": 26.4,
+      "jb_cache_read_per_1m": 0.44,
+      "best_bird": "kestrel",
+      "savings_pct": 12.0
+    },
+    {
+      "id": "openai/gpt-5.6-terra-pro",
+      "name": "OpenAI: GPT-5.6 Terra Pro",
+      "or_in_per_1m": 2.0,
+      "or_out_per_1m": 12.0,
+      "or_cache_read_per_1m": 0.2,
+      "jb_in_per_1m": 1.76,
+      "jb_out_per_1m": 10.56,
+      "jb_cache_read_per_1m": 0.176,
+      "best_bird": "kestrel",
+      "savings_pct": 12.0
     },
     {
       "id": "anthropic/claude-fable-5.1:batch",
@@ -336,18 +384,6 @@
       "jb_out_per_1m": 25.0,
       "jb_cache_read_per_1m": 0.5,
       "best_bird": "openrouter",
-      "savings_pct": 0.0
-    },
-    {
-      "id": "anthropic/claude-haiku-4.5",
-      "name": "Anthropic: Claude Haiku 4.5",
-      "or_in_per_1m": 1.0,
-      "or_out_per_1m": 5.0,
-      "or_cache_read_per_1m": 0.1,
-      "jb_in_per_1m": 1.0,
-      "jb_out_per_1m": 5.0,
-      "jb_cache_read_per_1m": 0.1,
-      "best_bird": "kestrel",
       "savings_pct": 0.0
     },
     {
@@ -471,18 +507,6 @@
       "savings_pct": 0.0
     },
     {
-      "id": "openai/gpt-5.6-luna-pro",
-      "name": "OpenAI: GPT-5.6 Luna Pro",
-      "or_in_per_1m": 0.2,
-      "or_out_per_1m": 1.2,
-      "or_cache_read_per_1m": 0.02,
-      "jb_in_per_1m": 0.2,
-      "jb_out_per_1m": 1.2,
-      "jb_cache_read_per_1m": 0.02,
-      "best_bird": "kestrel",
-      "savings_pct": 0.0
-    },
-    {
       "id": "openai/gpt-5.6-luna-pro:batch",
       "name": "OpenAI: GPT-5.6 Luna Pro (batch)",
       "or_in_per_1m": 0.1,
@@ -507,18 +531,6 @@
       "savings_pct": 0.0
     },
     {
-      "id": "openai/gpt-5.6-sol-pro",
-      "name": "OpenAI: GPT-5.6 Sol Pro",
-      "or_in_per_1m": 5.0,
-      "or_out_per_1m": 30.0,
-      "or_cache_read_per_1m": 0.5,
-      "jb_in_per_1m": 5.0,
-      "jb_out_per_1m": 30.0,
-      "jb_cache_read_per_1m": 0.5,
-      "best_bird": "kestrel",
-      "savings_pct": 0.0
-    },
-    {
       "id": "openai/gpt-5.6-sol-pro:batch",
       "name": "OpenAI: GPT-5.6 Sol Pro (batch)",
       "or_in_per_1m": 2.5,
@@ -540,18 +552,6 @@
       "jb_out_per_1m": 15.0,
       "jb_cache_read_per_1m": 0.25,
       "best_bird": "openrouter",
-      "savings_pct": 0.0
-    },
-    {
-      "id": "openai/gpt-5.6-terra-pro",
-      "name": "OpenAI: GPT-5.6 Terra Pro",
-      "or_in_per_1m": 2.0,
-      "or_out_per_1m": 12.0,
-      "or_cache_read_per_1m": 0.2,
-      "jb_in_per_1m": 2.0,
-      "jb_out_per_1m": 12.0,
-      "jb_cache_read_per_1m": 0.2,
-      "best_bird": "kestrel",
       "savings_pct": 0.0
     },
     {

@@ -1,16 +1,20 @@
 # OpenRouter vs. Jarbird — Developer examples and API cost calculator
 
-[![Watch an earlier 13s flagship snapshot — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
+[Open the cost calculator](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator) · [Download the developer kit and checksum](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20)
 
-> **Watch the 13s split-flap briefing + interactive token cost calculator:** [elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video) · [December 18 comparison of GPT-6.3 Astra and Claude Fable 5.2 (telegra.ph)](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)
->
+Estimate a workload in your browser or open `calculator.html` in the extracted kit. Neither step needs an API key. The kit uses a dated price snapshot.
+
 > **[Compare selected rates](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Create a Jarbird account](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Safety & relay privacy](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [API docs](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)**
 
 [When does a warm cache beat cheaper input?](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb) · Both demos work without an API key.
 
-**Try an integration without a key** · [Estimate the cost of an evaluation](./cli/) with your own token counts, list a model in [OpenCode v2](./examples/opencode-v2/) or [v1](./examples/opencode/), [check a Vercel AI SDK receipt](./examples/vercel-ai-sdk/), [compare two Inspect AI runs](./examples/inspect-ai/) or [audit JSONL receipts](./examples/receipt-audit/) with synthetic fixtures.
+**Try an integration without a key** · [Estimate the cost of an evaluation](./cli/) with your own token counts, list a model in [OpenCode v2](./examples/opencode-v2/) or [v1](./examples/opencode/), [check a Vercel AI SDK receipt](./examples/vercel-ai-sdk/), [check LiteLLM routing and cost fields](./examples/litellm/), [compare two Inspect AI runs](./examples/inspect-ai/) or [audit JSONL receipts](./examples/receipt-audit/) with synthetic fixtures.
 
 [Why did a Claude request cost list price?](./examples/reasoning-effort/) Check whether two layers sent different reasoning fields. The example runs locally with OpenAI Python.
+
+[![Watch an earlier 13s flagship snapshot — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
+
+[Watch the earlier 13-second price comparison](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video) · [Read the December 18 comparison of GPT-6.3 Astra and Claude Fable 5.2](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)
 
 **First-party benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) (cache-aware meta-router, `0%` beta markup, capped at OpenRouter list). Catalogue rates use public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
 

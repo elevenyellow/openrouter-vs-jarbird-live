@@ -394,6 +394,7 @@ def receipt_stamp(rows):
 def build_spread_svg(snapshot: dict[str, Any]) -> str:
     top = [r for r in snapshot["models"] if r["savings_pct"] > 0][:12]
     width = 860
+    track_width = 268  # Keep the full price and relay name inside the 860px viewBox.
     row_h = 34
     top_pad = 58
     height = top_pad + len(top) * row_h + 36
@@ -401,21 +402,21 @@ def build_spread_svg(snapshot: dict[str, Any]) -> str:
     for idx, r in enumerate(top):
         y = top_pad + idx * row_h
         pct = max(0.0, min(100.0, r["savings_pct"]))
-        bar_w = round((pct / 100.0) * 340, 1)
+        bar_w = round((pct / 100.0) * track_width, 1)
         label = html.escape(r["id"])
         bird = html.escape(r["best_bird"])
-        price_txt = f"${r['jb_in_per_1m']:.4f} vs ${r['or_in_per_1m']:.2f}/1M ({pct:.1f}% off · {bird})"
+        price_txt = f"${r['jb_in_per_1m']:.4f} vs ${r['or_in_per_1m']:.2f}/1M ({pct:.1f}% gap · {bird})"
         bars.append(
             f'<text x="16" y="{y+20}" fill="#d6e2f0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12">{label}</text>'
-            f'<rect x="275" y="{y+6}" width="340" height="18" rx="3" fill="#172230"/>'
+            f'<rect x="275" y="{y+6}" width="{track_width}" height="18" rx="3" fill="#172230"/>'
             f'<rect x="275" y="{y+6}" width="{bar_w}" height="18" rx="3" fill="#36d399"/>'
-            f'<text x="625" y="{y+20}" fill="#9fb3c8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">{html.escape(price_txt)}</text>'
+            f'<text x="{275 + track_width + 10}" y="{y+20}" fill="#9fb3c8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">{html.escape(price_txt)}</text>'
         )
-    subtitle = f"Live catalogue snapshot ({snapshot['prices_as_of']}) · {markup_label(snapshot)} markup · input $/1M vs OpenRouter list"
+    subtitle = f"Catalogue snapshot ({snapshot['prices_as_of']}) · {markup_label(snapshot)} markup · input $/1M vs OpenRouter list"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
         f'<rect width="100%" height="100%" rx="8" fill="#0b1118"/>'
-        f'<text x="16" y="26" fill="#f0f6fc" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600">Jarbird Spot-Market Spreads vs OpenRouter List</text>'
+        f'<text x="16" y="26" fill="#f0f6fc" font-family="system-ui,-apple-system,sans-serif" font-size="15" font-weight="600">Jarbird input rates compared with OpenRouter list</text>'
         f'<text x="16" y="44" fill="#7d91a8" font-family="system-ui,-apple-system,sans-serif" font-size="11">{html.escape(subtitle)}</text>'
         + "".join(bars)
         + "</svg>"
@@ -477,7 +478,7 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
     ]
     by_id = {r["id"]: r for r in snapshot["models"]}
     flagship_lines = [
-        "| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Cache Read (JB vs OR) | Input price gap |",
+        "| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird snapshot (in / out per 1M) | Cache Read (JB vs OR) | Input price gap |",
         "|---|---:|---:|---:|---:|",
     ]
     for fid in flagship_ids:
@@ -491,7 +492,7 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
 
     top_rows = [r for r in snapshot["models"] if r["savings_pct"] > 0][:20]
     table_lines = [
-        "| Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Input price gap |",
+        "| Model | OpenRouter List (in / out per 1M) | Jarbird snapshot (in / out per 1M) | Input price gap |",
         "|---|---:|---:|---:|",
     ]
     for r in top_rows:
@@ -529,13 +530,15 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
 
 [Open the cost calculator](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator) · [Download the developer kit and checksum]({DEVELOPER_KIT})
 
-Estimate a workload in your browser or open `calculator.html` in the extracted kit. Neither step needs an API key. The kit uses a dated price snapshot.
+The browser calculator uses the `{snapshot['prices_as_of']}` price snapshot. The kit’s `calculator.html` has its own dated rates. Neither needs an API key. If no lower-priced route qualifies, a request can cost the full OpenRouter list price.
 
 > **[Compare selected rates](https://jarbird.com/compare/?{utm}) · [Create a Jarbird account](https://jarbird.com/app/signup?{utm}) · [Safety & relay privacy](https://jarbird.com/safety/?{utm}) · [API docs](https://jarbird.com/docs/?{utm})**
 
 [Switch from OpenRouter and check your first bill]({MIGRATION_GUIDE}) · [Estimate cache writes, hits and misses]({CACHE_CALCULATOR})
 
 ## Run locally without a key
+
+[Run the cost comparison without signing in](https://jupyter.org/try-jupyter/lab/?fromURL=https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/09d8259cb796240ee3fb11d62815276bef8eeb4f/notebooks/compare_openrouter_charges.ipynb) in JupyterLite. Select **Python (Pyodide)**, then **Run → Run All Cells**. Use synthetic data only.
 
 **Install without cloning** · [Node.js 22.14+ CLI for saved SSE responses]({releases}/stream-receipt-v0.1.0) · [Python 3.10+ tools for JSONL receipts and CSV estimates]({releases}/receipts-v0.1.0). Before installing, compare the file’s SHA-256 checksum with the one in its signed Git tag.
 
@@ -563,7 +566,7 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 
 {chr(10).join(flagship_lines)}
 
-*Live published catalogue rates per 1M input/output tokens (`{snapshot['models_cheaper_than_openrouter']} of {snapshot['models_total']}` catalogue IDs with lower input prices at `{markup_label(snapshot)}` beta markup). Availability and prices can change. The published rates alone cannot establish customer savings.*
+*Snapshot rates per 1M input/output tokens (`{snapshot['models_cheaper_than_openrouter']} of {snapshot['models_total']}` catalogue IDs with lower input prices at `{markup_label(snapshot)}` beta markup). Availability and prices can change. The published rates alone cannot establish customer savings.*
 
 ---
 
@@ -580,15 +583,13 @@ Use a local checkout to [compare a specific input, cache-read and output mix](./
 
 - **Endpoint scope:** `POST https://jarbird.com/api/v1/chat/completions` (`base_url: "https://jarbird.com/api/v1"`) for **{sum(not row['id'].endswith(':batch') for row in snapshot['models'])} non-batch catalogue IDs** in this snapshot (Anthropic `/v1/messages` is not served). Check successful non-streamed responses for `usage.cost` and `usage.cost_details.baseline_cost`.
 - **Relay privacy** · Ordinary relays can see and may log prompts and completions. Do not send private PII, production secrets, or confidential code to discount relays. Pass `{{"provider": {{"zdr": true}}}}` or `{{"provider": {{"data_collection": "deny"}}}}` to keep ordinary catalogue requests off discount relays. Only the former requests ZDR. Review [jarbird.com/safety](https://jarbird.com/safety/?{utm}).
-- **Funding and starter balance** · Check the dashboard for supported networks, minimum deposits and starter credit eligibility. [Create an account](https://jarbird.com/app/signup?{utm}).
+- **Funding and starter balance** · [Create an account](https://jarbird.com/app/signup?{utm}), then create a key in the dashboard. Eligible accounts can claim starter credit while the daily pool is open. [Check your key and balance](https://jarbird.com/docs/?{utm}#get-a-key) before sending a prompt.
 
 ---
 
-## Live Relay Admission Gate ({counts['admitted']} Admitted · {counts['quarantined']} Quarantined · {counts['banned']} Banned)
+## Relay status snapshot ({counts['admitted']} Admitted · {counts['quarantined']} Quarantined · {counts['banned']} Banned)
 
-[![Jarbird Relay Audit Gate](./assets/card-unhinged-cctv.png)](https://jarbird.com/safety/?{utm})
-
-Check the public relay register for the most recent statuses.
+[Read the relay safety limits](https://jarbird.com/safety/?{utm}) and check the public register for the most recent statuses.
 
 ```bash
 curl -s https://jarbird.com/api/v1/sightings | jq '{{prices_as_of: .data.prices_as_of, counts: (.data.birds | group_by(.status) | map({{(.[0].status): length}}) | add)}}'
@@ -598,7 +599,9 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{{prices_as_of: .data.prices_
 
 ## Selected uncached input price differences (as of `{snapshot['prices_as_of']}`)
 
-![Live Spreads](./site/spreads.svg)
+**Check the rate before you sign up.** An input price gap can disappear. In a [local checkout](./cli/), run `./verify.sh --model openai/gpt-6-luna --calls 1` to fetch public rates and estimate one call. It sends no prompt and needs no key.
+
+![Input price gaps at {snapshot['prices_as_of']}](./site/spreads.svg)
 
 {chr(10).join(table_lines)}
 
@@ -620,14 +623,16 @@ Cache, ZDR and secret-routing probe rows pass on HTTP 200 alone. A pass on those
 git clone https://github.com/elevenyellow/openrouter-vs-jarbird-live.git
 cd openrouter-vs-jarbird-live
 
-# 1. Refresh live sightings & catalogue spreads (no API keys required):
-python3 bench/run_probe.py
+# Fetch public prices for this model and estimate a workload. No key or inference.
+./verify.sh --model anthropic/claude-sonnet-5.5 --input 2000 --output 500 --calls 1000
 
-# 2. Estimate a workload from the included rates without any network access.
+# Compare the same workload offline using the rates bundled with the repository.
 ./verify.sh --replay cli/sonnet-rates.json --input 2000 --output 500 --calls 1000
 ```
 
-[Compare your own token counts](./cli/). Paid tests require explicit opt-in. With both keys configured, `./verify.sh --run-live` sends eight synthetic requests for one model. The standalone `python3 bench/run_probe.py --run-live` suite sends 14 across two models. The calculator works without either key.
+[Compare your own token counts](./cli/). To regenerate the local tables and pages, run `python3 bench/run_probe.py`. This updates the catalogue snapshot without changing the bundled CLI rates.
+
+Paid tests require explicit opt-in. With both keys configured, `./verify.sh --run-live` sends eight synthetic requests for one model. The standalone `python3 bench/run_probe.py --run-live` suite sends 14 across two models. The calculator works without either key.
 
 - **Live Comparator:** [jarbird.com/compare](https://jarbird.com/compare/?{utm})
 - **Earlier article:** [GPT-6.3 Astra & Claude Fable 5.2 Spot-Relay Teardown (telegra.ph)]({teardown_url})
@@ -642,6 +647,40 @@ def _fmt_price(v: float) -> str:
     if v >= 0.01:
         return f"${v:.3f}"
     return f"${v:.4f}"
+
+
+def price_row(r: dict[str, Any], *, flagship: bool = False) -> str:
+    def pair(label: str, prefix: str, style: str) -> str:
+        input_rate = _fmt_price(r[f"{prefix}_in_per_1m"])
+        output_rate = _fmt_price(r[f"{prefix}_out_per_1m"])
+        return (
+            f'<td role="cell" class="{style}">'
+            f'<span class="mobile rate-label" aria-hidden="true">{label}</span>'
+            f'<span class="mobile">In </span>{input_rate}<span class="wide"> / </span>'
+            f'<span class="rate-out"><span class="mobile">Out </span>{output_rate}</span></td>'
+        )
+
+    mult = r["or_in_per_1m"] / r["jb_in_per_1m"] if r["jb_in_per_1m"] > 0 else 1.0
+    route = '<span class="wide"> route</span>' if flagship else ""
+    return (
+        '<tr role="row">'
+        f'<th scope="row" role="rowheader"><code>{html.escape(r["id"])}</code></th>'
+        + pair("OpenRouter", "or", "num")
+        + pair("Jarbird", "jb", "num accent")
+        + '<td role="cell" class="num accent"><span class="mobile rate-label" aria-hidden="true">Input gap</span>'
+        f'-{r["savings_pct"]:.1f}% <span class="rate-out">({mult:.1f}x{route})</span></td></tr>'
+    )
+
+
+def price_time(raw: str) -> str:
+    try:
+        when = dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if when.tzinfo is not None:
+            when = when.astimezone(dt.timezone.utc)
+            return f'<time datetime="{html.escape(raw)}">{when:%d %b %Y, %H:%M UTC}</time>'
+    except ValueError:
+        pass
+    return html.escape(raw)
 
 
 def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | None) -> str:
@@ -673,27 +712,9 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
                 seen_flag.add(cid)
                 break
         if r:
-            mult = r["or_in_per_1m"] / r["jb_in_per_1m"]
-            flagship_html.append(
-                "<tr>"
-                f"<td><code>{html.escape(r['id'])}</code></td>"
-                f"<td class='num'>{_fmt_price(r['or_in_per_1m'])} / {_fmt_price(r['or_out_per_1m'])}</td>"
-                f"<td class='num accent'>{_fmt_price(r['jb_in_per_1m'])} / {_fmt_price(r['jb_out_per_1m'])}</td>"
-                f"<td class='num accent'>-{r['savings_pct']:.1f}% ({mult:.1f}x route)</td>"
-                "</tr>"
-            )
+            flagship_html.append(price_row(r, flagship=True))
     top_rows = [r for r in snapshot["models"] if 0 < r["savings_pct"] < 95.0][:25]
-    row_html = []
-    for r in top_rows:
-        mult = (r["or_in_per_1m"] / r["jb_in_per_1m"]) if r["jb_in_per_1m"] > 0 else 1.0
-        row_html.append(
-            "<tr>"
-            f"<td><code>{html.escape(r['id'])}</code></td>"
-            f"<td class='num'>{_fmt_price(r['or_in_per_1m'])} / {_fmt_price(r['or_out_per_1m'])}</td>"
-            f"<td class='num accent'>{_fmt_price(r['jb_in_per_1m'])} / {_fmt_price(r['jb_out_per_1m'])}</td>"
-            f"<td class='num accent'>-{r['savings_pct']:.1f}% ({mult:.1f}x)</td>"
-            "</tr>"
-        )
+    row_html = [price_row(r) for r in top_rows]
 
     # Anonymized Live Relay Audit Scoreboard (Relay #01..#N, zero internal aliases, ADR-safety-001 compliant)
     status_order = {"admitted": 0, "quarantined": 1, "banned": 2}
@@ -765,6 +786,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     )
     c = snapshot["bird_counts"]
     prices_as_of_esc = html.escape(str(snapshot["prices_as_of"]))
+    snapshot_time = price_time(str(snapshot["prices_as_of"]))
     fetched_at_esc = html.escape(snapshot["fetched_at"])
     return f"""<!doctype html>
 <html lang="en">
@@ -799,7 +821,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; }}
-  .wrap {{ max-width:1040px; margin:0 auto; padding:28px 18px 72px; }}
+  .wrap {{ container-type:inline-size; max-width:1040px; margin:0 auto; padding:28px 18px 72px; }}
   h1 {{ font-size:clamp(1.85rem,4vw,2.75rem); font-weight:900; letter-spacing:-0.04em; line-height:1.08; margin:0 0 10px; }}
   h2 {{ font-size:1.25rem; font-weight:800; letter-spacing:-0.025em; margin:0 0 10px; }}
   code, pre, .mono {{ font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }}
@@ -858,6 +880,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   .r-warn strong {{ color:var(--lime); }}
   .copy-status {{ font-size:0.8rem; color:var(--lime); margin-left:8px; font-weight:700; }}
   .muted {{ color:var(--muted); }}
+  time {{ white-space:nowrap; }}
   .table-scroll {{ overflow-x:auto; }}
   .table-scroll:focus-visible {{ outline:2px solid var(--lime); outline-offset:3px; }}
   table {{ width:100%; border-collapse:collapse; font-size:0.88rem; margin-top:10px; }}
@@ -865,6 +888,27 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   th {{ color:var(--muted); font-weight:700; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; }}
   .num {{ text-align:right; font-variant-numeric:tabular-nums; }}
   .accent {{ color:var(--lime); font-weight:700; }}
+  .price-card th[scope=row] {{ color:inherit; font:inherit; text-transform:none; letter-spacing:normal; }}
+  .price-card .mobile {{ display:none; }}
+  @media (max-width:760px) {{
+    .price-card {{ padding:16px; }}
+    .price-card thead {{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }}
+    .price-card tbody {{ display:block; }}
+    .price-card tbody tr {{ display:grid; grid-template-columns:1fr 1fr .85fr; gap:6px; border-top:1px solid var(--border); padding:12px 0; }}
+    .price-card th[scope=row] {{ grid-column:1/-1; padding:0; border:0; overflow-wrap:anywhere; }}
+    .price-card th code {{ font-size:.86rem; }}
+    .price-card td {{ padding:0; border:0; text-align:left; font-size:.84rem; }}
+    .price-card .mobile {{ display:inline; font-size:.75rem; color:var(--muted); font-weight:500; }}
+    .price-card .rate-label, .price-card .rate-out {{ display:block; }}
+    .price-card .rate-label {{ margin-bottom:3px; font-weight:700; }}
+    .price-card .wide {{ display:none; }}
+    .r-line {{ flex-wrap:wrap; gap:2px 8px; }}
+    .r-line span:last-child {{ margin-left:auto; }}
+  }}
+  @container (max-width:14rem) {{
+    .price-card tbody tr {{ grid-template-columns:minmax(0,1fr); }}
+    .card > p.muted > code, time, a {{ white-space:normal; overflow-wrap:anywhere; }}
+  }}
   .badge {{ padding:2px 8px; border-radius:3px; font-size:0.74rem; text-transform:uppercase; font-weight:800; letter-spacing:0.05em; }}
   .badge-admitted {{ background:rgba(200,255,46,.14); color:var(--lime); }}
   .badge-quarantined {{ background:rgba(245,176,39,.16); color:var(--amber); }}
@@ -874,7 +918,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 </head>
 <body>
 <div class="wrap">
-  <span class="eyebrow mono">PRICE SNAPSHOT · {prices_as_of_esc}</span>
+  <span class="eyebrow mono">PRICE SNAPSHOT · {snapshot_time}</span>
   <h1>How much would the same evaluation cost?</h1>
   <div class="guides">
     <a href="#receipt-generator">Estimate monthly spend</a>
@@ -928,32 +972,18 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <div class="kpi"><div class="k">Quarantined / Banned</div><div class="v danger">{c['quarantined']} / {c['banned']}</div></div>
   </div>
 
-  <div class="card" id="latest-flagships">
+  <div class="card price-card" id="latest-flagships">
     <h2>Selected model prices per million tokens</h2>
+    <p class="muted">Catalogue snapshot at {snapshot_time}. Actual requests may cost list price.</p>
     <div class="table-scroll" role="region" aria-label="Model prices per million tokens" tabindex="0"><table>
-      <thead><tr><th>Flagship model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Input price gap</th></tr></thead>
-      <tbody>{''.join(flagship_html)}</tbody>
+      <thead><tr><th scope="col">Flagship model</th><th scope="col" class="num">OpenRouter List (in/out 1M)</th><th scope="col" class="num">Jarbird snapshot (in/out 1M)</th><th scope="col" class="num">Input price gap</th></tr></thead>
+      <tbody role="rowgroup">{''.join(flagship_html)}</tbody>
     </table></div>
-  </div>
-
-  <div class="video-card" id="briefing-video">
-    <div class="video-head">
-      <div>
-        <h2 style="margin:0">28-Second Field Briefing (Audio Recommended)</h2>
-        <div class="muted" style="font-size:0.84rem">Live thermal printer, 10-relay catapult conveyor, courtroom raccoon lawyer, and $1 Base USDC — 30fps motion graphics.</div>
-      </div>
-      <button type="button" class="btn btn-lime" id="unmute-video-btn">Unmute &amp; restart from 0:00</button>
-    </div>
-    <div class="video-wrap">
-      <video id="wave5-video" muted loop playsinline controls preload="metadata" poster="./assets/wave5_poster_scene3.png">
-        <source src="./assets/jarbird-wave5-v3-28s-director.mp4" type="video/mp4">
-      </video>
-    </div>
   </div>
 
   <div class="card" id="receipt-generator">
     <h2>Estimate monthly token costs</h2>
-    <p class="muted" style="margin-top:0">Enter monthly usage at OpenRouter list rates. This estimate uses four input tokens per output token and a single published route at <code>{prices_as_of_esc}</code>. <a href="https://jarbird.com/pricing/?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3estimate#calculator">Choose a different input and output mix on Jarbird</a>. We exclude offers with either input or output above list. Estimates omit cache reads and writes, long-context pricing, tools and funding fees. Actual routes and charges vary.</p>
+    <p class="muted" style="margin-top:0">Enter monthly usage at OpenRouter list rates. This estimate uses four input tokens per output token and a single published route at {snapshot_time}. <a href="https://jarbird.com/pricing/?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3estimate#calculator">Check your model and token mix on Jarbird</a>. If no lower-priced route qualifies, a request can cost the full OpenRouter list price. We exclude offers with either input or output above list. Estimates omit cache reads and writes, long-context pricing, tools and funding fees. Actual routes and charges vary.</p>
 
     <div class="receipt-grid">
       <div>
@@ -980,18 +1010,18 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 
         <div class="cta-bar" style="margin-bottom:6px">
           <button type="button" class="btn btn-lime" id="copy-receipt-btn">Copy estimate</button>
-          <a class="btn btn-ghost" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3estimate">Sign up for a key</a>
+          <a class="btn btn-ghost" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3estimate">Create an account</a>
           <span class="copy-status" id="copy-status"></span>
         </div>
         <p class="muted" style="font-size:0.82rem;margin:6px 0 0">
-          Eligible accounts can request starter credit while the daily pool is open. <a href="https://jarbird.com/docs/?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3estimate#get-a-key">Check your key and balance</a> before sending a request. Ordinary relays can see and may log prompts and responses.
+          After signup, create a key in the dashboard. Eligible accounts can claim starter credit while the daily pool is open. <a href="https://jarbird.com/docs/?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3estimate#get-a-key">Check your key and balance</a> before sending a request. Ordinary relays can see and may log prompts and responses.
         </p>
       </div>
 
       <div class="paper" id="thermal-paper" aria-live="polite">
         <div class="paper-head">
           <div class="paper-title">MONTHLY TOKEN COST ESTIMATE</div>
-          <div>SNAPSHOT: {prices_as_of_esc}</div>
+          <div>SNAPSHOT: {snapshot_time}</div>
           <div class="paper-stamp" id="r-stamp">—</div>
         </div>
         <div class="r-line"><span>WORKLOAD</span><span id="r-label">—</span></div>
@@ -1019,11 +1049,12 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     </table></div>
   </div>
 
-  <div class="card">
+  <div class="card price-card">
     <h2>Selected input rates below OpenRouter list</h2>
+    <p class="muted">Catalogue snapshot at {snapshot_time}. Prices per million tokens. Input price gaps can disappear. <a href="#cli-auditor">Check public rates without a key</a>.</p>
     <div class="table-scroll" role="region" aria-label="Input rates below OpenRouter list" tabindex="0"><table>
-      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Input price gap</th></tr></thead>
-      <tbody>{''.join(row_html)}</tbody>
+      <thead><tr><th scope="col">Model</th><th scope="col" class="num">OpenRouter List (in/out 1M)</th><th scope="col" class="num">Jarbird snapshot (in/out 1M)</th><th scope="col" class="num">Input price gap</th></tr></thead>
+      <tbody role="rowgroup">{''.join(row_html)}</tbody>
     </table></div>
   </div>
 
@@ -1039,7 +1070,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <p class="muted">In a <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">local checkout</a>, compare one model with and without cache reads. The first command fetches public rates. The second works offline.</p>
     <pre>./verify.sh --model anthropic/claude-sonnet-5.5 --save rates.json
 ./verify.sh --replay rates.json --input 2000 --cached 1800 --output 500 --calls 1000</pre>
-    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://gist.github.com/fagenorn/8a1fd81f886714bba14b6450f7b269d5">Public Gist</a> · <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=cli&amp;utm_campaign=d3replay">jarbird.com/app/signup</a></p>
+    <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=cli&amp;utm_campaign=d3replay">jarbird.com/app/signup</a></p>
   </div>
 </div>
 <script>
@@ -1141,19 +1172,12 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     }}
   }});
 
-  function wireUnmute(videoId, btnId, otherVideoId, otherBtnId) {{
+  function wireUnmute(videoId, btnId) {{
     const v = document.getElementById(videoId);
     const b = document.getElementById(btnId);
-    const otherV = document.getElementById(otherVideoId);
-    const otherB = document.getElementById(otherBtnId);
     if (!v || !b) return;
     b.addEventListener("click", () => {{
       if (v.muted) {{
-        if (otherV && !otherV.muted) {{
-          otherV.muted = true;
-          otherV.pause();
-          if (otherB) otherB.textContent = "Unmute & restart from 0:00";
-        }}
         v.muted = false;
         v.currentTime = 0;
         v.play().catch(() => {{}});
@@ -1164,8 +1188,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
       }}
     }});
   }}
-  wireUnmute("wave9-video", "unmute-wave9-btn", "wave5-video", "unmute-video-btn");
-  wireUnmute("wave5-video", "unmute-video-btn", "wave9-video", "unmute-wave9-btn");
+  wireUnmute("wave9-video", "unmute-wave9-btn");
 
   render();
 }})();

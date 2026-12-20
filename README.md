@@ -2,13 +2,15 @@
 
 [Open the cost calculator](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator) · [Download the developer kit and checksum](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20)
 
-Estimate a workload in your browser or open `calculator.html` in the extracted kit. Neither step needs an API key. The kit uses a dated price snapshot.
+The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit’s `calculator.html` has its own dated rates. Neither needs an API key. If no lower-priced route qualifies, a request can cost the full OpenRouter list price.
 
 > **[Compare selected rates](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Create a Jarbird account](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Safety & relay privacy](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [API docs](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)**
 
 [Switch from OpenRouter and check your first bill](https://jarbird.com/docs/openrouter-migration/?utm_source=gh_pages&utm_medium=guide&utm_campaign=d3migrate) · [Estimate cache writes, hits and misses](https://jarbird.com/pricing/prompt-caching/?utm_source=gh_pages&utm_medium=calculator&utm_campaign=d3cache)
 
 ## Run locally without a key
+
+[Run the cost comparison without signing in](https://jupyter.org/try-jupyter/lab/?fromURL=https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/09d8259cb796240ee3fb11d62815276bef8eeb4f/notebooks/compare_openrouter_charges.ipynb) in JupyterLite. Select **Python (Pyodide)**, then **Run → Run All Cells**. Use synthetic data only.
 
 **Install without cloning** · [Node.js 22.14+ CLI for saved SSE responses](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/stream-receipt-v0.1.0) · [Python 3.10+ tools for JSONL receipts and CSV estimates](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/receipts-v0.1.0). Before installing, compare the file’s SHA-256 checksum with the one in its signed Git tag.
 
@@ -36,7 +38,7 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 
 ## Selected model prices (as of `2026-12-20T00:09:48Z`)
 
-| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Cache Read (JB vs OR) | Input price gap |
+| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird snapshot (in / out per 1M) | Cache Read (JB vs OR) | Input price gap |
 |---|---:|---:|---:|---:|
 | `openai/gpt-6.3-astra` | `$8.00` / `$40.00` | **`$4.80` / `$24.00`** | `$0.24` vs `$0.40` | **-40.0%** |
 | `openai/gpt-6.2-astra` | `$8.00` / `$40.00` | **`$3.20` / `$16.00`** | `$0.16` vs `$0.40` | **-60.0%** |
@@ -45,7 +47,7 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 | `anthropic/claude-opus-5.5` | `$4.00` / `$20.00` | **`$0.63` / `$3.15`** | `$0.032` vs `$0.20` | **-84.2%** |
 | `anthropic/claude-sonnet-5.5` | `$2.00` / `$10.00` | **`$0.48` / `$2.38`** | `$0.048` vs `$0.10` | **-76.2%** |
 
-*Live published catalogue rates per 1M input/output tokens (`21 of 65` catalogue IDs with lower input prices at `0%` beta markup). Availability and prices can change. The published rates alone cannot establish customer savings.*
+*Snapshot rates per 1M input/output tokens (`21 of 65` catalogue IDs with lower input prices at `0%` beta markup). Availability and prices can change. The published rates alone cannot establish customer savings.*
 
 ---
 
@@ -62,15 +64,13 @@ Use a local checkout to [compare a specific input, cache-read and output mix](./
 
 - **Endpoint scope:** `POST https://jarbird.com/api/v1/chat/completions` (`base_url: "https://jarbird.com/api/v1"`) for **35 non-batch catalogue IDs** in this snapshot (Anthropic `/v1/messages` is not served). Check successful non-streamed responses for `usage.cost` and `usage.cost_details.baseline_cost`.
 - **Relay privacy** · Ordinary relays can see and may log prompts and completions. Do not send private PII, production secrets, or confidential code to discount relays. Pass `{"provider": {"zdr": true}}` or `{"provider": {"data_collection": "deny"}}` to keep ordinary catalogue requests off discount relays. Only the former requests ZDR. Review [jarbird.com/safety](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships).
-- **Funding and starter balance** · Check the dashboard for supported networks, minimum deposits and starter credit eligibility. [Create an account](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships).
+- **Funding and starter balance** · [Create an account](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships), then create a key in the dashboard. Eligible accounts can claim starter credit while the daily pool is open. [Check your key and balance](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships#get-a-key) before sending a prompt.
 
 ---
 
-## Live Relay Admission Gate (5 Admitted · 1 Quarantined · 4 Banned)
+## Relay status snapshot (5 Admitted · 1 Quarantined · 4 Banned)
 
-[![Jarbird Relay Audit Gate](./assets/card-unhinged-cctv.png)](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
-
-Check the public relay register for the most recent statuses.
+[Read the relay safety limits](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) and check the public register for the most recent statuses.
 
 ```bash
 curl -s https://jarbird.com/api/v1/sightings | jq '{prices_as_of: .data.prices_as_of, counts: (.data.birds | group_by(.status) | map({(.[0].status): length}) | add)}'
@@ -80,9 +80,11 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{prices_as_of: .data.prices_a
 
 ## Selected uncached input price differences (as of `2026-12-20T00:09:48Z`)
 
-![Live Spreads](./site/spreads.svg)
+**Check the rate before you sign up.** An input price gap can disappear. In a [local checkout](./cli/), run `./verify.sh --model openai/gpt-6-luna --calls 1` to fetch public rates and estimate one call. It sends no prompt and needs no key.
 
-| Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Input price gap |
+![Input price gaps at 2026-12-20T00:09:48Z](./site/spreads.svg)
+
+| Model | OpenRouter List (in / out per 1M) | Jarbird snapshot (in / out per 1M) | Input price gap |
 |---|---:|---:|---:|
 | `openai/gpt-6-luna` | `$0.10` / `$0.50` | `$0.015` / `$0.075` | **-85.0%** |
 | `anthropic/claude-fable-5` | `$10.00` / `$50.00` | `$1.58` / `$7.89` | **-84.2%** |
@@ -140,14 +142,16 @@ Cache, ZDR and secret-routing probe rows pass on HTTP 200 alone. A pass on those
 git clone https://github.com/elevenyellow/openrouter-vs-jarbird-live.git
 cd openrouter-vs-jarbird-live
 
-# 1. Refresh live sightings & catalogue spreads (no API keys required):
-python3 bench/run_probe.py
+# Fetch public prices for this model and estimate a workload. No key or inference.
+./verify.sh --model anthropic/claude-sonnet-5.5 --input 2000 --output 500 --calls 1000
 
-# 2. Estimate a workload from the included rates without any network access.
+# Compare the same workload offline using the rates bundled with the repository.
 ./verify.sh --replay cli/sonnet-rates.json --input 2000 --output 500 --calls 1000
 ```
 
-[Compare your own token counts](./cli/). Paid tests require explicit opt-in. With both keys configured, `./verify.sh --run-live` sends eight synthetic requests for one model. The standalone `python3 bench/run_probe.py --run-live` suite sends 14 across two models. The calculator works without either key.
+[Compare your own token counts](./cli/). To regenerate the local tables and pages, run `python3 bench/run_probe.py`. This updates the catalogue snapshot without changing the bundled CLI rates.
+
+Paid tests require explicit opt-in. With both keys configured, `./verify.sh --run-live` sends eight synthetic requests for one model. The standalone `python3 bench/run_probe.py --run-live` suite sends 14 across two models. The calculator works without either key.
 
 - **Live Comparator:** [jarbird.com/compare](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
 - **Earlier article:** [GPT-6.3 Astra & Claude Fable 5.2 Spot-Relay Teardown (telegra.ph)](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)

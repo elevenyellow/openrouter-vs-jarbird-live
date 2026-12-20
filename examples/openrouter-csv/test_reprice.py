@@ -7,7 +7,10 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-import reprice
+if __package__:
+    from . import reprice
+else:
+    import reprice
 
 
 HERE = Path(__file__).parent

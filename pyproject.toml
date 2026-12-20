@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarbird-receipts"
+version = "0.1.0"
+description = "Audit matched OpenRouter and Jarbird receipts or reprice a redacted text workload offline."
+readme = "cli/install.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/elevenyellow/openrouter-vs-jarbird-live"
+Documentation = "https://jarbird.com/docs/#response"
+
+[project.scripts]
+jarbird-receipts = "jarbird_receipts.receipts:main"
+jarbird-reprice = "jarbird_reprice.reprice:main"
+jarbird-usage = "jarbird_reprice.usage_jsonl:main"
+
+# Keep both standalone examples runnable without installation. Only the two
+# Python packages, their self-tests and these explicitly named data files ship.
+[tool.setuptools]
+packages = ["jarbird_receipts", "jarbird_reprice"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+jarbird_receipts = "examples/receipt-audit"
+jarbird_reprice = "examples/openrouter-csv"
+
+[tool.setuptools.package-data]
+jarbird_receipts = ["synthetic-jarbird.jsonl", "synthetic-openrouter.jsonl"]
+jarbird_reprice = ["rates.json", "example.csv", "example-usage.jsonl"]

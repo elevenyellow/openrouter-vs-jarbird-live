@@ -1,15 +1,12 @@
 #!/usr/bin/env python3
 """
-OpenRouter vs Jarbird — Live Terminal Overpayment Receipt Auditor (zero-dep Python 3)
-
-Run directly in 3 seconds:
-  curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
+OpenRouter vs Jarbird — estimate standard text token costs from public rates.
 
 Examples:
   python3 audit.py --model anthropic/claude-opus-5.5 --in-m 40 --out-m 10
   python3 audit.py --spend 500 --model anthropic/claude-sonnet-5.5
   python3 audit.py --csv openrouter_activity.csv
-  python3 audit.py --plain   # Slack / Bluesky copy-paste receipt
+  python3 audit.py --plain   # Compact estimate
   python3 audit.py --json    # Machine-readable audit output
 """
 
@@ -18,6 +15,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import os
 import sys
 import urllib.error
@@ -26,7 +24,12 @@ from collections import defaultdict
 from typing import Any
 
 SIGHTINGS_URL = "https://jarbird.com/api/v1/sightings"
-OR_CREDIT_FEE = 0.055
+ASSUMPTIONS = (
+    "One published route per model, with markup included. "
+    "Excludes funding fees, cache, tools and tiered pricing. "
+    "Spend and cost-only rows assume 4:1 input/output. "
+    "Actual routes, retries and charges vary."
+)
 OUTLIER_MAX_PCT = 95.0
 DEFAULT_MODEL = "anthropic/claude-opus-5.5"
 DEFAULT_IN_M = 40.0
@@ -51,11 +54,11 @@ class Style:
 
 
 def to_float(val: Any) -> float | None:
-    if val is None or val == "":
+    if val is None or val == "" or isinstance(val, bool):
         return None
     try:
         x = float(val)
-        return x if x >= 0 else None
+        return x if math.isfinite(x) and x >= 0 else None
     except (TypeError, ValueError):
         return None
 
@@ -85,9 +88,19 @@ def fetch_sightings(url: str, timeout: float = 12.0) -> dict[str, Any]:
     return payload.get("data", payload)
 
 
-def parse_catalogue(data: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, int]]:
-    markup = to_float(data.get("markup_rate")) or 0.0
+def quote(offers, in_m, out_m):
+    # Sightings has already applied the markup. Keep both prices from one
+    # admitted route and prefer the list scenario on a tie.
+    def total(pair):
+        return in_m * pair[0] + out_m * pair[1]
 
+    best = min(offers, key=total)
+    base = total(offers[0])
+    gap = 100 * (base - total(best)) / base if base else 0.0
+    return best[0], best[1], gap
+
+
+def parse_catalogue(data: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, int]]:
     # Count relay statuses anonymously (NEVER emit internal relay aliases)
     counts = {"admitted": 0, "quarantined": 0, "banned": 0}
     for entry in data.get("birds") or []:
@@ -103,37 +116,31 @@ def parse_catalogue(data: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], di
         lp = m.get("list_pricing") or {}
         or_in_tok = to_float(lp.get("prompt"))
         or_out_tok = to_float(lp.get("completion"))
-        if or_in_tok is None or or_out_tok is None or (or_in_tok == 0 and or_out_tok == 0):
+        if or_in_tok is None or or_out_tok is None or min(or_in_tok, or_out_tok) == 0:
             continue
 
         or_in_m = or_in_tok * 1_000_000.0
         or_out_m = or_out_tok * 1_000_000.0
         or_blend = 4.0 * or_in_m + or_out_m
 
-        best_in_m = or_in_m
-        best_out_m = or_out_m
-        best_blend = or_blend
-
+        offers = [(or_in_m, or_out_m)]
         for r in m.get("birds") or []:
             if str(r.get("status") or "").lower() != "admitted":
                 continue
             rp = r.get("pricing") or {}
             rin = to_float(rp.get("prompt"))
             rout = to_float(rp.get("completion"))
-            if rin is None or rout is None:
-                continue
-            cand_in = min(or_in_m, rin * 1_000_000.0 * (1.0 + markup))
-            cand_out = min(or_out_m, rout * 1_000_000.0 * (1.0 + markup))
-            cand_blend = 4.0 * cand_in + cand_out
-            if cand_blend < best_blend:
-                best_in_m, best_out_m, best_blend = cand_in, cand_out, cand_blend
+            if rin and rout and rin <= or_in_tok and rout <= or_out_tok:
+                offers.append((rin * 1_000_000.0, rout * 1_000_000.0))
 
-        save_pct = ((or_blend - best_blend) / or_blend * 100.0) if or_blend > 0 else 0.0
+        best_in_m, best_out_m, save_pct = quote(offers, 4, 1)
+        best_blend = 4.0 * best_in_m + best_out_m
         is_outlier = save_pct > OUTLIER_MAX_PCT
         mult = (or_blend / best_blend) if best_blend > 0 else 1.0
 
         models[mid] = {
             "id": mid,
+            "offers": offers,
             "or_in_m": or_in_m,
             "or_out_m": or_out_m,
             "jb_in_m": best_in_m,
@@ -141,7 +148,7 @@ def parse_catalogue(data: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], di
             "save_pct": save_pct,
             "mult": mult,
             "outlier": is_outlier,
-            "cheaper": (save_pct >= 0.5) and (not is_outlier),
+            "cheaper": (save_pct >= 1) and (not is_outlier),
         }
 
     return models, counts
@@ -159,9 +166,6 @@ def normalize_model_id(raw: str, catalogue: dict[str, dict[str, Any]]) -> str | 
             return mid
     for mid in catalogue:
         if mid.lower().endswith("/" + low):
-            return mid
-    for mid in catalogue:
-        if low in mid.lower():
             return mid
     return None
 
@@ -195,21 +199,20 @@ def audit_csv(csv_path: str, catalogue: dict[str, dict[str, Any]]) -> dict[str, 
 
             in_tok = to_float(pick(row, ("tokens_prompt", "prompt_tokens", "input_tokens", "native_tokens_prompt")))
             out_tok = to_float(pick(row, ("tokens_completion", "completion_tokens", "output_tokens", "native_tokens_completion")))
-            if in_tok is not None or out_tok is not None:
-                by_model[mid]["in_m"] += (in_tok or 0.0) / 1_000_000.0
-                by_model[mid]["out_m"] += (out_tok or 0.0) / 1_000_000.0
-                by_model[mid]["rows"] += 1
-            else:
+            if in_tok is None and out_tok is None:
                 cost = to_float(pick(row, ("cost_total", "usage", "cost", "total_cost")))
-                if cost and cost > 0:
-                    m = catalogue[mid]
-                    blend = 4.0 * m["or_in_m"] + m["or_out_m"]
-                    if blend > 0:
-                        units = cost / blend
-                        by_model[mid]["in_m"] += 4.0 * units
-                        by_model[mid]["out_m"] += 1.0 * units
-                        by_model[mid]["rows"] += 1
+                if not cost:
+                    raise ValueError("A matched CSV row needs counts or a positive list amount.")
+                m = catalogue[mid]
+                units = cost / (4.0 * m["or_in_m"] + m["or_out_m"])
+                in_tok, out_tok = 4e6 * units, 1e6 * units
+            elif in_tok is None or out_tok is None or not (in_tok or out_tok):
+                raise ValueError("Supply both token counts for every matched row.")
+            by_model[mid]["in_m"] += in_tok / 1e6
+            by_model[mid]["out_m"] += out_tok / 1e6
 
+    if not by_model:
+        raise ValueError("No supported rows to estimate.")
     or_list_total = 0.0
     jb_total = 0.0
     breakdown: list[dict[str, Any]] = []
@@ -217,7 +220,8 @@ def audit_csv(csv_path: str, catalogue: dict[str, dict[str, Any]]) -> dict[str, 
     for mid, agg in by_model.items():
         m = catalogue[mid]
         or_cost = agg["in_m"] * m["or_in_m"] + agg["out_m"] * m["or_out_m"]
-        jb_cost = agg["in_m"] * m["jb_in_m"] + agg["out_m"] * m["jb_out_m"]
+        rate_in, rate_out, _ = quote(m["offers"], agg["in_m"], agg["out_m"])
+        jb_cost = agg["in_m"] * rate_in + agg["out_m"] * rate_out
         or_list_total += or_cost
         jb_total += jb_cost
         breakdown.append({
@@ -230,20 +234,18 @@ def audit_csv(csv_path: str, catalogue: dict[str, dict[str, Any]]) -> dict[str, 
         })
 
     breakdown.sort(key=lambda x: x["diff"], reverse=True)
-    or_fee = or_list_total * OR_CREDIT_FEE
-    or_with_fee = or_list_total + or_fee
-    extra = max(0.0, or_with_fee - jb_total)
+    extra = or_list_total - jb_total
     mult = (or_list_total / jb_total) if jb_total > 0 else 1.0
 
     return {
         "mode": "csv",
-        "csv_path": csv_path,
+        "csv_path": None,
         "total_rows": total_rows,
         "matched_models": len(breakdown),
         "unmatched_rows": unmatched_rows,
         "or_list": or_list_total,
-        "or_fee": or_fee,
-        "or_total": or_with_fee,
+        "or_fee": 0.0,
+        "or_total": or_list_total,
         "jb_total": jb_total,
         "extra": extra,
         "mult": mult,
@@ -276,34 +278,31 @@ def render_receipt(
 
     lines: list[str] = []
     if plain:
-        lines.append(f"OPENROUTER OVERPAYMENT RECEIPT ({snapshot})")
+        lines.append(f"OPENROUTER LIST COMPARISON ({snapshot})")
         if calc["mode"] == "csv":
-            lines.append(f"CSV Audit: {calc['matched_models']} supported models ({calc['total_rows']} rows)")
+            lines.append(f"CSV estimate: {calc['matched_models']} models ({calc['unmatched_rows']} of {calc['total_rows']} rows skipped)")
         else:
             lines.append(
                 f"Model: {calc['model']} ({calc['in_m']:.1f}M in / {calc['out_m']:.1f}M out)"
             )
             lines.append(
-                f"Rates/1M: OpenRouter {fmt_rate(calc['or_in_m'])}/{fmt_rate(calc['or_out_m'])} vs Jarbird {fmt_rate(calc['jb_in_m'])}/{fmt_rate(calc['jb_out_m'])} (-{calc['save_pct']:.1f}%)"
+                f"Rates/1M: OpenRouter {fmt_rate(calc['or_in_m'])}/{fmt_rate(calc['or_out_m'])} vs Jarbird {fmt_rate(calc['jb_in_m'])}/{fmt_rate(calc['jb_out_m'])}"
             )
-        lines.append(f"OpenRouter list + 5.5% fee: {fmt_usd(calc['or_total'])} (PAYING {calc['mult']:.1f}x ROUTE COST)")
-        lines.append(f"Jarbird lowest admitted route ({markup_rate*100:.0f}% beta markup): {fmt_usd(calc['jb_total'])}")
-        lines.append(f"Overpaid: {fmt_usd(calc['extra'])} ({fmt_usd(calc['extra'] * 12)}/yr at this pace)")
+        lines.append(f"OpenRouter list {fmt_usd(calc['or_list'])}")
+        lines.append(f"Jarbird estimate {fmt_usd(calc['jb_total'])}")
+        lines.append(f"Estimated difference from list {fmt_usd(calc['extra'])}")
+        lines.append(ASSUMPTIONS)
         lines.append(f"Relay register: {counts['admitted']} admitted, {counts['quarantined']} quarantined, {counts['banned']} banned")
-        lines.append("Note: relays see & may log ordinary prompts; pass {\"provider\":{\"zdr\":true}} for secrets (OpenRouter only).")
+        lines.append("Ordinary relays may log prompts. Use public data only.")
         lines.append("Live compare: https://jarbird.com/compare/?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6 | https://elevenyellow.github.io/openrouter-vs-jarbird-live/")
         lines.append("Start testing: https://jarbird.com/app/signup?utm_source=cli_py&utm_medium=terminal&utm_campaign=wave6")
         return "\n".join(lines)
 
-    markup_label = f"{markup_rate*100:.0f}% BETA MARKUP"
+    markup_label = f"{markup_rate*100:g}% MARKUP INCLUDED"
     lines.append(st.dim(teeth))
-    lines.append(f"| {st.bold('OPENROUTER OVERPAYMENT RECEIPT'.center(W))} |")
-    lines.append(f"| {st.dim(('LIVE SNAPSHOT: ' + snapshot + ' · ' + markup_label).center(W))} |")
+    lines.append(f"| {st.bold('OPENROUTER LIST COMPARISON'.center(W))} |")
+    lines.append(f"| {st.dim(('RATES AS OF ' + snapshot + ' · ' + markup_label).center(W))} |")
 
-    stamp_txt = f"  [ PAYING {calc['mult']:.1f}x ROUTE COST ]  "
-    pad_l = (W - len(stamp_txt)) // 2
-    pad_r = W - len(stamp_txt) - pad_l
-    lines.append(f"| {' ' * pad_l}{st.inv_red(stamp_txt)}{' ' * pad_r} |")
     lines.append(box(eq))
 
     if calc["mode"] == "csv":
@@ -313,24 +312,21 @@ def render_receipt(
             lines.append(box(dash))
             for item in calc["breakdown"]:
                 m_short = item["model"][:33]
-                val = f"-{fmt_usd(item['diff'])}"
+                val = fmt_usd(item["diff"])
                 lines.append(box(pad_line(m_short, val, W)))
     else:
         lines.append(box(pad_line("MODEL", calc["model"], W)))
         lines.append(box(pad_line("WORKLOAD VOLUME", f"{calc['in_m']:.1f}M in / {calc['out_m']:.1f}M out", W)))
         lines.append(box(pad_line("OPENROUTER LIST (1M)", f"{fmt_rate(calc['or_in_m'])} / {fmt_rate(calc['or_out_m'])}", W)))
-        jb_pair = f"{fmt_rate(calc['jb_in_m'])} / {fmt_rate(calc['jb_out_m'])} (-{calc['save_pct']:.1f}%)"
+        jb_pair = f"{fmt_rate(calc['jb_in_m'])} / {fmt_rate(calc['jb_out_m'])}"
         lines.append(f"| {st.lime(pad_line('JARBIRD ROUTE (1M)', jb_pair, W))} |")
 
     lines.append(box(dash))
-    lines.append(box(pad_line("OPENROUTER LIST SUBTOTAL", fmt_usd(calc["or_list"]), W)))
-    lines.append(box(pad_line("OPENROUTER 5.5% CREDIT FEE", "+" + fmt_usd(calc["or_fee"]), W)))
-    lines.append(f"| {st.bold(pad_line('TOTAL AT OPENROUTER', fmt_usd(calc['or_total']), W))} |")
-    lines.append(box(dash))
-    lines.append(f"| {st.lime(pad_line(f'JARBIRD SPOT ({markup_label})', fmt_usd(calc['jb_total']), W))} |")
-    lines.append(f"| {st.red(pad_line('EXTRA PAID (OVERPAYMENT)', fmt_usd(calc['extra']), W))} |")
-    if calc["mode"] != "csv":
-        lines.append(f"| {st.red(pad_line('AT THIS MONTHLY PACE / YEAR', fmt_usd(calc['extra'] * 12.0), W))} |")
+    lines.append(box(pad_line("OPENROUTER LIST", fmt_usd(calc["or_list"]), W)))
+    lines.append(box(pad_line("JARBIRD ESTIMATE", fmt_usd(calc["jb_total"]), W)))
+    lines.append(box(pad_line("ESTIMATED DIFFERENCE FROM LIST", fmt_usd(calc["extra"]), W)))
+    for line in ASSUMPTIONS.split(". "):
+        lines.append(box(line))
     lines.append(box(eq))
 
     # Top live spreads (outlier-filtered <=95%)
@@ -338,29 +334,8 @@ def render_receipt(
         (m for m in catalogue.values() if m["cheaper"]),
         key=lambda x: (-x["save_pct"], x["id"]),
     )
-    # Feature latest-gen flagships FIRST (GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol, Claude Fable 5.2, Opus 5.5, Sonnet 5.5)
-    preferred = [
-        "openai/gpt-6.3-astra",
-        "openai/gpt-6.2-astra",
-        "openai/gpt-6.2-sol",
-        "anthropic/claude-fable-5.2",
-        "anthropic/claude-opus-5.5",
-        "anthropic/claude-sonnet-5.5",
-    ]
-    shown: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for pid in preferred:
-        if pid in catalogue and catalogue[pid]["cheaper"]:
-            shown.append(catalogue[pid])
-            seen.add(pid)
-    for m in top:
-        if len(shown) >= 6:
-            break
-        if m["id"] not in seen:
-            shown.append(m)
-            seen.add(m["id"])
-
-    lines.append(f"| {st.bold('LATEST FLAGSHIP LIVE SPREADS (<=95% FILTERED)'.ljust(W))} |")
+    shown = top[:6]
+    lines.append(box("LARGEST 4:1 LIST GAPS (1% TO 95%)"))
     for m in shown:
         left = f"{m['id'][:29]:<29} {fmt_rate(m['jb_in_m'])}/{fmt_rate(m['jb_out_m'])}"
         right = f"-{m['save_pct']:.1f}% ({m['mult']:.1f}x)"
@@ -372,17 +347,8 @@ def render_receipt(
         f"{counts['quarantined']} QUARANTINED · {counts['banned']} BANNED"
     )
     lines.append(f"| {st.yellow(reg_line.ljust(W))} |")
-    lines.append(box("Audited via quality & canary probes. Capped at OR list."))
-    lines.append(box(dash))
-    lines.append(f"| {st.bold('READ BEFORE ROUTING (NO BS):'.ljust(W))} |")
-    lines.append(box("* Third-party relays see and may log ordinary prompts."))
-    lines.append(box("* Do NOT send secrets/PII to cheap relays. Pass"))
-    lines.append(box('  {"provider":{"zdr":true}} -> OpenRouter only (0% beta).'))
-    lines.append(box("* Scope: POST /api/v1/chat/completions (anthropic/* &"))
-    lines.append(box("  openai/* text models only; no Anthropic /v1/messages)."))
-    lines.append(box("* Rails: $1 USDC on Base/Polygon/Arbitrum ($10 Eth USDC/"))
-    lines.append(box("  USDT) or pitch our AI judge for $5-$20 starter balance"))
-    lines.append(box("  while today's $50/day pool is open (spam = $0)."))
+    lines.append(box("Ordinary relays may log prompts. Use public data only."))
+    lines.append(box("Check the dashboard for starter credit eligibility."))
     lines.append(box(eq))
     lines.append(f"| {st.cyan(pad_line('LIVE COMPARE:', 'https://jarbird.com/compare/', W))} |")
     lines.append(f"| {st.cyan(pad_line('START TESTING:', 'https://jarbird.com/app/signup', W))} |")
@@ -396,18 +362,22 @@ def render_receipt(
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="Print a live OpenRouter vs Jarbird overpayment thermal receipt from jarbird.com/api/v1/sightings.",
+        description="Estimate standard text token costs from public rates. " + ASSUMPTIONS,
     )
     ap.add_argument("--model", default=DEFAULT_MODEL, help=f"Model ID (default: {DEFAULT_MODEL})")
     ap.add_argument("--in-m", type=float, default=None, help="Monthly input tokens in millions (default: 40)")
     ap.add_argument("--out-m", type=float, default=None, help="Monthly output tokens in millions (default: 10)")
     ap.add_argument("--spend", type=float, default=None, help="Monthly OpenRouter list spend in USD (uses 4:1 in/out mix)")
     ap.add_argument("--csv", default=None, help="Path to an exported OpenRouter usage CSV file")
-    ap.add_argument("--plain", action="store_true", help="Print compact copy-pasteable receipt for Slack/Bluesky")
+    ap.add_argument("--plain", action="store_true", help="Print a compact estimate")
     ap.add_argument("--json", action="store_true", help="Emit JSON summary")
     ap.add_argument("--no-color", action="store_true", help="Disable ANSI terminal colors")
     ap.add_argument("--url", default=SIGHTINGS_URL, help=argparse.SUPPRESS)
     args = ap.parse_args()
+    if any(v is not None and (not math.isfinite(v) or v < 0) for v in (args.in_m, args.out_m, args.spend)):
+        ap.error("Counts and spend must be finite and non-negative.")
+    if args.spend == 0 or (args.in_m == args.out_m == 0 and args.spend is None):
+        ap.error("Enter a positive spend or token volume.")
 
     try:
         data = fetch_sightings(args.url)
@@ -435,13 +405,7 @@ def main() -> int:
             return 1
         m = catalogue[mid]
         if m["outlier"]:
-            fallback = normalize_model_id(DEFAULT_MODEL, catalogue) or next(iter(catalogue))
-            print(
-                f"note: '{mid}' currently shows a >{OUTLIER_MAX_PCT:.0f}% outlier spread; falling back to '{fallback}'.",
-                file=sys.stderr,
-            )
-            mid = fallback
-            m = catalogue[mid]
+            ap.error("Requested model has an outlier rate. No estimate available.")
 
         if args.spend is not None and args.spend > 0:
             blend = 4.0 * m["or_in_m"] + m["or_out_m"]
@@ -453,10 +417,9 @@ def main() -> int:
             out_m = args.out_m if args.out_m is not None else DEFAULT_OUT_M
 
         or_list = in_m * m["or_in_m"] + out_m * m["or_out_m"]
-        or_fee = or_list * OR_CREDIT_FEE
-        or_total = or_list + or_fee
-        jb_total = in_m * m["jb_in_m"] + out_m * m["jb_out_m"]
-        extra = max(0.0, or_total - jb_total)
+        rate_in, rate_out, gap = quote(m["offers"], in_m, out_m)
+        jb_total = in_m * rate_in + out_m * rate_out
+        extra = or_list - jb_total
         mult = (or_list / jb_total) if jb_total > 0 else 1.0
         calc = {
             "mode": "estimate",
@@ -465,12 +428,12 @@ def main() -> int:
             "out_m": out_m,
             "or_in_m": m["or_in_m"],
             "or_out_m": m["or_out_m"],
-            "jb_in_m": m["jb_in_m"],
-            "jb_out_m": m["jb_out_m"],
-            "save_pct": m["save_pct"],
+            "jb_in_m": rate_in,
+            "jb_out_m": rate_out,
+            "save_pct": gap,
             "or_list": or_list,
-            "or_fee": or_fee,
-            "or_total": or_total,
+            "or_fee": 0.0,
+            "or_total": or_list,
             "jb_total": jb_total,
             "extra": extra,
             "mult": mult,
@@ -481,6 +444,8 @@ def main() -> int:
             json.dumps(
                 {
                     "snapshot": snapshot,
+                    "funding_fees_included": False,
+                    "assumptions": ASSUMPTIONS,
                     "markup_rate": markup_rate,
                     "relay_register": counts,
                     "audit": calc,

@@ -2,6 +2,8 @@
 
 Use Python 3.10 or later. The audit only reads local files. It requires no SDK, network or API keys. These examples use synthetic data for standard text chat completions. The JSONL format does not imply support for the OpenAI Batch API.
 
+For repeat runs, [install the offline commands](../../cli/install.md) and use `jarbird-receipts` for JSONL bills.
+
 ```sh
 python3 receipts.py synthetic-jarbird.jsonl --expect 2
 python3 receipts.py synthetic-jarbird.jsonl --openrouter synthetic-openrouter.jsonl --expect 2

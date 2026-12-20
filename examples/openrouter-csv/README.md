@@ -2,6 +2,8 @@
 
 Would one fixed Jarbird route per model have cost less for the same token counts and cache usage? Compare recorded text charges with a dated eight-model snapshot. Python 3.10 or later is enough. The script uses no network, SDK, account or key.
 
+For repeat runs, [install the offline commands](../../cli/install.md) and use `jarbird-reprice` for CSV or `jarbird-usage` for redacted JSONL.
+
 ## Try two synthetic calls
 
 From this directory, run
@@ -20,6 +22,31 @@ In [example.csv](./example.csv), the first call writes a 16,000-token prefix and
 | Estimate minus recorded | +0.0099726934 |
 
 Positive means the estimate costs more. Negative means it costs less under these assumptions. This example cannot establish actual savings.
+
+## Compare redacted Chat Completions usage directly
+
+If you already record per-call usage, you can skip making a CSV. [OpenRouter Activity exports](https://openrouter.ai/docs/cookbook/administration/activity-export) group requests. This check needs **one completed text request per line** so it can reject unsupported price tiers and cache counts.
+
+Run the same two synthetic calls as [redacted JSON Lines](./example-usage.jsonl). Both commands give the same estimate.
+
+```sh
+python3 -B usage_jsonl.py --demo
+python3 -B usage_jsonl.py --expect 2 --confirmed-5m < example-usage.jsonl
+```
+
+For a private run, select only the following fields from each final [Chat Completions usage record](https://openrouter.ai/docs/cookbook/administration/usage-accounting). Keep the nesting in the example. Exclude identifiers, messages, headers, keys and all other fields **before** writing the file. Keep it outside this repository.
+
+- Exact `model`, plus `usage.prompt_tokens`, `completion_tokens`, `total_tokens`, numeric `cost` in USD and `is_byok` set to `false`.
+- Both `usage.prompt_tokens_details.cached_tokens` and `cache_write_tokens`. Never substitute zero for an unknown count.
+- Optional `usage.completion_tokens_details.reasoning_tokens`, already included in output.
+
+Use only standard text calls without separate charges, tools, batch discounts or media. The selected fields alone cannot establish that a request qualified. Set `--expect` to the count you reconciled. Omit `--confirmed-5m` for workloads without writes. Only supply it if every write was billed at the Anthropic [five-minute rate](https://openrouter.ai/docs/guides/best-practices/prompt-caching). A write count alone cannot establish its duration.
+
+```sh
+python3 -B usage_jsonl.py --expect 1000 < /private/path/usage.jsonl
+```
+
+The checker reads UTF-8 lines of up to 4,096 bytes from stdin. It uses the same snapshot and pricing rules as the CSV example. Invalid records or a count mismatch stop the comparison without printing any totals.
 
 ## Map your data locally
 

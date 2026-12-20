@@ -3,7 +3,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from receipts import audit
+if __package__:
+    from .receipts import audit
+else:
+    from receipts import audit
 
 
 class ReceiptTests(unittest.TestCase):

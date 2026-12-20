@@ -121,16 +121,34 @@ def audit(jarbird, openrouter=None, expect=None):
     }
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jarbird", type=Path)
+    parser.add_argument("jarbird", type=Path, nargs="?", help="Local JarBird JSONL file")
+    parser.add_argument("--demo", action="store_true", help="Compare two bundled synthetic runs")
     parser.add_argument("--openrouter", type=Path, help="Pair by custom_id and exact token mix")
     parser.add_argument("--expect", type=int, help="Expected number of completed requests")
     args = parser.parse_args()
+    if args.demo:
+        if any(x is not None for x in (args.jarbird, args.openrouter, args.expect)):
+            parser.error("Use --demo alone or supply your own files.")
+        args.jarbird = Path(__file__).with_name("synthetic-jarbird.jsonl")
+        args.openrouter = Path(__file__).with_name("synthetic-openrouter.jsonl")
+        args.expect = 2
+    elif args.jarbird is None:
+        parser.error("Supply a JarBird JSONL file or use --demo.")
     try:
         with localcontext() as precision:
             precision.prec = 64
             precision.traps[Inexact] = True
-            print(json.dumps(audit(args.jarbird, args.openrouter, args.expect), indent=2))
-    except (ValueError, OSError, DecimalException) as error:
+            result = audit(args.jarbird, args.openrouter, args.expect)
+    except ValueError as error:
         parser.exit(1, f"Audit failed: {error}\n")
+    except (OSError, DecimalException, RecursionError):
+        parser.exit(1, "Audit failed: cannot read or total receipts.\n")
+    if args.demo:
+        result["synthetic"] = True
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

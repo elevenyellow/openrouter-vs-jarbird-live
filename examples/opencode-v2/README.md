@@ -23,11 +23,16 @@ Ordinary relays can see prompts, responses and project context. Use an empty scr
 
 1. Check that `anthropic/claude-sonnet-5.5` is in the [current catalog](https://jarbird.com/api/v1/models).
 2. [Sign up for JarBird](https://jarbird.com/app/signup?utm_source=github&utm_medium=example&utm_campaign=d3opencode2), create a key in the dashboard and check your available balance. Set `JARBIRD_API_KEY` using your secret manager. Leave the key out of the JSON file and shell history.
-3. If you accept the charges, run the command below in the scratch directory.
+3. Use a clean OpenCode configuration without other JarBird overrides. Global or managed settings can change the request limits. If you accept the charges, run the command below in the scratch directory. It stops if you already supply inline configuration.
 
 ```sh
-opencode --standalone run --model jarbird/sonnet "Reply only with JARBIRD_OK. Do not use tools."
+test -z "${OPENCODE_CONFIG_CONTENT+x}" &&
+  OPENCODE_CONFIG_CONTENT='{"providers":{"jarbird":{"models":{"sonnet":{"limit":{"output":2048}}}}}}' \
+  opencode --standalone run --title "JarBird smoke test" --model jarbird/sonnet \
+    "Reply only with JARBIRD_OK. Do not use tools."
 ```
+
+On OpenCode 2.6.5, setting `--title` skipped a separate title request in our local test. The inline setting asks for up to 2,048 completion tokens per request through this alias for this command only. Reasoning can use part of that allowance. Input tokens, retries and extra turns can still incur charges.
 
 Look for `JARBIRD_OK` and check dashboard activity for the successful request and total charges. For per-call evidence, the [nonstreaming HTTP API](https://jarbird.com/docs/?utm_source=github&utm_medium=example&utm_campaign=d3opencode2) reports `provider`, `usage.cost` and `usage.cost_details.baseline_cost`. Clear the environment variable and remove the scratch configuration after the test.
 
@@ -35,4 +40,4 @@ Look for `JARBIRD_OK` and check dashboard activity for the successful request an
 
 On December 20, 2026 the example passed the [configuration schema](https://opencode.ai/config.json) and matched the public catalog. With [OpenCode v2.6.5](https://github.com/anomalyco/opencode/releases/tag/v2.6.5) on macOS arm64 the discovery command printed the alias. We did not test authenticated access, live inference or billing.
 
-For a deeper check before spending, run `python3 check.py` here with OpenCode v2 on your PATH. The test uses a temporary home, a dummy key and a copy of the configuration pointed at a local server. It checks the actual request path, authorization header, model ID and streamed reply. On the tested release, one task made two local requests. OpenCode itself may fetch catalog metadata.
+For a deeper check before spending, run `python3 check.py` here with OpenCode v2 on your PATH. The test uses a temporary home, a dummy key and a copy of the configuration pointed at a local server. The fixture expects one local request with the correct path, authorization header, model ID and `max_completion_tokens: 2048`, followed by a streamed reply. Live requests and other versions can behave differently. OpenCode itself may fetch catalog metadata.

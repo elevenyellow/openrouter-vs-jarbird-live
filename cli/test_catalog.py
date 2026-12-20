@@ -51,12 +51,22 @@ class ComparisonTests(unittest.TestCase):
         kit = repo + "/releases/tag/developer-kit-2026-12-20"
         self.assertIn(f"]({kit})", readme.split("flagships-video", 1)[0])
         self.assertIn(f'href="{kit}"', page)
+        notebook = (
+            "https://jupyter.org/try-jupyter/lab/?fromURL=https://raw.githubusercontent.com/"
+            "elevenyellow/openrouter-vs-jarbird-live/09d8259cb796240ee3fb11d62815276bef8eeb4f/"
+            "notebooks/compare_openrouter_charges.ipynb"
+        )
         releases = (
             ("Node.js 22.14+ CLI for saved SSE responses", "stream-receipt-v0.1.0"),
             ("Python 3.10+ tools for JSONL receipts and CSV estimates", "receipts-v0.1.0"),
         )
         for doc in (readme, (run_probe.ROOT / "README.md").read_text(encoding="utf-8")):
             visible = doc.partition("## Run locally without a key")[2].partition("<details>")[0]
+            self.assertEqual(doc.count(f"]({notebook})"), 1)
+            self.assertIn(f"]({notebook})", visible)
+            self.assertIn("Python (Pyodide)", visible)
+            self.assertIn("Run All Cells", visible)
+            self.assertIn("Use synthetic data only.", visible)
             for label, tag in releases:
                 url = f"{repo}/releases/tag/{tag}"
                 self.assertIn(f"[{label}]({url})", visible)
@@ -93,6 +103,38 @@ class ComparisonTests(unittest.TestCase):
             self.assertIn("four input tokens per output token", intro)
             self.assertIn(f'href="{mix}"', intro)
             self.assertEqual(doc.count(mix), 1)
+
+    def test_price_gaps_are_dated_and_can_disappear(self):
+        when = "2026-07-31T08:44:00Z"
+        self.feed["prices_as_of"] = when
+        self.add("example", self.rates(0.3, 1.5))
+        snap = run_probe.parse_catalog_diff(self.feed, {"data/test": self.reference})
+        readme, page = run_probe.render_readme(snap, None), run_probe.render_html(snap, None)
+        chart = run_probe.build_spread_svg(snap)
+        for text in (readme, page, chart):
+            self.assertIn(when, text)
+            self.assertIn("85.0%", text)
+            self.assertNotIn("Live Spot", text)
+            self.assertNotIn("% off", text)
+        for text in (readme, page):
+            self.assertIn("create a key in the dashboard", text)
+            self.assertIn("full OpenRouter list price", text)
+        self.assertIn("./verify.sh --model openai/gpt-6-luna --calls 1`", readme)
+        self.assertIn('href="#cli-auditor"', page)
+        self.assertIn('id="cli-auditor"', page)
+        self.assertEqual(page.count(f'<time datetime="{when}">31 Jul 2026, 08:44 UTC</time>'), 5)
+        self.assertEqual(page.count('<th scope="col"'), 8)
+        self.assertIn('<th scope="row" role="rowheader"><code>data/test</code></th>', page)
+        for label in ("OpenRouter", "Jarbird", "Input gap"):
+            self.assertIn(f'aria-hidden="true">{label}</span>', page)
+        self.assertNotIn("card-unhinged-cctv.png", readme)
+        self.assertNotIn("wave5-video", page)
+        self.assertNotIn("Public Gist", page)
+        self.assertIn('id="wave9-video"', page)
+        self.model["birds"].clear()
+        refreshed = run_probe.parse_catalog_diff(self.feed, {"data/test": self.reference})
+        self.assertEqual(refreshed["models"][0]["savings_pct"], 0)
+        self.assertNotIn("85.0%", run_probe.render_readme(refreshed, None))
 
     def test_every_price_and_probe_table_has_its_own_focusable_scroll_region(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"

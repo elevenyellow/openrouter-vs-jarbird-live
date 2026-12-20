@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { separate, inline } from '../examples/langchain-streaming/fixtures.mjs'
 import { readStreamReceipt, ReceiptError } from '../npm/index.mjs'
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
@@ -48,3 +49,14 @@ for (const [sample, charge, hasUsage, done] of [
     }
   })
 }
+
+test('the linked LangChain example changes only terminal usage placement', async () => {
+  const href = 'https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/langchain-streaming'
+  assert.equal(html.split('href="' + href + '"').length, 2)
+  const complete = await replay('complete')
+  assert.equal(separate, complete.wire)
+  const [text, stop, usage, done] = separate.trim().split('\n\n')
+  const merged = { ...JSON.parse(stop.slice(6)), usage: JSON.parse(usage.slice(6)).usage }
+  assert.equal(inline, [text, 'data: ' + JSON.stringify(merged), done, ''].join('\n\n'))
+  assert.deepEqual(await readStreamReceipt([new TextEncoder().encode(inline)]), complete.result)
+})

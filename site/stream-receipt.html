@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3nWljTwifGLoUDTcaMrMCnisyTzT8IJeVfZZz/uu+ek='; style-src 'sha256-VioDv4cn1YN02RhgENL/nlWp3ccxsmWcPxPbAPp8KlI='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3nWljTwifGLoUDTcaMrMCnisyTzT8IJeVfZZz/uu+ek='; style-src 'sha256-KCFzYrJjwomD1mMvME5sYqc/zz+rqT3f67Ss8lukgWI='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>OpenRouter streaming usage and cost demo · JarBird</title>
 <meta name="description" content="Try four synthetic Chat Completions streams. See how usage.cost, a missing usage chunk and a lost [DONE] marker affect the receipt. No API key or installation.">
@@ -80,6 +80,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;padding:16px;ba
 .open{display:inline-block;background:var(--lime);color:var(--ink);padding:11px 18px;border-radius:4px;text-decoration:none;font-weight:650}
 .open:hover{background:white;color:var(--ink)}
 footer{border-top:var(--rule);border-bottom:0;color:var(--muted)}
+.session{border-top:var(--rule);padding-top:24px}
+.session h2{margin-top:8px}
+.session p{color:var(--muted);margin-top:14px}
+.session strong{color:var(--lime)}
+.session table{border-collapse:collapse;width:100%;font-size:.95rem}
+.session caption,.session th,.session td{text-align:left;padding:7px 0;border-bottom:var(--rule)}
+.session caption{color:var(--muted);padding-top:0}
+.session th{color:var(--ice);font-weight:600}
+.session :is(td,th):nth-child(2){padding-inline:12px}
+.session :is(td,th):last-child{text-align:right;font-family:var(--mono)}
+.session tr:last-child td:last-child{color:#ffce7e}
+.session details p{margin:0 0 14px}
 @media(max-width:720px){
   .panel{grid-template-columns:100%;gap:22px}
   .receipt{grid-row:1}
@@ -147,6 +159,64 @@ footer{border-top:var(--rule);border-bottom:0;color:var(--muted)}
       <p>Read <code>usage.cost</code> on matching JarBird and OpenRouter receipts. Both files stay on your device.</p>
     </div>
     <a class="open" href="https://jarbird.com/docs/openrouter-migration/?utm_source=gh_pages&amp;utm_medium=demo&amp;utm_campaign=stream_receipt#receipts">Compare two bills in Python →</a>
+  </section>
+  <section class="session" aria-labelledby="session">
+    <div class="panel">
+      <div>
+        <span class="tag">Worked example · OpenRouter</span>
+        <h2 id="session">Five log entries, four model calls</h2>
+        <p>A title or tool step can trigger another model call. Match each <code>usage.cost</code> to its generation ID. Count B once. A retry with a new ID counts separately.</p>
+        <p>The confirmed subtotal is <strong>$0.09</strong>. C reported zero. D ended without a receipt, so the total is unknown.</p>
+      </div>
+      <table>
+        <caption>Synthetic run · USD</caption>
+        <thead><tr><th scope="col">ID</th><th scope="col">Model step</th><th scope="col">Charge</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A</th><td>Generate title</td><td>$0.02</td></tr>
+          <tr><th scope="row">B</th><td>Choose a tool</td><td>$0.07</td></tr>
+          <tr><th scope="row">B</th><td>Same call logged again</td><td>Duplicate</td></tr>
+          <tr><th scope="row">C</th><td>Read tool result</td><td>$0.00</td></tr>
+          <tr><th scope="row">D</th><td>Interrupted reply</td><td>Pending</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Check OpenRouter Activity or look up D’s ID on <code>openrouter.ai</code> with <code>GET /api/v1/generation?id=…</code>. If <code>data.total_cost</code> confirms $0.05, the run totals <strong>$0.14</strong>. For JarBird calls, check JarBird Requests. Keep each ID with the service that issued it.</p>
+    <details>
+      <summary>Run the example in Python 3</summary>
+      <p>Start with a row for every call on one OpenRouter account. This offline example uses invented IDs and decimal USD strings for non-BYOK calls. <code>None</code> marks a missing charge.</p>
+      <pre><code id="session-example">from decimal import Decimal
+
+def report(rows):
+    costs = {}
+    for key, text in rows:
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError("Missing generation ID")
+        if text is None:
+            costs.setdefault(key, None)
+            continue
+        if not isinstance(text, str):
+            raise ValueError("Use decimal strings")
+        cost = Decimal(text)
+        if not cost.is_finite() or cost &lt; 0:
+            raise ValueError("Invalid charge")
+        previous = costs.get(key)
+        if previous is not None and previous != cost:
+            raise ValueError("Charges disagree")
+        costs[key] = cost
+    if not costs:
+        raise ValueError("No calls recorded")
+    known = [c for c in costs.values() if c is not None]
+    subtotal = sum(known, Decimal("0.00"))
+    pending = len(costs) - len(known)
+    if pending:
+        return f"Known ${subtotal}, pending {pending}"
+    return f"Total ${subtotal}"
+
+rows = [("A", "0.02"), ("B", "0.07"), ("B", "0.07"),
+        ("C", "0.00"), ("D", None)]
+print(report(rows))
+print(report(rows + [("D", "0.05")]))</code></pre>
+    </details>
   </section>
 </main>
 <footer>

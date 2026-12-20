@@ -57,6 +57,11 @@ class ComparisonTests(unittest.TestCase):
         self.assertIn('href="./cache.html"', page)
         root = run_probe.ROOT
         index = (root / "site/index.html").read_text(encoding="utf-8")
+        self.assertTrue((root / "cli/install.md").is_file())
+        install = f'href="{repo}/blob/main/cli/install.md"'
+        for doc in (page, index):
+            self.assertIn(install, doc.partition("<details>")[0])
+            self.assertEqual(doc.count(install), 1)
         for path, medium, campaign in (("docs/openrouter-migration", "guide", "d3migrate"),
                                        ("pricing/prompt-caching", "calculator", "d3cache")):
             target = f"https://jarbird.com/{path}/?utm_source=gh_pages&utm_medium={medium}&utm_campaign={campaign}"

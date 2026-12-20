@@ -763,11 +763,11 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads</title>
+<title>OpenRouter cost calculator and offline Python CLI · Jarbird</title>
 <link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
-<meta name="description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
-<meta property="og:title" content="OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads">
-<meta property="og:description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
+<meta name="description" content="Compare OpenRouter list prices with Jarbird route estimates. Use the offline Python CLI to reprice redacted CSV or JSONL usage and audit matched receipts.">
+<meta property="og:title" content="OpenRouter cost calculator and offline Python CLI · Jarbird">
+<meta property="og:description" content="Compare OpenRouter list prices with Jarbird route estimates. Use the offline Python CLI to reprice redacted CSV or JSONL usage and audit matched receipts.">
 <meta property="og:url" content="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://jarbird.com/images/night-moon-ridge.png">
@@ -872,6 +872,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <a href="#receipt-generator">Estimate monthly spend</a>
     <a href="{html.escape(MIGRATION_GUIDE)}">Switch from OpenRouter</a>
     <a href="{html.escape(CACHE_CALCULATOR)}">Estimate prompt caching costs</a>
+    <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/main/cli/install.md">Install the offline Python CLI</a>
   </div>
   <nav class="checks" aria-labelledby="checks-title">
     <h2 id="checks-title">Run locally without a key</h2>

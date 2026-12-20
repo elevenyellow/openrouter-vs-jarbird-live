@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { readStreamReceipt, ReceiptError } from '../npm/index.mjs'
+
+const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
+const html = read('site/stream-receipt.html')
+const moduleText = html.split('<script type="module">')[1].split('</script>')[0]
+const { replay } = await import('data:text/javascript;base64,' + Buffer.from(moduleText).toString('base64'))
+
+test('the offline demo embeds the released parser and permits only its own inline assets', () => {
+  assert.ok(moduleText.includes(read('npm/index.mjs')), 'Run python3 bench/sync_stream_demo.py')
+  assert.equal(html.match(/<script\b/g).length, 1)
+  assert.match(html, /default-src 'none'; .*connect-src 'none'/)
+  assert.doesNotMatch(html, /unsafe-inline|\bfetch\s*\(|XMLHttpRequest|<form|localStorage|sessionStorage|sendBeacon|innerHTML|\bsrc=/)
+  for (const [tag, text] of [['script', moduleText], ['style', html.split('<style>')[1].split('</style>')[0]]]) {
+    const hash = createHash('sha256').update(text).digest('base64')
+    assert.ok(html.includes(tag + "-src 'sha256-" + hash + "'"), 'Run python3 bench/sync_stream_demo.py')
+  }
+  assert.equal(html.match(/<input\b/g).length, 4)
+  assert.equal(html.match(/<input type="radio" name="sample"/g).length, 4)
+  assert.match(html, /<section id="fallback"[\s\S]*?Interrupted\.[\s\S]*?JavaScript enabled/)
+  assert.match(html, /href="https:\/\/jarbird.com\/docs\/openrouter-migration\/\?utm_source=gh_pages/)
+})
+
+for (const [sample, charge, hasUsage, done] of [
+  ['complete', 0.00007, true, true],
+  ['missing', null, false, true],
+  ['zero', 0, true, true],
+  ['interrupted', null, true, false],
+]) {
+  test(sample + ' matches the raw stream and the standalone checker', async () => {
+    const { wire, result, events } = await replay(sample)
+    assert.ok(html.includes('value="' + sample + '"'))
+    assert.equal(events.length, 4)
+    assert.equal(wire.includes('"usage":'), hasUsage)
+    assert.equal(wire.endsWith('data: [DONE]\n\n'), done)
+    const source = readStreamReceipt([new TextEncoder().encode(wire)])
+    if (charge === null) {
+      assert.equal(result, undefined)
+      await assert.rejects(source, ReceiptError)
+    } else {
+      assert.deepEqual(result, await source)
+      assert.equal(result.inputTokens, 25)
+      assert.equal(result.outputTokens, 2)
+      assert.equal(result.billedUsd, charge)
+    }
+  })
+}

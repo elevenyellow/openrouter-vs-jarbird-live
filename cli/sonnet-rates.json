@@ -1,0 +1,81 @@
+{
+  "fetched_at": "2026-12-20T02:39:32.297828+00:00",
+  "model": {
+    "birds": [
+      {
+        "name": "finch",
+        "pricing": null,
+        "status": "banned"
+      },
+      {
+        "name": "kestrel",
+        "pricing": {
+          "completion": "0.0000046741965804579356534412",
+          "input_cache_read": "0.0000000467419658045793565344",
+          "input_cache_write": "0.0000011685491451144839133603",
+          "prompt": "0.0000009348393160915871306882"
+        },
+        "status": "admitted"
+      },
+      {
+        "name": "linnet",
+        "pricing": {
+          "completion": "0.00000649",
+          "input_cache_read": "0.0000000649",
+          "input_cache_write": "0.0000016225",
+          "prompt": "0.000001298"
+        },
+        "status": "admitted"
+      },
+      {
+        "name": "plover",
+        "pricing": null,
+        "status": "banned"
+      },
+      {
+        "name": "robin",
+        "pricing": {
+          "completion": "0.0000023849986778212397782669",
+          "input_cache_read": "0.0000000476999735564247955653",
+          "input_cache_write": "0.0000005962496694553099445667",
+          "prompt": "0.0000004769997355642479556534"
+        },
+        "status": "admitted"
+      },
+      {
+        "name": "siskin",
+        "pricing": null,
+        "status": "quarantined"
+      },
+      {
+        "name": "swift",
+        "pricing": null,
+        "status": "banned"
+      },
+      {
+        "name": "wren",
+        "pricing": null,
+        "status": "banned"
+      }
+    ],
+    "id": "anthropic/claude-sonnet-5.5",
+    "list_pricing": {
+      "completion": "0.00001",
+      "input_cache_read": "0.0000001",
+      "input_cache_write": "0.0000025",
+      "input_cache_write_1h": "0.000004",
+      "prompt": "0.000002",
+      "web_search": "0.01"
+    },
+    "name": "Anthropic: Claude Sonnet 5.5"
+  },
+  "openrouter": {
+    "completion": "0.00001",
+    "input_cache_read": "0.0000001",
+    "input_cache_write": "0.0000025",
+    "input_cache_write_1h": "0.000004",
+    "prompt": "0.000002",
+    "web_search": "0.01"
+  },
+  "prices_as_of": "2026-12-20T02:24:48Z"
+}

@@ -1,0 +1,38 @@
+# Use JarBird with OpenCode v2
+
+List `jarbird/sonnet` without an API key, then decide whether to run a paid task. This alias sends the model ID `anthropic/claude-sonnet-5.5` through the native OpenAI-compatible provider. The file leaves your default model unset.
+
+## Check local discovery
+
+Check `opencode --version`. For a 1.x version, use the [v1 example](../opencode/) instead. V2 uses [`providers`, `settings` and `modelID`](https://opencode.ai/docs/providers/#custom). See the [migration guide](https://opencode.ai/docs/migrate-v1/#providers) before merging an existing configuration.
+
+From this directory in a clone of the repository, run the following on macOS or Linux. If you only want the [example file](./opencode.example.json), download it and start in the folder that contains it.
+
+```sh
+scratch=$(mktemp -d) &&
+  cp opencode.example.json "$scratch/opencode.json" &&
+  cd "$scratch" &&
+  JARBIRD_API_KEY=example-only opencode --standalone models | grep -Fx 'jarbird/sonnet'
+```
+
+Expect `jarbird/sonnet`. If it is missing, check the version and confirm the file is named `opencode.json` in the working directory. This step submits no prompt. It checks local configuration only.
+
+## Optional paid task
+
+Ordinary relays can see prompts, responses and project context. Use an empty scratch directory with no private data, connected tools or confidential instructions. Read the [routing notes](https://jarbird.com/safety/?utm_source=github&utm_medium=example&utm_campaign=d3opencode2) first. **One task can make several billable requests.**
+
+1. Check that `anthropic/claude-sonnet-5.5` is in the [current catalog](https://jarbird.com/api/v1/models).
+2. [Sign up for JarBird](https://jarbird.com/app/signup?utm_source=github&utm_medium=example&utm_campaign=d3opencode2), create a key in the dashboard and check your available balance. Set `JARBIRD_API_KEY` using your secret manager. Leave the key out of the JSON file and shell history.
+3. If you accept the charges, run the command below in the scratch directory.
+
+```sh
+opencode --standalone run --model jarbird/sonnet "Reply only with JARBIRD_OK. Do not use tools."
+```
+
+Look for `JARBIRD_OK` and check dashboard activity for the successful request and total charges. For per-call evidence, the [nonstreaming HTTP API](https://jarbird.com/docs/?utm_source=github&utm_medium=example&utm_campaign=d3opencode2) reports `provider`, `usage.cost` and `usage.cost_details.baseline_cost`. Clear the environment variable and remove the scratch configuration after the test.
+
+## Verification
+
+On December 20, 2026 the example passed the [configuration schema](https://opencode.ai/config.json) and matched the public catalog. With [OpenCode v2.6.5](https://github.com/anomalyco/opencode/releases/tag/v2.6.5) on macOS arm64 the discovery command printed the alias. We did not test authenticated access, live inference or billing.
+
+For a deeper check before spending, run `python3 check.py` here with OpenCode v2 on your PATH. The test uses a temporary home, a dummy key and a copy of the configuration pointed at a local server. It checks the actual request path, authorization header, model ID and streamed reply. On the tested release, one task made two local requests. OpenCode itself may fetch catalog metadata.

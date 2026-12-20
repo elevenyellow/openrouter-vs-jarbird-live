@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OpenRouter vs Jarbird — Live Overpayment Receipt &amp; Relay Audit Scoreboard</title>
+<title>OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads</title>
+<link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
+<meta name="description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
 <style>
   :root {
     color-scheme: dark;
@@ -44,8 +46,10 @@
   .video-wrap { position:relative; background:#000; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
   .video-wrap video { display:block; width:100%; height:auto; max-height:540px; background:#000; }
   .card { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:20px; margin:20px 0; }
-  .receipt-grid { display:grid; grid-template-columns:1fr 390px; gap:22px; align-items:start; }
-  @media (max-width: 840px) { .receipt-grid { grid-template-columns:1fr; } }
+  .receipt-grid { display:grid; grid-template-columns:minmax(0,1fr) 390px; gap:22px; align-items:start; }
+  @media (max-width: 840px) { .receipt-grid { grid-template-columns:minmax(0,1fr); } }
+  .receipt-grid > * { min-width:0; overflow-wrap:anywhere; }
+  .r-line span:last-child { text-align:right; }
   .ctrl-group { margin-bottom:14px; }
   .ctrl-group label { display:block; font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:6px; }
   .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
@@ -78,21 +82,22 @@
 </head>
 <body>
 <div class="wrap">
-  <span class="eyebrow mono">LIVE CATALOGUE LEDGER · 2026-12-20T00:09:48Z</span>
-  <h1>Print your OpenRouter overpayment receipt.</h1>
+  <span class="eyebrow mono">PRICE SNAPSHOT · 2026-12-20T00:09:48Z</span>
+  <h1>How much would the same evaluation cost?</h1>
   <p class="sub"><a href="./cache.html">Calculate the cache break-even point</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a> · No API key required for either demo.</p>
-  <p class="sub">First-party hourly diff between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>2026-12-20T00:24:00Z</code>.</p>
+  <p class="sub"><a href="#receipt-generator">Estimate monthly spend</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">Replay costs offline</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode-v2">OpenCode v2</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode">OpenCode v1</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/inspect-ai">Inspect AI</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk">Vercel AI SDK</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/receipt-audit">Audit JSONL receipts</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/reasoning-effort">Check Claude reasoning settings</a></p>
+  <p class="sub">First-party comparison between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>2026-12-20T00:24:00Z</code>.</p>
 
   <div class="cta-bar">
-    <a class="btn btn-lime" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Pitch the AI credit bouncer ($5–$20 starter pool)</a>
-    <a class="btn btn-ghost" href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Compare all 65 models</a>
+    <a class="btn btn-lime" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Create a Jarbird account</a>
+    <a class="btn btn-ghost" href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Compare selected rates</a>
     <a class="btn btn-ghost" href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Read safety limits</a>
   </div>
 
   <div class="video-card" id="flagships-video">
     <div class="video-head">
       <div>
-        <h2 style="margin:0">13-Second Live Flagships Ticker (GPT-6.3 Astra · GPT-6.2 Astra · Claude Fable 5.2 · Opus 5.5)</h2>
+        <h2 style="margin:0">Earlier 13-Second Flagship Snapshot (GPT-6.3 Astra · GPT-6.2 Astra · Claude Fable 5.2 · Opus 5.5)</h2>
         <div class="muted" style="font-size:0.84rem">Split-flap flagship spreads vs OpenRouter list, honest relay prompt privacy notice, and <code>provider.zdr: true</code> — 30fps neural voiceover.</div>
       </div>
       <button type="button" class="btn btn-lime" id="unmute-wave9-btn">Unmute &amp; restart from 0:00</button>
@@ -105,16 +110,16 @@
   </div>
 
   <div class="grid">
-    <div class="kpi"><div class="k">Models Below OR List</div><div class="v">21 / 65</div></div>
+    <div class="kpi"><div class="k">IDs below list on input</div><div class="v">21 / 65</div></div>
     <div class="kpi"><div class="k">Beta Markup</div><div class="v">0%</div></div>
     <div class="kpi"><div class="k">Admitted Relays</div><div class="v">5</div></div>
     <div class="kpi"><div class="k">Quarantined / Banned</div><div class="v danger">1 / 4</div></div>
   </div>
 
   <div class="card" id="latest-flagships">
-    <h2>Latest Flagship Models Snapshot (GPT-6.3 Astra · GPT-6.2 Astra · GPT-6.2 Sol · Claude Fable 5.2 · Opus 5.5 · Sonnet 5.5)</h2>
+    <h2>Selected model prices per million tokens</h2>
     <table>
-      <thead><tr><th>Latest Flagship Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
+      <thead><tr><th>Flagship model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Input price gap</th></tr></thead>
       <tbody><tr><td><code>openai/gpt-6.3-astra</code></td><td class='num'>$8.00 / $40.00</td><td class='num accent'>$4.80 / $24.00</td><td class='num accent'>-40.0% (1.7x route)</td></tr><tr><td><code>openai/gpt-6.2-astra</code></td><td class='num'>$8.00 / $40.00</td><td class='num accent'>$3.20 / $16.00</td><td class='num accent'>-60.0% (2.5x route)</td></tr><tr><td><code>openai/gpt-6.2-sol</code></td><td class='num'>$2.00 / $10.00</td><td class='num accent'>$0.80 / $4.00</td><td class='num accent'>-60.0% (2.5x route)</td></tr><tr><td><code>anthropic/claude-fable-5.2</code></td><td class='num'>$8.00 / $40.00</td><td class='num accent'>$1.26 / $6.31</td><td class='num accent'>-84.2% (6.3x route)</td></tr><tr><td><code>anthropic/claude-opus-5.5</code></td><td class='num'>$4.00 / $20.00</td><td class='num accent'>$0.63 / $3.15</td><td class='num accent'>-84.2% (6.3x route)</td></tr><tr><td><code>anthropic/claude-sonnet-5.5</code></td><td class='num'>$2.00 / $10.00</td><td class='num accent'>$0.48 / $2.38</td><td class='num accent'>-76.2% (4.2x route)</td></tr></tbody>
     </table>
   </div>
@@ -135,8 +140,8 @@
   </div>
 
   <div class="card" id="receipt-generator">
-    <h2>Thermal Overpayment Receipt Generator (Live Catalogue Math)</h2>
-    <p class="muted" style="margin-top:0">Pick a workload or enter your monthly OpenRouter spend. Math uses live <code>2026-12-20T00:09:48Z</code> rates (4:1 input/output token split) plus OpenRouter's published 5.5% credit-purchase fee.</p>
+    <h2>Estimate monthly token costs</h2>
+    <p class="muted" style="margin-top:0">Enter monthly usage at OpenRouter list rates. This estimate uses four input tokens per output token and a single published route at <code>2026-12-20T00:09:48Z</code>. We exclude offers with either input or output above list. Estimates omit cache reads and writes, long-context pricing, tools and funding fees. Actual routes and charges vary.</p>
 
     <div class="receipt-grid">
       <div>
@@ -147,94 +152,86 @@
             <button type="button" class="preset" data-spend="1500" data-model="openai/gpt-6.2-astra" data-family="openai/" data-label="GPT-6.2 ASTRA LOOP">GPT-6.2 Astra ($1,500/mo)</button>
             <button type="button" class="preset" data-spend="2000" data-model="anthropic/claude-fable-5.2" data-family="anthropic/" data-label="CLAUDE FABLE 5.2 EVALS">Claude Fable 5.2 ($2,000/mo)</button>
             <button type="button" class="preset" data-spend="1200" data-model="anthropic/claude-opus-5.5" data-family="anthropic/" data-label="UNATTENDED OPUS 5.5">Claude Opus 5.5 ($1,200/mo)</button>
-            <button type="button" class="preset" data-spend="600" data-model="anthropic/claude-sonnet-5.5" data-family="anthropic/" data-label="SONNET 5.5 BATCH">Claude Sonnet 5.5 ($600/mo)</button>
+            <button type="button" class="preset" data-spend="600" data-model="anthropic/claude-sonnet-5.5" data-family="anthropic/" data-label="SONNET 5.5 EVALS">Claude Sonnet 5.5 ($600/mo)</button>
           </div>
         </div>
 
         <div class="ctrl-group">
-          <label for="calc-model">Model (live cheaper than OpenRouter list)</label>
+          <label for="calc-model">Model for this estimate</label>
           <select id="calc-model"></select>
         </div>
 
         <div class="ctrl-group">
           <label for="calc-spend">Monthly OpenRouter List Spend (USD)</label>
-          <input id="calc-spend" type="number" min="10" max="500000" step="10" value="800">
+          <input id="calc-spend" type="number" min="10" max="500000" step="any" value="800">
         </div>
 
         <div class="cta-bar" style="margin-bottom:6px">
-          <button type="button" class="btn btn-lime" id="copy-receipt-btn">Copy receipt for Slack / Bluesky</button>
-          <a class="btn btn-ghost" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Test via Google sign-up</a>
+          <button type="button" class="btn btn-lime" id="copy-receipt-btn">Copy estimate</button>
+          <a class="btn btn-ghost" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Sign up for a key</a>
           <span class="copy-status" id="copy-status"></span>
         </div>
         <p class="muted" style="font-size:0.82rem;margin:6px 0 0">
-          <strong>Bouncer note:</strong> New accounts can pitch Jarbird's AI credit judge in-app while today's $50/day starter pool is open ($5 indie / $10 startup / $20 company; gibberish or prompt-injection gets $0 permanently). After testing, fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10).
+          Eligible accounts can request starter credit while the daily pool is open. Check your balance before sending a request. Ordinary relays can see and may log prompts and responses.
         </p>
       </div>
 
       <div class="paper" id="thermal-paper" aria-live="polite">
         <div class="paper-head">
-          <div class="paper-title">OPENROUTER OVERPAYMENT RECEIPT</div>
+          <div class="paper-title">MONTHLY TOKEN COST ESTIMATE</div>
           <div>SNAPSHOT: 2026-12-20T00:09:48Z</div>
-          <div class="paper-stamp" id="r-stamp">PAYING 6.3x</div>
+          <div class="paper-stamp" id="r-stamp">—</div>
         </div>
-        <div class="r-line"><span>WORKLOAD</span><span id="r-label">3AM HTML SCRAPER</span></div>
-        <div class="r-line"><span>MODEL</span><span id="r-model">anthropic/claude-opus-5.5</span></div>
-        <div class="r-line"><span>OR LIST (IN/OUT 1M)</span><span id="r-or-rate">$4.00 / $20.00</span></div>
-        <div class="r-line"><span>JARBIRD (IN/OUT 1M)</span><span id="r-jb-rate">$0.63 / $3.16</span></div>
+        <div class="r-line"><span>WORKLOAD</span><span id="r-label">—</span></div>
+        <div class="r-line"><span>MODEL</span><span id="r-model">—</span></div>
+        <div class="r-line"><span>OR LIST (IN/OUT 1M)</span><span id="r-or-rate">—</span></div>
+        <div class="r-line"><span>JARBIRD (IN/OUT 1M)</span><span id="r-jb-rate">—</span></div>
         <div class="r-sep"></div>
-        <div class="r-line"><span>OPENROUTER LIST / MO</span><span id="r-or-mo">$300.00</span></div>
-        <div class="r-line"><span>OR 5.5% TOP-UP FEE</span><span id="r-or-fee">+$16.50</span></div>
-        <div class="r-line r-big"><span>TOTAL AT OPENROUTER</span><span id="r-or-tot">$316.50</span></div>
+        <div class="r-line"><span>OPENROUTER LIST / MO</span><span id="r-or-mo">—</span></div>
         <div class="r-sep"></div>
-        <div class="r-line r-big"><span>JARBIRD SPOT (0% BETA)</span><span id="r-jb-mo">$47.40</span></div>
-        <div class="r-line r-big r-red"><span>EXTRA PAID / MONTH</span><span id="r-diff-mo">$269.10</span></div>
-        <div class="r-line r-big r-red"><span>EXTRA PAID / YEAR</span><span id="r-diff-yr">$3,229.20</span></div>
+        <div class="r-line r-big"><span>JARBIRD ESTIMATE</span><span id="r-jb-mo">—</span></div>
+        <div class="r-line r-big r-red"><span>ESTIMATED DIFFERENCE</span><span id="r-diff-mo">—</span></div>
         <div class="r-warn">
-          <strong>READ BEFORE ROUTING:</strong> Third-party relays see and may log ordinary prompts. Never send secrets, PII, or confidential code to discount relays. Pass <code>{"provider":{"zdr":true}}</code> or <code>data_collection:"deny"</code> to stay on OpenRouter only (0% beta markup). Scope: <code>POST /api/v1/chat/completions</code> only (no Anthropic <code>/v1/messages</code>).
+          <strong>READ BEFORE ROUTING:</strong> Third-party relays see and may log ordinary prompts. Never send secrets, PII, or confidential code to discount relays. Pass <code>{"provider":{"zdr":true}}</code> or <code>{"provider":{"data_collection":"deny"}}</code> to stay on OpenRouter only. The data collection filter alone does not request ZDR. Scope: <code>POST /api/v1/chat/completions</code> only (no Anthropic <code>/v1/messages</code>).
         </div>
       </div>
     </div>
   </div>
 
   <div class="card" id="relay-scoreboard">
-    <h2>Live Anonymized Relay Audit Scoreboard</h2>
-    <p class="muted" style="margin-top:0">Current live register from <code>GET /api/v1/sightings</code>: <strong>5 admitted</strong>, <strong>1 quarantined</strong>, <strong>4 banned</strong>. Relays are probed with canaries and audited for quality; relay tool calls are checked against declared tool names, supported argument rules, and a denylist. Statuses reflect observed audit checks only — full methodology and limits at <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety/</a>.</p>
+    <h2>Relay audit snapshot</h2>
+    <p class="muted" style="margin-top:0">Snapshot from <code>GET /api/v1/sightings</code>: <strong>5 admitted</strong>, <strong>1 quarantined</strong>, <strong>4 banned</strong>. Relays are probed with canaries and audited for quality; relay tool calls are checked against declared tool names, supported argument rules, and a denylist. Statuses reflect observed audit checks only — full methodology and limits at <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety/</a>.</p>
     <table>
       <thead><tr><th>Relay</th><th>Status</th><th>Last Audit (UTC)</th><th>Routing State</th></tr></thead>
-      <tbody><tr><td><code>Relay #01</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-01T06:19:50Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #02</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-08T04:16:53Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #03</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-19T16:17:33Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #04</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-19T16:19:42Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #05</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-19T16:23:43Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #06</code></td><td><span class='badge badge-quarantined'>quarantined</span></td><td><code>2026-12-02T03:41:51Z</code></td><td class='muted'>Held off live routing pending quality &amp; canary re-check</td></tr><tr><td><code>Relay #07</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-11-04T07:31:24Z</code></td><td class='muted'>Permanently removed from routing after failing audits</td></tr><tr><td><code>Relay #08</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-11-06T14:39:14Z</code></td><td class='muted'>Permanently removed from routing after failing audits</td></tr><tr><td><code>Relay #09</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-12-01T05:51:33Z</code></td><td class='muted'>Permanently removed from routing after failing audits</td></tr><tr><td><code>Relay #10</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-12-01T20:41:14Z</code></td><td class='muted'>Permanently removed from routing after failing audits</td></tr></tbody>
+      <tbody><tr><td><code>Relay #01</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-01T06:19:50Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #02</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-08T04:16:53Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #03</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-19T16:17:33Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #04</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-19T16:19:42Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #05</code></td><td><span class='badge badge-admitted'>admitted</span></td><td><code>2026-12-19T16:23:43Z</code></td><td class='muted'>Eligible for non-sensitive chat/completions routes</td></tr><tr><td><code>Relay #06</code></td><td><span class='badge badge-quarantined'>quarantined</span></td><td><code>2026-12-02T03:41:51Z</code></td><td class='muted'>Held off live routing pending quality &amp; canary re-check</td></tr><tr><td><code>Relay #07</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-11-04T07:31:24Z</code></td><td class='muted'>Excluded from routing</td></tr><tr><td><code>Relay #08</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-11-06T14:39:14Z</code></td><td class='muted'>Excluded from routing</td></tr><tr><td><code>Relay #09</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-12-01T05:51:33Z</code></td><td class='muted'>Excluded from routing</td></tr><tr><td><code>Relay #10</code></td><td><span class='badge badge-banned'>banned</span></td><td><code>2026-12-01T20:41:14Z</code></td><td class='muted'>Excluded from routing</td></tr></tbody>
     </table>
   </div>
 
   <div class="card">
-    <h2>All Published Spreads Below OpenRouter List</h2>
+    <h2>Selected input rates below OpenRouter list</h2>
     <table>
-      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
+      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Input price gap</th></tr></thead>
       <tbody><tr><td><code>openai/gpt-6-luna</code></td><td class='num'>$0.10 / $0.50</td><td class='num accent'>$0.015 / $0.075</td><td class='num accent'>-85.0% (6.7x)</td></tr><tr><td><code>anthropic/claude-fable-5</code></td><td class='num'>$10.00 / $50.00</td><td class='num accent'>$1.58 / $7.89</td><td class='num accent'>-84.2% (6.3x)</td></tr><tr><td><code>anthropic/claude-fable-5.1</code></td><td class='num'>$10.00 / $50.00</td><td class='num accent'>$1.58 / $7.89</td><td class='num accent'>-84.2% (6.3x)</td></tr><tr><td><code>anthropic/claude-fable-5.2</code></td><td class='num'>$8.00 / $40.00</td><td class='num accent'>$1.26 / $6.31</td><td class='num accent'>-84.2% (6.3x)</td></tr><tr><td><code>anthropic/claude-opus-4.8</code></td><td class='num'>$5.00 / $25.00</td><td class='num accent'>$0.79 / $3.94</td><td class='num accent'>-84.2% (6.3x)</td></tr><tr><td><code>anthropic/claude-opus-5.5</code></td><td class='num'>$4.00 / $20.00</td><td class='num accent'>$0.63 / $3.15</td><td class='num accent'>-84.2% (6.3x)</td></tr><tr><td><code>anthropic/claude-haiku-5.5</code></td><td class='num'>$0.10 / $0.50</td><td class='num accent'>$0.024 / $0.12</td><td class='num accent'>-76.2% (4.2x)</td></tr><tr><td><code>anthropic/claude-opus-5</code></td><td class='num'>$5.00 / $25.00</td><td class='num accent'>$1.19 / $11.93</td><td class='num accent'>-76.2% (4.2x)</td></tr><tr><td><code>anthropic/claude-sonnet-5</code></td><td class='num'>$2.00 / $10.00</td><td class='num accent'>$0.48 / $2.38</td><td class='num accent'>-76.2% (4.2x)</td></tr><tr><td><code>anthropic/claude-sonnet-5.5</code></td><td class='num'>$2.00 / $10.00</td><td class='num accent'>$0.48 / $2.38</td><td class='num accent'>-76.2% (4.2x)</td></tr><tr><td><code>openai/gpt-6.1-sol</code></td><td class='num'>$2.00 / $10.00</td><td class='num accent'>$0.55 / $2.77</td><td class='num accent'>-72.3% (3.6x)</td></tr><tr><td><code>openai/gpt-6.1-terra</code></td><td class='num'>$1.00 / $5.00</td><td class='num accent'>$0.38 / $1.90</td><td class='num accent'>-62.0% (2.6x)</td></tr><tr><td><code>openai/gpt-5.6-luna</code></td><td class='num'>$0.20 / $1.20</td><td class='num accent'>$0.080 / $0.48</td><td class='num accent'>-60.0% (2.5x)</td></tr><tr><td><code>openai/gpt-5.6-sol</code></td><td class='num'>$5.00 / $30.00</td><td class='num accent'>$2.00 / $12.00</td><td class='num accent'>-60.0% (2.5x)</td></tr><tr><td><code>openai/gpt-5.6-terra</code></td><td class='num'>$2.00 / $12.00</td><td class='num accent'>$0.80 / $4.80</td><td class='num accent'>-60.0% (2.5x)</td></tr><tr><td><code>openai/gpt-6-sol</code></td><td class='num'>$2.00 / $10.00</td><td class='num accent'>$0.80 / $4.00</td><td class='num accent'>-60.0% (2.5x)</td></tr><tr><td><code>openai/gpt-6.2-astra</code></td><td class='num'>$8.00 / $40.00</td><td class='num accent'>$3.20 / $16.00</td><td class='num accent'>-60.0% (2.5x)</td></tr><tr><td><code>openai/gpt-6.2-sol</code></td><td class='num'>$2.00 / $10.00</td><td class='num accent'>$0.80 / $4.00</td><td class='num accent'>-60.0% (2.5x)</td></tr><tr><td><code>openai/gpt-6-astra</code></td><td class='num'>$10.00 / $50.00</td><td class='num accent'>$5.36 / $26.78</td><td class='num accent'>-46.4% (1.9x)</td></tr><tr><td><code>openai/gpt-6.3-astra</code></td><td class='num'>$8.00 / $40.00</td><td class='num accent'>$4.80 / $24.00</td><td class='num accent'>-40.0% (1.7x)</td></tr><tr><td><code>anthropic/claude-haiku-4.5</code></td><td class='num'>$1.00 / $5.00</td><td class='num accent'>$0.65 / $3.25</td><td class='num accent'>-35.1% (1.5x)</td></tr></tbody>
     </table>
   </div>
 
   <div class="card">
-    <h2>Canary &amp; Fidelity Verification</h2>
-    <table><thead><tr><th>Probe</th><th>Model</th><th>Endpoint</th><th>HTTP</th><th>Latency</th><th>Status</th><th>usage.cost</th></tr></thead><tbody><tr><td><code>tool_call_fidelity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>1127.1 ms</td><td>PASS</td><td class='num'>$0.002054</td></tr><tr><td><code>tool_call_fidelity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1425.4 ms</td><td>PASS</td><td class='num'>$0.001333</td></tr><tr><td><code>code_bug_parity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>691.2 ms</td><td>PASS</td><td class='num'>$0.000488</td></tr><tr><td><code>code_bug_parity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1020.4 ms</td><td>PASS</td><td class='num'>$0.000317</td></tr><tr><td><code>prompt_cache_call_1</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1092.8 ms</td><td>PASS</td><td class='num'>$0.005629</td></tr><tr><td><code>prompt_cache_call_2</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1067.1 ms</td><td>PASS</td><td class='num'>$0.000273</td></tr><tr><td><code>tool_call_fidelity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>1623.2 ms</td><td>PASS</td><td class='num'>$0.000502</td></tr><tr><td><code>tool_call_fidelity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1841.1 ms</td><td>PASS</td><td class='num'>$0.000326</td></tr><tr><td><code>code_bug_parity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>1504.4 ms</td><td>PASS</td><td class='num'>$0.000350</td></tr><tr><td><code>code_bug_parity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>2256.1 ms</td><td>PASS</td><td class='num'>$0.000435</td></tr><tr><td><code>prompt_cache_call_1</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1161.4 ms</td><td>PASS</td><td class='num'>$0.004157</td></tr><tr><td><code>prompt_cache_call_2</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1304.0 ms</td><td>PASS</td><td class='num'>$0.000201</td></tr><tr><td><code>zdr_openrouter_route</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>978.0 ms</td><td>PASS</td><td class='num'>$0.000130</td></tr><tr><td><code>secret_guard_trusted_route</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1353.3 ms</td><td>PASS</td><td class='num'>$0.000250</td></tr></tbody></table>
+    <h2>Synthetic probe results</h2>
+    <p class="muted">The tool check reads selected arguments of the first call. The code check looks for a line number and an operator. Both can miss mistakes. The cache, ZDR and secret-routing probes check HTTP 200 only. A pass on these rows cannot verify a cache hit, a provider identity or a retention policy.</p>
+    <p><strong>2026-12-20 00:24:18 UTC · Legacy verdicts</strong></p><table><thead><tr><th>Probe</th><th>Model</th><th>Endpoint</th><th>HTTP</th><th>Latency</th><th>Status</th><th>usage.cost</th></tr></thead><tbody><tr><td><code>tool_call_fidelity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>1127.1 ms</td><td>Basic check passed</td><td class='num'>$0.002054</td></tr><tr><td><code>tool_call_fidelity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1425.4 ms</td><td>Basic check passed</td><td class='num'>$0.001333</td></tr><tr><td><code>code_bug_parity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>691.2 ms</td><td>Basic check passed</td><td class='num'>$0.000488</td></tr><tr><td><code>code_bug_parity</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1020.4 ms</td><td>Basic check passed</td><td class='num'>$0.000317</td></tr><tr><td><code>prompt_cache_call_1</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1092.8 ms</td><td>HTTP only</td><td class='num'>$0.005629</td></tr><tr><td><code>prompt_cache_call_2</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1067.1 ms</td><td>HTTP only</td><td class='num'>$0.000273</td></tr><tr><td><code>tool_call_fidelity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>1623.2 ms</td><td>Basic check passed</td><td class='num'>$0.000502</td></tr><tr><td><code>tool_call_fidelity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1841.1 ms</td><td>Basic check passed</td><td class='num'>$0.000326</td></tr><tr><td><code>code_bug_parity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>openrouter</code></td><td class='num'>200</td><td class='num'>1504.4 ms</td><td>Basic check passed</td><td class='num'>$0.000350</td></tr><tr><td><code>code_bug_parity</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>2256.1 ms</td><td>Basic check passed</td><td class='num'>$0.000435</td></tr><tr><td><code>prompt_cache_call_1</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1161.4 ms</td><td>HTTP only</td><td class='num'>$0.004157</td></tr><tr><td><code>prompt_cache_call_2</code></td><td><code>openai/gpt-6.1-sol</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1304.0 ms</td><td>HTTP only</td><td class='num'>$0.000201</td></tr><tr><td><code>zdr_openrouter_route</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>978.0 ms</td><td>HTTP only</td><td class='num'>$0.000130</td></tr><tr><td><code>secret_guard_trusted_route</code></td><td><code>anthropic/claude-sonnet-5.5</code></td><td><code>jarbird</code></td><td class='num'>200</td><td class='num'>1353.3 ms</td><td>HTTP only</td><td class='num'>$0.000250</td></tr></tbody></table>
   </div>
 
   <div class="card" id="cli-auditor">
-    <h2>1-Line Terminal Overpayment Auditor (Zero Dependencies, No Keys Needed)</h2>
-    <p class="muted" style="margin-top:0">Prints a live ASCII thermal overpayment receipt directly from <code>GET /api/v1/sightings</code> (or audits your local OpenRouter activity CSV — reads zero API keys or env secrets):</p>
-    <pre># Python 3 (stdlib only)
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --model openai/gpt-6.3-astra --spend 800
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
-
-# Node 20+ (zero dependencies)
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --model openai/gpt-6.2-astra --spend 800 --plain</pre>
+    <h2>Local price checks without API keys</h2>
+    <p class="muted">In a <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">local checkout</a>, compare one model with and without cache reads. The first command fetches public rates. The second works offline.</p>
+    <pre>./verify.sh --model anthropic/claude-sonnet-5.5 --save rates.json
+./verify.sh --replay rates.json --input 2000 --cached 1800 --output 500 --calls 1000</pre>
     <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://gist.github.com/fagenorn/8a1fd81f886714bba14b6450f7b269d5">Public Gist</a> · <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/app/signup</a></p>
   </div>
 </div>
 <script>
 (() => {
-  const MODELS = [{"id": "openai/gpt-6.3-astra", "orIn": 8.0, "orOut": 40.0, "jbIn": 4.8, "jbOut": 24.0, "savePct": 40.0}, {"id": "openai/gpt-6.2-astra", "orIn": 8.0, "orOut": 40.0, "jbIn": 3.2, "jbOut": 16.0, "savePct": 60.0}, {"id": "openai/gpt-6.2-sol", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.8, "jbOut": 4.0, "savePct": 60.0}, {"id": "anthropic/claude-fable-5.2", "orIn": 8.0, "orOut": 40.0, "jbIn": 1.2617, "jbOut": 6.3086, "savePct": 84.2}, {"id": "anthropic/claude-opus-5.5", "orIn": 4.0, "orOut": 20.0, "jbIn": 0.6309, "jbOut": 3.1543, "savePct": 84.2}, {"id": "anthropic/claude-sonnet-5.5", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.477, "jbOut": 2.385, "savePct": 76.2}, {"id": "openai/gpt-6-luna", "orIn": 0.1, "orOut": 0.5, "jbIn": 0.015, "jbOut": 0.0749, "savePct": 85.0}, {"id": "anthropic/claude-fable-5", "orIn": 10.0, "orOut": 50.0, "jbIn": 1.5772, "jbOut": 7.8858, "savePct": 84.2}, {"id": "anthropic/claude-fable-5.1", "orIn": 10.0, "orOut": 50.0, "jbIn": 1.5772, "jbOut": 7.8858, "savePct": 84.2}, {"id": "anthropic/claude-opus-4.8", "orIn": 5.0, "orOut": 25.0, "jbIn": 0.7886, "jbOut": 3.9429, "savePct": 84.2}, {"id": "anthropic/claude-haiku-5.5", "orIn": 0.1, "orOut": 0.5, "jbIn": 0.0238, "jbOut": 0.1192, "savePct": 76.2}, {"id": "anthropic/claude-opus-5", "orIn": 5.0, "orOut": 25.0, "jbIn": 1.1925, "jbOut": 11.925, "savePct": 76.2}, {"id": "anthropic/claude-sonnet-5", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.477, "jbOut": 2.385, "savePct": 76.2}, {"id": "openai/gpt-6.1-sol", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.5539, "jbOut": 2.7695, "savePct": 72.3}, {"id": "openai/gpt-6.1-terra", "orIn": 1.0, "orOut": 5.0, "jbIn": 0.38, "jbOut": 1.9, "savePct": 62.0}, {"id": "openai/gpt-5.6-luna", "orIn": 0.2, "orOut": 1.2, "jbIn": 0.08, "jbOut": 0.48, "savePct": 60.0}, {"id": "openai/gpt-5.6-sol", "orIn": 5.0, "orOut": 30.0, "jbIn": 2.0, "jbOut": 12.0, "savePct": 60.0}, {"id": "openai/gpt-5.6-terra", "orIn": 2.0, "orOut": 12.0, "jbIn": 0.8, "jbOut": 4.8, "savePct": 60.0}, {"id": "openai/gpt-6-sol", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.8, "jbOut": 4.0, "savePct": 60.0}, {"id": "openai/gpt-6-astra", "orIn": 10.0, "orOut": 50.0, "jbIn": 5.3562, "jbOut": 26.7808, "savePct": 46.4}, {"id": "anthropic/claude-haiku-4.5", "orIn": 1.0, "orOut": 5.0, "jbIn": 0.649, "jbOut": 3.245, "savePct": 35.1}];
+  const MODELS = [{"id": "openai/gpt-6.3-astra", "orIn": 8.0, "orOut": 40.0, "jbIn": 4.8, "jbOut": 24.0, "savePct": 40.0}, {"id": "openai/gpt-6.2-astra", "orIn": 8.0, "orOut": 40.0, "jbIn": 3.2, "jbOut": 16.0, "savePct": 60.0}, {"id": "openai/gpt-6.2-sol", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.8, "jbOut": 4.0, "savePct": 60.0}, {"id": "anthropic/claude-fable-5.2", "orIn": 8.0, "orOut": 40.0, "jbIn": 1.2617, "jbOut": 6.3086, "savePct": 84.2}, {"id": "anthropic/claude-opus-5.5", "orIn": 4.0, "orOut": 20.0, "jbIn": 0.6309, "jbOut": 3.1543, "savePct": 84.2}, {"id": "anthropic/claude-sonnet-5.5", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.477, "jbOut": 2.385, "savePct": 76.2}, {"id": "openai/gpt-6-luna", "orIn": 0.1, "orOut": 0.5, "jbIn": 0.015, "jbOut": 0.0749, "savePct": 85.0}, {"id": "anthropic/claude-fable-5", "orIn": 10.0, "orOut": 50.0, "jbIn": 1.5772, "jbOut": 7.8858, "savePct": 84.2}, {"id": "anthropic/claude-fable-5.1", "orIn": 10.0, "orOut": 50.0, "jbIn": 1.5772, "jbOut": 7.8858, "savePct": 84.2}, {"id": "anthropic/claude-opus-4.8", "orIn": 5.0, "orOut": 25.0, "jbIn": 0.7886, "jbOut": 3.9429, "savePct": 84.2}, {"id": "anthropic/claude-haiku-5.5", "orIn": 0.1, "orOut": 0.5, "jbIn": 0.0238, "jbOut": 0.1192, "savePct": 76.2}, {"id": "anthropic/claude-opus-5", "orIn": 5.0, "orOut": 25.0, "jbIn": 1.1925, "jbOut": 11.925, "savePct": 76.2}, {"id": "anthropic/claude-sonnet-5", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.477, "jbOut": 2.385, "savePct": 76.2}, {"id": "openai/gpt-6.1-sol", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.5539, "jbOut": 2.7695, "savePct": 72.3}, {"id": "openai/gpt-6.1-terra", "orIn": 1.0, "orOut": 5.0, "jbIn": 0.38, "jbOut": 1.9, "savePct": 62.0}, {"id": "openai/gpt-5.6-luna", "orIn": 0.2, "orOut": 1.2, "jbIn": 0.08, "jbOut": 0.48, "savePct": 60.0}, {"id": "openai/gpt-5.6-sol", "orIn": 5.0, "orOut": 30.0, "jbIn": 2.0, "jbOut": 12.0, "savePct": 60.0}, {"id": "openai/gpt-5.6-terra", "orIn": 2.0, "orOut": 12.0, "jbIn": 0.8, "jbOut": 4.8, "savePct": 60.0}, {"id": "openai/gpt-6-sol", "orIn": 2.0, "orOut": 10.0, "jbIn": 0.8, "jbOut": 4.0, "savePct": 60.0}, {"id": "openai/gpt-6-astra", "orIn": 10.0, "orOut": 50.0, "jbIn": 5.3562, "jbOut": 26.7808, "savePct": 46.4}, {"id": "anthropic/claude-haiku-4.5", "orIn": 1.0, "orOut": 5.0, "jbIn": 0.649, "jbOut": 3.245, "savePct": 35.1}, {"id": "anthropic/claude-mythos-5", "orIn": 10.0, "orOut": 50.0, "jbIn": 10.0, "jbOut": 50.0, "savePct": 0.0}, {"id": "anthropic/claude-mythos-5.1", "orIn": 10.0, "orOut": 50.0, "jbIn": 10.0, "jbOut": 50.0, "savePct": 0.0}, {"id": "anthropic/claude-mythos-5.2", "orIn": 8.0, "orOut": 40.0, "jbIn": 8.0, "jbOut": 40.0, "savePct": 0.0}, {"id": "openai/gpt-5.6-cyber", "orIn": 12.5, "orOut": 75.0, "jbIn": 12.5, "jbOut": 75.0, "savePct": 0.0}, {"id": "openai/gpt-5.6-luna-pro", "orIn": 0.2, "orOut": 1.2, "jbIn": 0.2, "jbOut": 1.2, "savePct": 0.0}, {"id": "openai/gpt-5.6-sol-pro", "orIn": 5.0, "orOut": 30.0, "jbIn": 5.0, "jbOut": 30.0, "savePct": 0.0}, {"id": "openai/gpt-5.6-terra-pro", "orIn": 2.0, "orOut": 12.0, "jbIn": 2.0, "jbOut": 12.0, "savePct": 0.0}, {"id": "openai/gpt-6-astra-pro", "orIn": 10.0, "orOut": 50.0, "jbIn": 10.0, "jbOut": 50.0, "savePct": 0.0}, {"id": "openai/gpt-6-luna-pro", "orIn": 0.1, "orOut": 0.5, "jbIn": 0.1, "jbOut": 0.5, "savePct": 0.0}, {"id": "openai/gpt-6-sol-pro", "orIn": 2.0, "orOut": 10.0, "jbIn": 2.0, "jbOut": 10.0, "savePct": 0.0}, {"id": "openai/gpt-6.1-sol-pro", "orIn": 2.0, "orOut": 10.0, "jbIn": 2.0, "jbOut": 10.0, "savePct": 0.0}, {"id": "openai/gpt-6.1-terra-pro", "orIn": 1.0, "orOut": 5.0, "jbIn": 1.0, "jbOut": 5.0, "savePct": 0.0}, {"id": "openai/gpt-6.2-astra-pro", "orIn": 8.0, "orOut": 40.0, "jbIn": 8.0, "jbOut": 40.0, "savePct": 0.0}, {"id": "openai/gpt-6.2-sol-pro", "orIn": 2.0, "orOut": 10.0, "jbIn": 2.0, "jbOut": 10.0, "savePct": 0.0}];
   const SNAPSHOT = "2026-12-20T00:09:48Z";
   const sel = document.getElementById("calc-model");
   const spendInput = document.getElementById("calc-spend");
@@ -244,8 +241,6 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
   let activeLabel = "GPT-6.3 ASTRA AGENT";
 
   function fmtRate(v) {
-    if (v >= 0.1) return "$" + v.toFixed(2);
-    if (v >= 0.01) return "$" + v.toFixed(3);
     return "$" + v.toFixed(4);
   }
   function fmtUsd(v) {
@@ -255,49 +250,51 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
   MODELS.forEach((m) => {
     const opt = document.createElement("option");
     opt.value = m.id;
-    opt.textContent = m.id + " (-" + m.savePct.toFixed(1) + "% vs list)";
+    opt.textContent = m.id;
     sel.appendChild(opt);
   });
-  const defaultId = MODELS.some((m) => m.id === "anthropic/claude-opus-5.5")
-    ? "anthropic/claude-opus-5.5"
-    : (MODELS[0] ? MODELS[0].id : "");
-  if (defaultId) sel.value = defaultId;
+  presets.forEach((btn) => {
+    btn.disabled = !MODELS.some((m) => m.id === btn.dataset.model);
+    if (btn.disabled) btn.classList.remove("active");
+  });
+  if (presets[0] && !presets[0].disabled) sel.value = presets[0].dataset.model;
+  else activeLabel = "CUSTOM";
 
   function render() {
     const m = MODELS.find((x) => x.id === sel.value) || MODELS[0];
-    if (!m) return null;
-    const spend = Math.max(1, Number(spendInput.value) || 300);
+    const spend = Number(spendInput.value);
+    if (!m || !Number.isFinite(spend) || spend < 10 || spend > 500000) {
+      document.querySelectorAll("#thermal-paper [id^=r-]").forEach((field) => { field.textContent = "—"; });
+      copyStatus.textContent = m ? "Enter $10 to $500,000." : "No comparable rates in this snapshot.";
+      copyBtn.disabled = true;
+      return null;
+    }
+    copyStatus.textContent = "";
+    copyBtn.disabled = false;
     // 4:1 input:output token mix => blended rate proportional to (4*in + 1*out)
     const orBlend = 4 * m.orIn + m.orOut;
     const jbBlend = 4 * m.jbIn + m.jbOut;
     const ratio = orBlend > 0 ? (jbBlend / orBlend) : 1;
-    const mult = jbBlend > 0 ? (orBlend / jbBlend) : 1;
-    const orFee = spend * 0.055;
-    const orTotal = spend + orFee;
     const jbSpend = spend * ratio;
-    const diffMo = Math.max(0, orTotal - jbSpend);
-    const diffYr = diffMo * 12;
+    const diffMo = spend - jbSpend;
 
-    document.getElementById("r-stamp").textContent = "PAYING " + mult.toFixed(1) + "x";
+    document.getElementById("r-stamp").textContent = "4:1 TOKEN MIX";
     document.getElementById("r-label").textContent = activeLabel;
     document.getElementById("r-model").textContent = m.id;
     document.getElementById("r-or-rate").textContent = fmtRate(m.orIn) + " / " + fmtRate(m.orOut);
     document.getElementById("r-jb-rate").textContent = fmtRate(m.jbIn) + " / " + fmtRate(m.jbOut);
     document.getElementById("r-or-mo").textContent = fmtUsd(spend);
-    document.getElementById("r-or-fee").textContent = "+" + fmtUsd(orFee);
-    document.getElementById("r-or-tot").textContent = fmtUsd(orTotal);
     document.getElementById("r-jb-mo").textContent = fmtUsd(jbSpend);
     document.getElementById("r-diff-mo").textContent = fmtUsd(diffMo);
-    document.getElementById("r-diff-yr").textContent = fmtUsd(diffYr);
 
     return [
-      "OPENROUTER OVERPAYMENT RECEIPT (" + SNAPSHOT + ")",
+      "MONTHLY TOKEN COST ESTIMATE (" + SNAPSHOT + ")",
       "Workload: " + activeLabel + " | Model: " + m.id,
-      "OpenRouter list + 5.5% fee: " + fmtUsd(orTotal) + "/mo (paying " + mult.toFixed(1) + "x route cost)",
-      "Jarbird spot route (0% beta): " + fmtUsd(jbSpend) + "/mo (-" + m.savePct.toFixed(1) + "%)",
-      "Extra paid: " + fmtUsd(diffMo) + "/mo (" + fmtUsd(diffYr) + "/yr)",
-      "Note: relays may log ordinary prompts; pass provider.zdr:true for sensitive calls.",
-      "Live ledger: https://elevenyellow.github.io/openrouter-vs-jarbird-live/ | https://jarbird.com/compare/?utm_source=gh_pages&utm_medium=receipt_copy&utm_campaign=wave6"
+      "OpenRouter list: " + fmtUsd(spend) + "/mo",
+      "Jarbird estimate: " + fmtUsd(jbSpend) + "/mo",
+      "Estimated difference: " + fmtUsd(diffMo) + "/mo. Four input tokens per output token. Excludes caching, tools, long-context rates and fees. Actual charges vary.",
+      "Ordinary relays may see and log prompts and replies. Use public data.",
+      "View the snapshot at https://elevenyellow.github.io/openrouter-vs-jarbird-live/ | https://jarbird.com/compare/?utm_source=gh_pages&utm_medium=receipt_copy&utm_campaign=wave6"
     ].join("\n");
   }
 
@@ -306,18 +303,18 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
       presets.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       spendInput.value = btn.dataset.spend;
-      if (MODELS.some((m) => m.id === btn.dataset.model)) {
-        sel.value = btn.dataset.model;
-      } else if (btn.dataset.family) {
-        const famMatch = MODELS.find((m) => m.id.startsWith(btn.dataset.family));
-        if (famMatch) sel.value = famMatch.id;
-      }
+      sel.value = btn.dataset.model;
       activeLabel = btn.dataset.label || "CUSTOM";
       render();
     });
   });
-  sel.addEventListener("change", () => { activeLabel = "CUSTOM"; render(); });
-  spendInput.addEventListener("input", () => { activeLabel = "CUSTOM"; render(); });
+  function customize() {
+    presets.forEach((btn) => btn.classList.remove("active"));
+    activeLabel = "CUSTOM";
+    render();
+  }
+  sel.addEventListener("change", customize);
+  spendInput.addEventListener("input", customize);
 
   copyBtn.addEventListener("click", async () => {
     const txt = render();

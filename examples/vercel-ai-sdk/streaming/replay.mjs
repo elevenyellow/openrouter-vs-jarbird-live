@@ -139,7 +139,7 @@ export async function replay(side, { rows = frames(side), done = true, status = 
       !stopped || !text.trim() || (await result.finishReason) !== 'stop') {
     throw new Error('Incomplete stream. Verify the finish event and [DONE] before trusting a partial reply.')
   }
-  if (!usage || !provider) throw new Error('Missing route or final usage. Check include_usage and consume the whole stream.')
+  if (!usage || !provider) throw new Error('Missing route or final usage. Read through the terminal receipt and check the provider field.')
   if (jarbird && provider !== 'openrouter') throw new Error('Unexpected route for the required provider policy.')
   const raw = (await result.usage)?.raw
   const billed = receipt(raw, jarbird)

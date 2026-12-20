@@ -116,6 +116,8 @@ class ComparisonTests(unittest.TestCase):
             self.assertIn("OpenAI Python", intro)
             self.assertIn("](./examples/receipt-audit/)", intro)
             self.assertIn("](./cli/install.md)", intro)
+            self.assertIn("](./npm/)", intro)
+        self.assertTrue((root / "npm/README.md").is_file())
 
     def test_static_fallback_never_invents_live_evidence(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"

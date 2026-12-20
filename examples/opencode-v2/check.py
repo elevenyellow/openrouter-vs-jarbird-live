@@ -21,8 +21,9 @@ class Fixture(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.requests.append((
             self.path, self.headers.get("Authorization"), body.get("model"),
+            body.get("max_completion_tokens"), "max_tokens" in body, body.get("stream") is True,
         ))
-        if not body.get("stream"):
+        if body.get("stream") is not True:
             self.send_error(400, "Expected streaming")
             return
         self.send_response(200)
@@ -61,13 +62,19 @@ def main():
         try:
             if ALIAS not in run("models").splitlines():
                 raise ValueError("Alias missing")
-            answer = run("run", "--model", ALIAS, "Reply only with JARBIRD_OK. Do not use tools.")
+            env["OPENCODE_CONFIG_CONTENT"] = (
+                '{"providers":{"jarbird":{"models":{"sonnet":{"limit":{"output":2048}}}}}}'
+            )
+            answer = run(
+                "run", "--title", "JarBird smoke test", "--model", ALIAS,
+                "Reply only with JARBIRD_OK. Do not use tools.",
+            )
         finally:
             server.shutdown()
-        expected = ("/api/v1/chat/completions", f"Bearer {DUMMY}", MODEL)
-        if set(server.requests) != {expected} or "JARBIRD_OK" not in answer:
-            raise ValueError("Expected the model, path, dummy auth and synthetic reply")
-        print(f"PASS: {ALIAS}, {len(server.requests)} local requests, JARBIRD_OK")
+        expected = ("/api/v1/chat/completions", f"Bearer {DUMMY}", MODEL, 2048, False, True)
+        if server.requests != [expected] or "JARBIRD_OK" not in answer:
+            raise ValueError("Expected one local request with the model, path, dummy auth, output limit and synthetic reply")
+        print(f"PASS: {ALIAS}, 1 local request, max_completion_tokens=2048, JARBIRD_OK")
 
 
 if __name__ == "__main__":

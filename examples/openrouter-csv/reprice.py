@@ -106,9 +106,17 @@ def evaluate(stream, snapshot, expected=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("usage", type=Path, help="Redacted six-column CSV, one text request per row")
+    parser.add_argument("usage", type=Path, nargs="?", help="Redacted six-column CSV, one text request per row")
+    parser.add_argument("--demo", action="store_true", help="Reprice two bundled synthetic calls")
     parser.add_argument("--expect", type=int, help="Refuse totals unless this many rows are present")
     args = parser.parse_args()
+    if args.demo:
+        if args.usage is not None or args.expect is not None:
+            parser.error("Use --demo alone or supply your own CSV.")
+        args.usage = Path(__file__).with_name("example.csv")
+        args.expect = 2
+    elif args.usage is None:
+        parser.error("Supply a CSV file or use --demo.")
     try:
         snapshot = load_rates()
         with args.usage.open(encoding="utf-8-sig", newline="") as source:
@@ -117,6 +125,8 @@ def main():
         parser.error(str(error))
     except (OSError, csv.Error, ValueError, TypeError, KeyError, ArithmeticError, RecursionError):
         parser.error("Cannot read input or snapshot. Check CSV structure and rates.json.")
+    if args.demo:
+        print("Synthetic CSV example with invented charges")
     print(f"{rows} requests | snapshot {snapshot['prices_as_of']} | identical cache usage assumed")
     for name, route in sorted(chosen.items()):
         print(f"  {name}: {route}")

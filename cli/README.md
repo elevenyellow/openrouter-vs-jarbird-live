@@ -1,5 +1,7 @@
 # Price a public evaluation before you run it
 
+For an existing workload, [install the offline Python commands](./install.md) to check matching JSONL receipts or reprice a redacted CSV. Each command includes a synthetic demo.
+
 From the repository root, compare the same 1,000 calls with and without cache reads. Both examples use the included rates, work offline, and need only Python 3.10 or later.
 
 ```sh

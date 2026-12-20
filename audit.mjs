@@ -1,23 +1,18 @@
 #!/usr/bin/env node
-// Jarbird live OpenRouter overpayment auditor (zero-dependency Node 20+).
-// Works both directly (`node audit.mjs`) and piped (`curl -sL ... | node`).
-// Usage:
-//   curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
+// Estimate standard text token costs from public rates. Node 20+, no packages.
+// Examples
 //   node audit.mjs --model anthropic/claude-opus-5.5 --in-m 20 --out-m 5
 //   node audit.mjs --spend 1200 --model anthropic/claude-opus-5.5
 //   node audit.mjs --csv openrouter_activity.csv
 //   node audit.mjs --json
 
 const SIGHTINGS_URL = "https://jarbird.com/api/v1/sightings";
-const OR_CREDIT_FEE = 0.055;
-const MAX_SAVINGS_PCT = 95.0; // exclude extreme transient relay anomalies
-const FLAGSHIP_IDS = [
-  "openai/gpt-6.3-astra",
-  "openai/gpt-6.2-astra",
-  "openai/gpt-6.2-sol",
-  "anthropic/claude-fable-5.2",
-  "anthropic/claude-opus-5.5",
-  "anthropic/claude-sonnet-5.5",
+const MAX_SAVINGS_PCT = 95;
+const ASSUMPTIONS = [
+  "One published route per model, with markup included.",
+  "Excludes funding fees, cache, tools and tiered pricing.",
+  "Spend and cost-only rows assume 4:1 input/output.",
+  "Actual routes, retries and charges vary.",
 ];
 
 function parseArgs(argv) {
@@ -54,11 +49,11 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`Jarbird OpenRouter Overpayment Auditor (live /api/v1/sightings)
+  console.log(`Jarbird OpenRouter list comparison (/api/v1/sightings)
 
 Usage:
   node audit.mjs [options]
-  curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
+
 
 Options:
   --model <id>    Audit a specific model (e.g. anthropic/claude-opus-5.5 or opus-5.5)
@@ -66,14 +61,24 @@ Options:
   --out-m <num>   Output tokens in millions (default: 10 when --in-m unset, or derived from --spend)
   --spend <usd>   Monthly OpenRouter list spend in USD (assumes 4:1 input:output token ratio)
   --csv <path>    Audit an OpenRouter activity CSV export (groups anthropic/* & openai/* rows)
-  --top <n>       Show top N cheapest live spreads in summary table (default: 5)
+  --top <n>       Show largest 4:1 list gaps from 1% to 95% (default: 6)
   --plain         Disable ANSI color codes
   --json          Output machine-readable JSON
   -h, --help      Show this help`);
 }
 
+// Sightings prices include markup. Compare complete rate pairs at this mix,
+// with the list scenario first so it wins an exact tie.
+function quote(model, inM, outM) {
+  const total = ([input, output]) => inM * input + outM * output;
+  const best = model.offers.reduce((a, b) => total(b) < total(a) ? b : a);
+  const base = total(model.offers[0]);
+  const gap = base > 0 ? 100 * (base - total(best)) / base : 0;
+  return { routeIn: best[0], routeOut: best[1], savingsPct: gap };
+}
+
 function normalizeSightings(payload) {
-  const data = payload?.data ?? {};
+  const data = payload?.data ?? payload;
   const pricesAsOf = String(data.prices_as_of ?? "unknown");
   const markupRate = Number(data.markup_rate ?? 0);
   const counts = { admitted: 0, quarantined: 0, banned: 0 };
@@ -88,53 +93,37 @@ function normalizeSightings(payload) {
     if (!id || id.includes(":batch")) continue;
     const listIn = Number(m?.list_pricing?.prompt ?? 0) * 1e6;
     const listOut = Number(m?.list_pricing?.completion ?? 0) * 1e6;
-    if (!(listIn > 0 && listOut > 0)) continue;
-
-    let bestIn = listIn;
-    let bestOut = listOut;
-    let hasDiscount = false;
+    if (![listIn, listOut].every(n => Number.isFinite(n) && n > 0)) continue;
+    const offers = [[listIn, listOut]];
     for (const b of m.birds ?? []) {
       if (b?.status !== "admitted" || !b?.pricing) continue;
-      const pIn = Number(b.pricing.prompt ?? 0) * 1e6;
-      const pOut = Number(b.pricing.completion ?? 0) * 1e6;
-      if (!(pIn > 0 && pOut > 0)) continue;
-      // Jarbird charges never exceed OpenRouter list price.
-      const effIn = Math.min(pIn, listIn);
-      const effOut = Math.min(pOut, listOut);
-      if (4 * effIn + effOut < 4 * bestIn + bestOut) {
-        bestIn = effIn;
-        bestOut = effOut;
-        hasDiscount = effIn < listIn || effOut < listOut;
+      const input = Number(b.pricing.prompt) * 1e6;
+      const output = Number(b.pricing.completion) * 1e6;
+      if (input > 0 && output > 0 && input <= listIn && output <= listOut) {
+        offers.push([input, output]);
       }
     }
-
+    const {routeIn, routeOut, savingsPct} = quote({offers}, 4, 1);
+    if (savingsPct > MAX_SAVINGS_PCT) continue;
     const blendedList = 4 * listIn + listOut;
-    const blendedRoute = 4 * bestIn + bestOut;
-    const savingsPct = blendedList > 0 ? (1 - blendedRoute / blendedList) * 100 : 0;
-    if (savingsPct > MAX_SAVINGS_PCT) continue; // drop transient >95% outliers
-
+    const blendedRoute = 4 * routeIn + routeOut;
     const multiplier = blendedRoute > 0 ? blendedList / blendedRoute : 1;
     models.push({
       id,
       listIn,
       listOut,
-      routeIn: bestIn,
-      routeOut: bestOut,
-      hasDiscount: hasDiscount && savingsPct >= 1,
+      offers,
+      routeIn,
+      routeOut,
+      hasDiscount: savingsPct >= 1,
       savingsPct,
       multiplier,
     });
   }
 
-  const flagshipRank = new Map(FLAGSHIP_IDS.map((id, i) => [id, i]));
   const discounted = models
     .filter((m) => m.hasDiscount)
-    .sort((a, b) => {
-      const ra = flagshipRank.has(a.id) ? flagshipRank.get(a.id) : 999;
-      const rb = flagshipRank.has(b.id) ? flagshipRank.get(b.id) : 999;
-      if (ra !== rb) return ra - rb;
-      return b.savingsPct - a.savingsPct || b.listOut - a.listOut;
-    });
+    .sort((a, b) => b.savingsPct - a.savingsPct || a.id.localeCompare(b.id));
 
   return { pricesAsOf, markupRate, counts, totalTracked: (data.models ?? []).length, models, discounted };
 }
@@ -145,7 +134,6 @@ function findModel(models, query) {
   return (
     models.find((m) => m.id.toLowerCase() === q) ||
     models.find((m) => m.id.toLowerCase().endsWith("/" + q)) ||
-    models.find((m) => m.id.toLowerCase().includes(q)) ||
     null
   );
 }
@@ -206,28 +194,33 @@ async function auditCsv(csvPath, models) {
       continue;
     }
     matchedRows++;
-    const pTok = idxIn >= 0 ? Number(cols[idxIn] || 0) : 0;
-    const cTok = idxOut >= 0 ? Number(cols[idxOut] || 0) : 0;
-    const rawCost = idxCost >= 0 ? Number(String(cols[idxCost] || "0").replace(/[^0-9.-]/g, "")) : 0;
-
-    let listCost = 0;
-    let routeCost = 0;
-    if (pTok > 0 || cTok > 0) {
-      listCost = (pTok / 1e6) * match.listIn + (cTok / 1e6) * match.listOut;
-      routeCost = (pTok / 1e6) * match.routeIn + (cTok / 1e6) * match.routeOut;
-    } else if (rawCost > 0) {
-      listCost = rawCost;
-      routeCost = rawCost * (1 - match.savingsPct / 100);
+    const input = cols[idxIn] || "";
+    const output = cols[idxOut] || "";
+    let inM = Number(input) / 1e6;
+    let outM = Number(output) / 1e6;
+    if (!input && !output) {
+      const cost = Number((cols[idxCost] || "").replace(/^\$/, ""));
+      if (!Number.isFinite(cost) || cost <= 0) {
+        throw new Error("A matched CSV row needs counts or a positive list amount.");
+      }
+      outM = cost / (4 * match.listIn + match.listOut);
+      inM = 4 * outM;
+    } else if (!input || !output || ![inM, outM].every(n => Number.isFinite(n) && n >= 0) || !(inM || outM)) {
+      throw new Error("Supply both token counts for every matched row.");
     }
-
-    const prev = byModel.get(match.id) ?? { id: match.id, listCost: 0, routeCost: 0, rows: 0, savingsPct: match.savingsPct };
-    prev.listCost += listCost;
-    prev.routeCost += routeCost;
-    prev.rows += 1;
+    const prev = byModel.get(match.id) ?? {model: match, inM: 0, outM: 0};
+    prev.inM += inM;
+    prev.outM += outM;
     byModel.set(match.id, prev);
   }
 
-  const items = [...byModel.values()].sort((a, b) => b.listCost - b.listCost);
+  if (!matchedRows) throw new Error("No supported rows to estimate.");
+  const items = [...byModel.values()].map(({model, inM, outM}) => {
+    const {routeIn, routeOut} = quote(model, inM, outM);
+    const listCost = inM * model.listIn + outM * model.listOut;
+    const routeCost = inM * routeIn + outM * routeOut;
+    return {id: model.id, listCost, routeCost};
+  }).sort((a, b) => b.listCost - a.listCost);
   const listTotal = items.reduce((s, x) => s + x.listCost, 0);
   const routeTotal = items.reduce((s, x) => s + x.routeCost, 0);
   return { matchedRows, skippedRows, items, listTotal, routeTotal };
@@ -239,12 +232,6 @@ const padRow = (left, right, width = 58) => {
   const gap = Math.max(1, width - left.length - right.length);
   return left + " ".repeat(gap) + right;
 };
-
-function roastLine(mult, delta) {
-  if (mult >= 5) return `VERDICT: PAYING ${mult.toFixed(1)}x OUR ROUTE COST TO READ PUBLIC HTML.`;
-  if (mult >= 2.5) return `VERDICT: ${fmtUsd(delta)}/MO HANDED TO RETAIL LIST FOR NON-PII RUNS.`;
-  return `VERDICT: ${fmtUsd(delta)}/MO DIFFERENCE AT 0% BETA MARKUP.`;
-}
 
 function renderReceipt(sightings, opts, audit) {
   const useColor = !opts.plain && process.stdout.isTTY && !process.env.NO_COLOR;
@@ -263,8 +250,8 @@ function renderReceipt(sightings, opts, audit) {
   const out = [];
 
   out.push(dim(saw));
-  out.push(bold("              JARBIRD TOKEN OVERPAYMENT AUTOPSY"));
-  out.push(dim(`          LIVE SIGHTINGS · ${sightings.pricesAsOf}`));
+  out.push(bold("              JARBIRD TOKEN COST ESTIMATE"));
+  out.push(dim(`          RATES AS OF · ${sightings.pricesAsOf}`));
   out.push(
     dim(
       `   RELAY REGISTER: ${sightings.counts.admitted} ADMITTED · ${sightings.counts.quarantined} QUARANTINED · ${sightings.counts.banned} BANNED`
@@ -273,7 +260,7 @@ function renderReceipt(sightings, opts, audit) {
   out.push(eq);
 
   if (audit.kind === "csv") {
-    out.push(bold(`CSV AUDIT: ${opts.csv}`));
+    out.push(bold(`CSV ESTIMATE`));
     out.push(dim(`Matched ${audit.matchedRows} anthropic/*/openai/* rows (${audit.skippedRows} skipped)`));
     out.push(dash);
     for (const item of audit.items.slice(0, 8)) {
@@ -292,43 +279,21 @@ function renderReceipt(sightings, opts, audit) {
     out.push(dash);
   }
 
-  const creditFee = audit.listTotal * OR_CREDIT_FEE;
-  const retailWithFee = audit.listTotal + creditFee;
-  const savingsVsList = Math.max(0, audit.listTotal - audit.routeTotal);
-  const savingsPct = audit.listTotal > 0 ? (savingsVsList / audit.listTotal) * 100 : 0;
-  const mult = audit.routeTotal > 0 ? audit.listTotal / audit.routeTotal : 1;
-
-  out.push(padRow("OPENROUTER LIST PRICE", red(fmtUsd(audit.listTotal)), W + (useColor ? 11 : 0)));
-  out.push(padRow("OPENROUTER 5.5% CREDIT FEE", dim("+" + fmtUsd(creditFee)), W + (useColor ? 8 : 0)));
-  out.push(padRow("RETAIL CASH OUTFLOW", bold(fmtUsd(retailWithFee)), W + (useColor ? 8 : 0)));
-  out.push(dash);
-  out.push(padRow("JARBIRD ADMITTED ROUTE", lime(fmtUsd(audit.routeTotal)), W + (useColor ? 11 : 0)));
-  out.push(padRow(`JARBIRD BETA MARKUP (${sightings.markupRate}%)`, "$0.00", W));
-  out.push(dash);
-  out.push(
-    padRow(
-      "SPREAD VS OPENROUTER LIST",
-      lime(`-${fmtUsd(savingsVsList)} (-${savingsPct.toFixed(1)}%, ${mult.toFixed(1)}x)`),
-      W + (useColor ? 11 : 0)
-    )
-  );
-  out.push(padRow("ANNUALIZED SPREAD (12x)", yellow(fmtUsd(savingsVsList * 12)), W + (useColor ? 11 : 0)));
+  const difference = audit.listTotal - audit.routeTotal;
+  out.push(padRow("OPENROUTER LIST", fmtUsd(audit.listTotal), W));
+  out.push(padRow("JARBIRD ESTIMATE", fmtUsd(audit.routeTotal), W));
+  out.push(padRow("ESTIMATED DIFFERENCE FROM LIST", fmtUsd(difference), W));
+  out.push(...ASSUMPTIONS);
   out.push(eq);
-  out.push(red(roastLine(mult, savingsVsList)));
-  out.push(dash);
-  out.push(bold(`LATEST FLAGSHIP SPREADS (<=95% GUARD · ${sightings.discounted.length} CHEAPER)`));
+  out.push(bold("LARGEST 4:1 LIST GAPS (1% TO 95%)"));
   for (const m of sightings.discounted.slice(0, opts.top)) {
     const left = `${m.id.slice(0, 29).padEnd(29)} ${fmtRate(m.routeIn)}/${fmtRate(m.routeOut)}`;
     const right = `vs ${fmtRate(m.listIn)}/${fmtRate(m.listOut)} (-${m.savingsPct.toFixed(1)}%)`;
     out.push(padRow(left, lime(right), W + (useColor ? 11 : 0)));
   }
   out.push(eq);
-  out.push(bold("HONEST BOUNDARIES (READ BEFORE SWAPPING base_url):"));
-  out.push("* Relays see and may log ordinary prompts -> non-sensitive only");
-  out.push('* Secrets? Pass {"provider":{"zdr":true}} -> OpenRouter only (0% beta markup)');
-  out.push("* Endpoint: POST /api/v1/chat/completions (anthropic/* & openai/* text)");
-  out.push("* Charges never exceed OpenRouter list · $1 USDC Base/Polygon/Arb ($10 Eth)");
-  out.push("* Test first: Google sign-in unlocks $5-$20 starter pool while open ($50/day)");
+  out.push("Ordinary relays may log prompts. Use public data only.");
+  out.push("Check the dashboard for starter credit eligibility.");
   out.push(dash);
   out.push(cyan("Sign up:      https://jarbird.com/app/signup?utm_source=cli_mjs&utm_medium=terminal&utm_campaign=wave6"));
   out.push(cyan("Live table:   https://jarbird.com/compare/?utm_source=cli_mjs&utm_medium=terminal&utm_campaign=wave6"));
@@ -354,12 +319,14 @@ async function main() {
     const csvRes = await auditCsv(opts.csv, sightings.models);
     audit = { kind: "csv", ...csvRes };
   } else {
-    const picked =
-      findModel(sightings.models, opts.model) ||
-      findModel(sightings.discounted, "anthropic/claude-opus-5.5") ||
-      sightings.discounted[0] ||
-      sightings.models[0];
-    if (!picked) throw new Error("No qualifying models found in live sightings.");
+    const picked = opts.model !== null
+      ? findModel(sightings.models, opts.model)
+      : findModel(sightings.models, "anthropic/claude-opus-5.5") ?? sightings.models[0];
+    if (!picked) throw new Error("Requested model unavailable. No estimate.");
+    if ([opts.inM, opts.outM, opts.spend].some(n => n !== null && (!Number.isFinite(n) || n < 0)) ||
+        opts.spend === 0 || (opts.inM === 0 && opts.outM === 0 && opts.spend === null)) {
+      throw new Error("Enter a positive spend or token volume.");
+    }
 
     let inM = opts.inM;
     let outM = opts.outM;
@@ -380,17 +347,20 @@ async function main() {
     }
 
     const listTotal = inM * picked.listIn + outM * picked.listOut;
-    const routeTotal = inM * picked.routeIn + outM * picked.routeOut;
-    audit = { kind: "single", model: picked, inM, outM, listTotal, routeTotal };
+    const selected = { ...picked, ...quote(picked, inM, outM) };
+    const routeTotal = inM * selected.routeIn + outM * selected.routeOut;
+    audit = { kind: "single", model: selected, inM, outM, listTotal, routeTotal };
   }
 
   if (opts.json) {
-    const creditFee = audit.listTotal * OR_CREDIT_FEE;
     const savingsVsList = Math.max(0, audit.listTotal - audit.routeTotal);
     console.log(
       JSON.stringify(
         {
           prices_as_of: sightings.pricesAsOf,
+          funding_fees_included: false,
+          assumptions: ASSUMPTIONS.join(" "),
+          top_spreads_mix: "4:1 input/output",
           markup_rate: sightings.markupRate,
           relay_register: sightings.counts,
           endpoint: "POST https://jarbird.com/api/v1/chat/completions",
@@ -400,7 +370,9 @@ async function main() {
             in_millions: audit.inM ?? null,
             out_millions: audit.outM ?? null,
             openrouter_list_usd: Number(audit.listTotal.toFixed(4)),
-            openrouter_credit_fee_5_5_pct_usd: Number(creditFee.toFixed(4)),
+            openrouter_credit_fee_5_5_pct_usd: 0,
+            matched_rows: audit.matchedRows ?? null,
+            skipped_rows: audit.skippedRows ?? null,
             jarbird_route_usd: Number(audit.routeTotal.toFixed(4)),
             savings_vs_list_usd: Number(savingsVsList.toFixed(4)),
             savings_vs_list_pct: Number((audit.listTotal > 0 ? (savingsVsList / audit.listTotal) * 100 : 0).toFixed(2)),
@@ -414,9 +386,9 @@ async function main() {
             openrouter_list_out_per_1m: Number(m.listOut.toFixed(4)),
             savings_vs_list_pct: Number(m.savingsPct.toFixed(2)),
           })),
-          privacy: 'Relays see and may log ordinary prompts. Pass {"provider":{"zdr":true}} for OpenRouter-only routing (0% beta markup).',
+          privacy: "Ordinary relays may log prompts. Use public data only.",
           signup_url: "https://jarbird.com/app/signup?utm_source=cli_mjs&utm_medium=terminal&utm_campaign=wave6",
-          starter_pool: "$5-$20 starter balance via Google sign-in while daily $50/day pool is open; ongoing top-ups $1 USDC on Base/Polygon/Arbitrum ($10 Eth USDC/USDT).",
+          starter_pool: "Check the dashboard for starter credit eligibility.",
           compare_url: "https://jarbird.com/compare/?utm_source=cli_mjs&utm_medium=terminal&utm_campaign=wave6",
         },
         null,

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenRouter vs Jarbird prompt caching calculator · Claude Sonnet 5.5</title>
+<meta name="description" content="Estimate Claude Sonnet 5.5 costs for repeated prompts. Compare cache writes, reads and misses on OpenRouter and Jarbird using a dated price snapshot. No API key needed.">
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c8ff4a;--ice:#bfe3ff;--quiet:#adb9d5;--ink:#0b1038;--panel:#131b48;--line:1px solid #414b73;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0 auto;background:var(--ink);color:#f5f5ed;max-width:1160px;padding:0 clamp(16px,4vw,48px) 56px;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:var(--line)}
+header>a:first-child,h1,h2{font:400 1.8rem/1.1 "Iowan Old Style",Charter,Georgia,serif;letter-spacing:-.025em}
+header>a:first-child{color:inherit;text-decoration:none}
+h1{font-size:clamp(2.7rem,6vw,4.8rem);margin:10px 0 14px}
+p{max-width:72ch;margin:0}
+h2{margin:0}
+a,summary{color:var(--ice);text-underline-offset:3px}
+a:hover,summary:hover{color:#fff}
+:focus-visible{outline:3px solid var(--ice);outline-offset:4px}
+.eyebrow,code,small,td,output{font:14px/1.5 var(--mono)}
+.eyebrow{color:var(--lime);margin-top:32px}
+small,.note{color:var(--quiet)}
+.note{font-size:.91rem}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);margin:28px 0 22px;border-block:var(--line)}
+section{min-width:0;padding:26px 0}
+.controls{padding-right:clamp(20px,3vw,42px)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+label{display:block;font-size:.92rem;min-width:0}
+.fields label{display:flex;flex-direction:column;justify-content:space-between}
+input,select{background:#070b28;color:inherit;border:1px solid #637198;width:100%;min-height:42px;border-radius:4px;padding:7px 9px;margin-top:4px;font:16px var(--mono)}
+input:invalid{border-color:#ffb9a3}
+input[type=range]{display:block;padding:0;border:0;cursor:pointer;margin:0;accent-color:var(--ice);min-height:34px}
+#jb{accent-color:var(--lime)}
+button,summary{cursor:pointer}
+button{background:none;border:0;color:var(--ice);padding:0;min-height:40px;font:inherit;text-decoration:underline;text-underline-offset:3px}
+button:hover{color:white}
+button:disabled{color:var(--quiet);cursor:default;text-decoration:none}
+.presets{display:flex;gap:15px;flex-wrap:wrap;font-size:.9rem}
+.results{background:var(--panel);padding-inline:clamp(15px,3vw,34px)}
+.total{font:500 clamp(1.25rem,2.3vw,1.75rem)/1.2 var(--mono);margin:14px 0 18px;color:var(--lime);letter-spacing:-.04em}
+.meter{height:7px;width:100%;background:#070b28;margin:5px 0 10px}
+.meter span{display:block;height:100%;background:var(--ice)}
+#jb-bar{background:var(--lime)}
+#explain{margin:12px 0}
+#controls-error{color:#ffb9a3;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:18px 0;table-layout:fixed}
+th,td{text-align:right;vertical-align:top;border-bottom:var(--line);padding:9px 0 9px 7px}
+th{font-size:.9rem;font-weight:500}
+th:first-child{padding-left:0;text-align:left;width:32%}
+thead th:nth-child(2){color:var(--ice)}
+thead th:nth-child(3){color:var(--lime)}
+tfoot th,tfoot td{font-weight:700;border-bottom:0}
+caption{text-align:left;padding-top:3px;color:var(--quiet);font-size:.9rem}
+details{padding:6px 0 22px}
+summary{width:fit-content;font-weight:500}
+details p{margin-top:14px}
+details table{max-width:730px}
+footer{border-top:var(--line);padding-top:24px;gap:20px}
+footer h2{margin-bottom:8px}
+footer p{max-width:65ch}
+.cta{display:inline-block;text-decoration:none;background:var(--lime);color:var(--ink);font-weight:600;padding:12px 18px;border-radius:4px}
+.cta:hover{background:#fff;color:var(--ink)}
+@media(max-width:865px){
+ .panel{grid-template-columns:100%}
+ .controls{padding-right:0}
+ .results{border-top:var(--line)}
+ .total{font-size:1.13rem}
+ header{gap:6px}
+}
+@media(max-width:475px){
+ .fields{gap:10px}
+ .results{padding-inline:0;background:transparent}
+ th,td{font-size:.8125rem;padding-inline-start:4px}
+ th:first-child{width:30%}
+ .eyebrow{font-size:.8125rem}
+}
+</style>
+</head>
+<body>
+<header><a href="../site/index.html">Jarbird</a><a href="../site/cache.html">Single-call calculator</a></header>
+<main>
+<p class="eyebrow">Claude Sonnet 5.5 · Rates from 20 Dec 2026</p>
+<h1>Price a repeated prompt.</h1>
+<p>Keep the same instructions across a batch of calls and change the question each time. See what happens if OpenRouter and Jarbird reuse different amounts of that prefix.</p>
+<noscript><p>Enable JavaScript to calculate costs. The rate source and assumptions are available below.</p></noscript>
+<div class="panel">
+<section class="controls" aria-labelledby="workload">
+<div class="row"><h2 id="workload">Your workload</h2><button type="button" id="reset">Reset example</button></div>
+<div class="fields">
+<label>Calls in the batch<input type="number" inputmode="numeric" id="calls" required min="1" max="1000000" value="16"></label>
+<label>Prefix tokens<input type="number" inputmode="numeric" id="prefix" required min="0" max="1000000" value="16000"></label>
+<label>New input per call<input type="number" inputmode="numeric" id="fresh" required min="0" max="1000000" value="500"></label>
+<label>Output per call, including billed reasoning<input type="number" inputmode="numeric" id="output" required min="0" max="128000" value="250"></label>
+</div>
+<label>Jarbird route for the entire batch
+<select id="route"><option value="best">Lowest complete offer</option><option value="list">List fallback</option></select>
+</label>
+<p id="controls-error" role="alert"></p>
+<p class="note" id="explain"><span id="cache-terms">Assumes a five-minute <code>cache_control</code> breakpoint after the repeated prefix. Every miss is modeled as a full rewrite. Real providers can instead charge plain input or cache part of the prefix.</span><span id="plain-terms" hidden>All input uses the plain rate. Set a prefix of at least 512 tokens to model cache reads.</span></p>
+<label class="row" for="or">OpenRouter reads <output id="or-label" for="or"></output></label>
+<input type="range" id="or" min="0" max="15" value="15" aria-describedby="explain">
+<label class="row" for="jb">Jarbird reads <output id="jb-label" for="jb"></output></label>
+<input type="range" id="jb" min="0" max="15" value="15" aria-describedby="explain">
+<div class="presets">
+<button type="button" id="warm">Both hit</button>
+<button type="button" id="cold">Jarbird misses</button>
+<button type="button" id="miss">Both miss</button>
+</div>
+</section>
+<section class="results" aria-labelledby="estimate">
+<h2 id="estimate">Estimated batch cost</h2>
+<div role="status" aria-atomic="true">
+<p class="total" id="headline"></p>
+<div class="row"><span>OpenRouter list</span><span id="or-total"></span></div>
+<div class="meter" aria-hidden="true"><span id="or-bar"></span></div>
+<div class="row"><span>Jarbird</span><span id="jb-total"></span></div>
+<div class="meter" aria-hidden="true"><span id="jb-bar"></span></div>
+</div>
+<table>
+<caption id="scenario">USD at the selected token counts</caption>
+<thead><tr><th scope="col">Scenario</th><th scope="col">OpenRouter</th><th scope="col">Jarbird</th></tr></thead>
+<tbody>
+<tr><th scope="row">One write call</th><td id="or-write"></td><td id="jb-write"></td></tr>
+<tr><th scope="row">One read call</th><td id="or-read"></td><td id="jb-read"></td></tr>
+<tr><th scope="row">Batch without caching</th><td id="or-plain"></td><td id="jb-plain"></td></tr>
+</tbody>
+<tfoot><tr><th scope="row">Your batch</th><td id="or-batch"></td><td id="jb-batch"></td></tr></tfoot>
+</table>
+<p id="threshold"></p>
+<p class="note" style="margin-top:16px">This first-party estimate assumes a single route per service. Real routes, cache eligibility, reads and bills can differ. The list-price cap compares the same token mix, so fewer reads can still make a batch cost more.</p>
+</section>
+</div>
+<details>
+<summary>Check the rates and the math</summary>
+<p>The <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/cli/sonnet-rates.json">saved rate file</a> pairs Jarbird’s <time datetime="2026-12-20T02:24:48Z">20 December 2026, 02:24:48 UTC</time> feed with OpenRouter prices fetched at 02:39 UTC for <code>anthropic/claude-sonnet-5.5</code>. Check current rates and model limits before budgeting.</p>
+<p>The December 2026 <a href="https://openrouter.ai/api/v1/models">OpenRouter catalog</a> listed a 1,000,000-token context and a top provider output limit of 128,000 tokens. Count the shared prefix once per call, even on a cache read. Some providers accept less.</p>
+<p>Jarbird uses 512 estimated tokens as its threshold for predicting reuse on this model. Providers can apply different minimums. Meeting the threshold never guarantees a cache hit.</p>
+<table>
+<caption>USD per million tokens, rounded for display</caption>
+<thead><tr><th scope="col">Rate</th><th scope="col">OpenRouter</th><th scope="col">Jarbird</th></tr></thead>
+<tbody>
+<tr><th scope="row">Plain input</th><td id="or-prompt"></td><td id="jb-prompt"></td></tr>
+<tr><th scope="row">Cache write</th><td id="or-input_cache_write"></td><td id="jb-input_cache_write"></td></tr>
+<tr><th scope="row">Cache read</th><td id="or-input_cache_read"></td><td id="jb-input_cache_read"></td></tr>
+<tr><th scope="row">Output</th><td id="or-completion"></td><td id="jb-completion"></td></tr>
+</tbody>
+</table>
+<p>The first call writes the prefix. For each call, multiply the repeated prefix by the write or read rate. Add new input at the plain rate and output at the completion rate. Without caching, every input token uses the plain rate. The batch total adds all writes and reads at full precision.</p>
+<p>The lowest complete offer compares the whole batch on each admitted relay with complete rates against a list-price fallback using the Jarbird read count. Ties favor the list. Choosing a relay here only changes this estimate. Live routing can choose a different offer.</p>
+<p>Text only. Every read assumes the full prefix is eligible and still warm. No separate fees, tools, attachments, one-hour writes or long-context tiers. This calculator runs locally and takes only counts and route choices.</p>
+</details>
+</main>
+<footer>
+<div><h2>Check a real receipt</h2>
+<p>Live calls are billable. Use public data only. Ordinary relays can see and log prompts and responses. <a href="https://jarbird.com/docs/?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3cache#response">See how to check the route and billed cost</a>.</p></div>
+<a class="cta" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3cache">Create a Jarbird account ↗</a>
+</footer>
+<script type="application/json" id="snapshot">
+{
+  "fetched_at": "2026-12-20T02:39:32.297828+00:00",
+  "model": {
+    "birds": [
+      {
+        "name": "finch",
+        "pricing": null,
+        "status": "banned"
+      },
+      {
+        "name": "kestrel",
+        "pricing": {
+          "completion": "0.0000046741965804579356534412",
+          "input_cache_read": "0.0000000467419658045793565344",
+          "input_cache_write": "0.0000011685491451144839133603",
+          "prompt": "0.0000009348393160915871306882"
+        },
+        "status": "admitted"
+      },
+      {
+        "name": "linnet",
+        "pricing": {
+          "completion": "0.00000649",
+          "input_cache_read": "0.0000000649",
+          "input_cache_write": "0.0000016225",
+          "prompt": "0.000001298"
+        },
+        "status": "admitted"
+      },
+      {
+        "name": "plover",
+        "pricing": null,
+        "status": "banned"
+      },
+      {
+        "name": "robin",
+        "pricing": {
+          "completion": "0.0000023849986778212397782669",
+          "input_cache_read": "0.0000000476999735564247955653",
+          "input_cache_write": "0.0000005962496694553099445667",
+          "prompt": "0.0000004769997355642479556534"
+        },
+        "status": "admitted"
+      },
+      {
+        "name": "siskin",
+        "pricing": null,
+        "status": "quarantined"
+      },
+      {
+        "name": "swift",
+        "pricing": null,
+        "status": "banned"
+      },
+      {
+        "name": "wren",
+        "pricing": null,
+        "status": "banned"
+      }
+    ],
+    "id": "anthropic/claude-sonnet-5.5",
+    "list_pricing": {
+      "completion": "0.00001",
+      "input_cache_read": "0.0000001",
+      "input_cache_write": "0.0000025",
+      "input_cache_write_1h": "0.000004",
+      "prompt": "0.000002",
+      "web_search": "0.01"
+    },
+    "name": "Anthropic: Claude Sonnet 5.5"
+  },
+  "openrouter": {
+    "completion": "0.00001",
+    "input_cache_read": "0.0000001",
+    "input_cache_write": "0.0000025",
+    "input_cache_write_1h": "0.000004",
+    "prompt": "0.000002",
+    "web_search": "0.01"
+  },
+  "prices_as_of": "2026-12-20T02:24:48Z"
+}
+
+</script>
+<script id="pricing">
+'use strict';
+const rateKeys = ['prompt', 'input_cache_write', 'input_cache_read', 'completion'];
+const scale = 10n ** 28n;
+
+// The snapshot expresses USD per token as decimal strings. Arithmetic stays in 10^-28 USD units.
+function parseRate(value) {
+  if (typeof value !== 'string' || !/^(?:0(?:\.\d{1,28})?|1(?:\.0{1,28})?)$/.test(value))
+    throw new Error('Invalid per-token price');
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole + fraction.padEnd(28, '0'));
+}
+
+function prices(raw) {
+  if (raw.overrides?.length || ['request', 'reasoning', 'internal_reasoning'].some(
+    key => key in raw && parseRate(raw[key]) !== 0n
+  )) throw new Error('Unsupported extra charges');
+  return Object.fromEntries(rateKeys.map(key => [key, parseRate(raw[key])]));
+}
+
+function readOffers(data) {
+  const model = data.model;
+  if (model.id !== 'anthropic/claude-sonnet-5.5') throw new Error('Unexpected model');
+  const list = prices(data.openrouter), reference = prices(model.list_pricing);
+  if (rateKeys.some(key => list[key] !== reference[key])) throw new Error('List prices disagree');
+  const offers = [{ name: 'list', rates: list }];
+  for (const bird of model.birds) {
+    if (bird.status !== 'admitted' || !bird.pricing) continue;
+    try {
+      offers.push({ name: bird.name, rates: prices(bird.pricing) });
+    } catch {
+      // Missing, invalid or tiered rates cannot stand in for a complete offer.
+    }
+  }
+  return offers;
+}
+
+function workloadError({ calls, prefix, fresh, output }) {
+  if (![calls, prefix, fresh, output].every(n => Number.isSafeInteger(n) && n >= 0))
+    return 'Use whole numbers at or above zero.';
+  if (calls < 1 || calls > 1000000) return 'Choose 1 to 1,000,000 calls.';
+  if (prefix + fresh < 1) return 'Include at least one prefix or new input token.';
+  if (output > 128000) return 'Limit output to 128,000 tokens per call, including billed reasoning.';
+  if (prefix + fresh + output > 1000000) return 'Prefix, new input and output together must fit in 1,000,000 tokens per call.';
+  if (prefix > 0 && prefix < 512)
+    return 'This calculator uses Jarbird’s 512-token estimate for predicting reuse on this model. For a shorter prefix, add those tokens to new input and set the prefix to zero.';
+  return '';
+}
+
+function quote(offer, counts, reads) {
+  const { calls, prefix, fresh, output } = counts;
+  const error = workloadError(counts);
+  if (error) throw new Error(error);
+  if (!Number.isInteger(reads) || reads < 0 || reads >= calls || (!prefix && reads))
+    throw new Error('Invalid cache read count');
+  const { rates } = offer, common = BigInt(fresh) * rates.prompt + BigInt(output) * rates.completion;
+  const write = common + BigInt(prefix) * rates.input_cache_write;
+  const read = common + BigInt(prefix) * rates.input_cache_read;
+  const plain = BigInt(calls) * (common + BigInt(prefix) * rates.prompt);
+  return { ...offer, write, read, plain, batch: BigInt(calls - reads) * write + BigInt(reads) * read };
+}
+
+function compare(offers, counts, orReads, jbReads, route) {
+  const reference = quote(offers[0], counts, orReads);
+  const candidates = offers.filter(o => route === 'best' || o.name === route);
+  if (!candidates.length) throw new Error('Route not available');
+  const selected = candidates.map(o => quote(o, counts, jbReads))
+    .reduce((best, offer) => offer.batch < best.batch ? offer : best);
+  return { reference, selected, difference: reference.batch - selected.batch };
+}
+
+// The first call is always cold. Return null when even every repeat reading is insufficient.
+function minimumReads(selected, calls, target) {
+  const delta = BigInt(calls) * selected.write - target;
+  if (delta <= 0n) return 0;
+  const step = selected.write - selected.read;
+  if (step <= 0n) return null;
+  const required = (delta + step - 1n) / step;
+  return required < BigInt(calls) ? Number(required) : null;
+}
+
+function money(units) {
+  const precision = 1000000n, quantum = scale / precision;
+  const rounded = (units + quantum / 2n) / quantum;
+  if (units > 0n && rounded === 0n) return '<$0.000001';
+  const fraction = String(rounded % precision).padStart(6, '0').replace(/0+$/, '').padEnd(2, '0');
+  return '$' + String(rounded / precision) + '.' + fraction;
+}
+</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const put = (id, text) => { byId(id).textContent = text; };
+const fields = ['calls', 'prefix', 'fresh', 'output'];
+const sliders = ['or', 'jb'];
+let offers;
+function clearResults(error) {
+  put('controls-error', error);
+  for (const cell of document.querySelectorAll('td')) cell.textContent = '—';
+  for (const id of ['or-total', 'jb-total', 'headline', 'threshold']) put(id, '');
+  for (const id of sliders) byId(id + '-bar').style.width = '0';
+  put('scenario', 'USD at the selected token counts');
+}
+
+function render() {
+  if (!offers) return;
+  if (fields.some(id => !/^\d+$/.test(byId(id).value)))
+    return clearResults('Enter whole numbers in all four fields.');
+  const counts = Object.fromEntries(fields.map(id => [id, byId(id).valueAsNumber]));
+  const error = workloadError(counts);
+  if (error) return clearResults(error);
+  put('controls-error', '');
+  const repeats = counts.prefix ? counts.calls - 1 : 0;
+  byId('cache-terms').hidden = !counts.prefix;
+  byId('plain-terms').hidden = !!counts.prefix;
+  for (const id of sliders) {
+    const slider = byId(id);
+    const wasFull = slider.value === slider.max;
+    slider.max = String(repeats);
+    if (wasFull) slider.value = slider.max;
+    slider.disabled = !repeats;
+    const label = slider.value + ' of ' + repeats + (repeats === 1 ? ' repeat' : ' repeats');
+    put(id + '-label', label);
+    slider.setAttribute('aria-valuetext', label);
+  }
+  for (const button of document.querySelectorAll('.presets button')) button.disabled = !repeats;
+  const {reference, selected, difference} = compare(
+    offers, counts, byId('or').valueAsNumber, byId('jb').valueAsNumber, byId('route').value
+  );
+  const name = selected.name === 'list' ? 'list fallback' : selected.name;
+  put('scenario', counts.calls.toLocaleString('en-US') + (counts.calls === 1 ? ' call' : ' calls') + ' · Jarbird route: ' + name);
+  const higher = reference.batch > selected.batch ? reference.batch : selected.batch;
+  for (const [service, offer] of [['or', reference], ['jb', selected]]) {
+    put(service + '-total', money(offer.batch));
+    const width = higher ? Number(offer.batch * 10000n / higher) / 100 : 0;
+    byId(service + '-bar').style.width = width + '%';
+    for (const row of ['write', 'read', 'plain', 'batch'])
+      put(service + '-' + row, (row === 'read' && !repeats) || (row === 'write' && !counts.prefix) ? '—' : money(offer[row]));
+    for (const key of rateKeys) put(service + '-' + key, money(offer.rates[key] * 1000000n));
+  }
+  put('headline', difference === 0n ? 'Same estimated cost' :
+    money(difference > 0n ? difference : -difference) + ' less on ' + (difference > 0n ? 'Jarbird' : 'OpenRouter'));
+  const needed = minimumReads(selected, counts.calls, reference.batch);
+  put('threshold', !counts.prefix ? 'With no repeated prefix, every input token uses the plain rate.' :
+    !repeats ? 'One call has no repeats. Add more calls to model cache reads.' :
+    needed === null ? 'Even with every repeat cached, this route would cost more than the OpenRouter batch shown.' :
+    needed === 0 ? 'The selected route matches or beats this OpenRouter batch even if every repeat misses.' :
+    'To match or beat this OpenRouter batch, this route needs at least ' + needed + ' of ' + repeats + (repeats === 1 ? ' repeat' : ' repeats') + ' to read the prefix.');
+}
+
+function preset(orWarm, jbWarm) {
+  byId('or').value = orWarm ? byId('or').max : '0';
+  byId('jb').value = jbWarm ? byId('jb').max : '0';
+  render();
+}
+byId('warm').onclick = () => preset(true, true);
+byId('cold').onclick = () => preset(true, false);
+byId('miss').onclick = () => preset(false, false);
+byId('reset').onclick = () => {
+  for (const id of fields) byId(id).value = byId(id).defaultValue;
+  byId('route').value = 'best';
+  render();
+  preset(true, true);
+};
+document.addEventListener('input', render);
+try {
+  offers = readOffers(JSON.parse(byId('snapshot').textContent));
+  for (const offer of offers.slice(1)) byId('route').add(new Option(offer.name, offer.name));
+  render();
+} catch {
+  clearResults('The saved rates could not be verified. Check the source file below.');
+}
+</script>
+</body>
+</html>

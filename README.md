@@ -6,7 +6,7 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 
 > **[Compare selected rates](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Create a Jarbird account](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Safety & relay privacy](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [API docs](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)**
 
-[Switch from OpenRouter and check your first bill](https://elevenyellow.github.io/openrouter-vs-jarbird-live/openrouter-migration.html) · [Estimate cache writes, hits and misses](https://elevenyellow.github.io/openrouter-vs-jarbird-live/prompt-caching.html)
+[Switch from OpenRouter and check your first bill](https://jarbird.com/docs/openrouter-migration/?utm_source=gh_pages&utm_medium=guide&utm_campaign=d3migrate) · [Estimate cache writes, hits and misses](https://jarbird.com/pricing/prompt-caching/?utm_source=gh_pages&utm_medium=calculator&utm_campaign=d3cache)
 
 ## Run locally without a key
 

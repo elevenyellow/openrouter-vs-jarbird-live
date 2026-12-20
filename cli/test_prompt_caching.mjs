@@ -5,7 +5,7 @@ import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 
 const file = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const html = file('../site/prompt-caching.html');
+const html = file('../offline/prompt-caching.html');
 const data = JSON.parse(html.match(/id="snapshot">([\s\S]+?)<\/script>/)[1]);
 const logic = html.match(/<script id="pricing">([\s\S]+?)<\/script>/)[1];
 const {readOffers, compare, minimumReads, money, parseRate} = runInNewContext(
@@ -123,12 +123,35 @@ test('short prefixes require plain pricing, and passing the prediction gate prom
   assert.match(html, /five-minute <code>cache_control<\/code>/);
 });
 
-test('static discovery and CTA links retain their attribution without a network dependency', () => {
-  assert.match(file('../site/cache.html'), /href="\.\/prompt-caching\.html"/);
+test('the archived calculator still works without a network dependency', () => {
+  assert.match(html, /href="\.\.\/site\/cache\.html"/);
   assert.match(html, /<title>OpenRouter vs Jarbird prompt caching calculator/);
   assert.doesNotMatch(html, /\bfetch\s*\(|XMLHttpRequest|<script[^>]*\bsrc=|localStorage|sessionStorage/);
   for (const path of ['docs/', 'app/signup']) {
     const tag = 'utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3cache';
     assert.ok(html.includes('href="https://jarbird.com/' + path + '?' + tag));
+  }
+});
+
+test('legacy Pages URLs redirect without scripts or forwarded parameters and stay out of the sitemap', () => {
+  const sitemap = file('../site/sitemap.xml');
+  assert.ok(sitemap.includes('/cache.html</loc>'));
+  for (const [slug, dir, medium, campaign] of [
+    ['prompt-caching', 'pricing', 'calculator', 'd3cache'],
+    ['openrouter-migration', 'docs', 'guide', 'd3migrate'],
+  ]) {
+    const page = file('../site/' + slug + '.html');
+    const canonical = 'https://jarbird.com/' + dir + '/' + slug + '/';
+    const target = canonical + '?utm_source=gh_pages&amp;utm_medium=' + medium + '&amp;utm_campaign=' + campaign;
+    assert.ok(page.includes('<link rel="canonical" href="' + canonical + '">'));
+    assert.ok(page.includes('<meta name="robots" content="noindex">'));
+    assert.ok(page.includes('<meta name="referrer" content="no-referrer">'));
+    assert.deepEqual(page.match(/<meta http-equiv="refresh"[^>]+>/gi), [
+      '<meta http-equiv="refresh" content="0; url=' + target + '">',
+    ]);
+    assert.deepEqual(page.match(/<a [^>]+>/gi), ['<a href="' + target + '">']);
+    assert.match(page, /<a [^>]+>[^<]+<\/a>/);
+    assert.doesNotMatch(page, /<script|<form|<base|\son\w+=/i);
+    assert.ok(!sitemap.includes('/' + slug + '.html'));
   }
 });

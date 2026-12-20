@@ -31,7 +31,7 @@ Expect two synthetic reports with `correct: true`, `include_usage: true`, and `p
 
 The [negative tests](./test.mjs) catch two failures without SDK warnings. The pinned OpenRouter adapter drops generic `reasoning: 'low'` and omits `stream_options` by default. The compatible adapter named `jarbird` drops the policy if it stays under `providerOptions.openrouter`. Keep exactly one reasoning field and verify every required policy on the final request before sending real data.
 
-The demo checks serialization only. It cannot verify enforcement. [OpenRouter documents separate controls](https://openrouter.ai/docs/guides/routing/provider-selection) for data collection and zero data retention. This example uses the former. Jarbird sends requests with that restriction to OpenRouter. Review [Jarbird’s routing and privacy limits](https://jarbird.com/safety/) before using any live service.
+The demo checks serialization only. It cannot verify enforcement. [OpenRouter documents separate controls](https://openrouter.ai/docs/guides/routing/provider-selection) for data collection and zero data retention. This example uses the former. For Claude Sonnet 5.5 in this example, Jarbird sends requests with that restriction only to OpenRouter. Review [Jarbird’s routing and privacy limits](https://jarbird.com/safety/) before using any live service.
 
 ## Keep the end of the stream
 

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3nWljTwifGLoUDTcaMrMCnisyTzT8IJeVfZZz/uu+ek='; style-src 'sha256-KCFzYrJjwomD1mMvME5sYqc/zz+rqT3f67Ss8lukgWI='; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>OpenRouter streaming usage and cost demo · JarBird</title>
-<meta name="description" content="Try four synthetic Chat Completions streams. See how usage.cost, a missing usage chunk and a lost [DONE] marker affect the receipt. No API key or installation.">
+<title>OpenRouter streaming costs and agent runs · JarBird</title>
+<meta name="description" content="Check usage.cost on four synthetic OpenRouter streams. Use Python to add up an agent’s charges, skip duplicate entries and flag missing receipts. No key needed.">
 <link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html">
-<meta property="og:title" content="OpenRouter streaming usage and cost demo · JarBird">
-<meta property="og:description" content="Compare four synthetic streams in your browser. See when a charge is zero and when it is unknown.">
+<meta property="og:title" content="OpenRouter streaming costs and agent runs · JarBird">
+<meta property="og:description" content="Explore four synthetic streams and a Python example for agent costs. See how to count each call once and distinguish zero from a missing charge.">
 <meta property="og:url" content="https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://jarbird.com/images/night-moon-ridge.png">
@@ -112,7 +112,7 @@ footer{border-top:var(--rule);border-bottom:0;color:var(--muted)}
   <div class="intro">
     <span class="tag">Chat Completions · Offline demo</span>
     <h1>Did the stream include a charge?</h1>
-    <p>The answer can finish before the receipt arrives. Check <code>usage.cost</code> on four synthetic OpenRouter streams without a key or a model call.</p>
+    <p>A reply can finish before its receipt arrives. Check <code>usage.cost</code> on four synthetic OpenRouter streams or <a href="#session">add up an agent’s charges in Python</a>. No key or live call needed.</p>
   </div>
   <section id="fallback" aria-labelledby="examples">
     <h2 id="examples">Four possible outcomes</h2>

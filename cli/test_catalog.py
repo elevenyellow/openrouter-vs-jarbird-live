@@ -42,6 +42,28 @@ class ComparisonTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run_probe.parse_catalog_diff(self.feed, prices)
 
+    def test_example_request_stays_public_and_synthetic_after_a_refresh(self):
+        self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
+        snap = run_probe.parse_catalog_diff(self.feed, {"data/test": self.reference})
+        root = run_probe.ROOT
+        template = "openrouter-example.yml"
+        form = (root / ".github/ISSUE_TEMPLATE" / template).read_text(encoding="utf-8")
+        self.assertEqual(form.count("  - type: dropdown"), 3)
+        self.assertEqual(form.count("required: true"), 3)
+        self.assertNotIn("type: textarea", form)
+        self.assertNotIn("type: input", form)
+        self.assertIn("This issue will be public.", form)
+        self.assertIn("Record the request only", form)
+        self.assertIn("        - Promptfoo", form)
+        self.assertIn("        - Another client", form)
+        chooser = (root / ".github/ISSUE_TEMPLATE/config.yml").read_text(encoding="utf-8")
+        self.assertIn("blank_issues_enabled: true", chooser)
+        url = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/issues/new?template=" + template
+        for doc in (run_probe.render_readme(snap, None), run_probe.render_html(snap, None),
+                    (root / "README.md").read_text(), (root / "site/index.html").read_text()):
+            self.assertEqual(doc.count(url), 1)
+            self.assertIn("leave out keys, prompts and receipts", doc.split(url)[1][:250])
+
     def test_developer_links_and_signup_sources_survive_a_price_refresh(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
         snap = run_probe.parse_catalog_diff(self.feed, {"data/test": self.reference})
@@ -184,6 +206,13 @@ class ComparisonTests(unittest.TestCase):
         self.assertTrue((root / "examples/pi/README.md").is_file())
         for doc in readmes:
             self.assertEqual(doc.count("](./examples/pi/)"), 1)
+
+        for item in ("README.md", "jarbird.example.yaml", "fixture.mjs", "replay.mjs"):
+            self.assertTrue((root / "examples/promptfoo" / item).is_file())
+        for doc in readmes:
+            self.assertEqual(doc.count("](./examples/promptfoo/)"), 1)
+        for doc in pages:
+            self.assertEqual(doc.count(f'href="{examples}/promptfoo"'), 1)
 
         for guide in ("model-discovery", "postman"):
             self.assertTrue((root / "examples" / guide / "README.md").is_file())

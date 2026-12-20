@@ -1,0 +1,18 @@
+description: Check a reported per-response charge
+sharing: false
+providers:
+  - id: openrouter:anthropic/claude-sonnet-5.5
+    label: Jarbird
+    config:
+      apiBaseUrl: https://jarbird.com/api/v1
+      apiKeyEnvar: JARBIRD_API_KEY
+      max_tokens: 64
+      maxRetries: 0
+prompts:
+  - Reply with only the word OK
+tests:
+  - assert:
+      - type: equals
+        value: OK
+      - type: cost
+        threshold: 0.001

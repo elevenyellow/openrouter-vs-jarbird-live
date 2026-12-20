@@ -20,6 +20,8 @@ The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit鈥
 - **[Is my agent鈥檚 reported input growing?](./examples/session-input/)** Check input growth and cache coverage from token counts alone.
 - **[How do I track OpenAI Python costs without saving replies?](./examples/receipt-audit/)** Keep the billing fields and [audit JSONL with the offline CLI](./cli/install.md).
 
+[Request a cost or migration example on GitHub](https://github.com/elevenyellow/openrouter-vs-jarbird-live/issues/new?template=openrouter-example.yml). Choose your client and a test case. The issue is public, so leave out keys, prompts and receipts.
+
 <details>
 <summary>Postman, OpenAPI and more SDK checks</summary>
 
@@ -27,7 +29,7 @@ The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit鈥
 - **List a model** 路 [OpenCode v2](./examples/opencode-v2/) 路 [OpenCode v1](./examples/opencode/) 路 [Generate Pi models.json](./examples/pi/)
 - **Check endpoint capabilities** 路 [Tools and structured output](./examples/model-discovery/) 路 [OpenAPI](./site/catalog.openapi.json) 路 [Postman guide](./examples/postman/) 路 [Collection JSON](./site/catalog.postman_collection.json)
 - **Check a receipt** 路 [LiteLLM](./examples/litellm/) 路 [Vercel AI SDK](./examples/vercel-ai-sdk/) 路 [Claude reasoning settings](./examples/reasoning-effort/)
-- **Audit a run** 路 [Compare two Inspect AI runs](./examples/inspect-ai/) 路 [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
+- **Audit a run** 路 [Check a Promptfoo cost threshold](./examples/promptfoo/) 路 [Compare two Inspect AI runs](./examples/inspect-ai/) 路 [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
 
 </details>
 

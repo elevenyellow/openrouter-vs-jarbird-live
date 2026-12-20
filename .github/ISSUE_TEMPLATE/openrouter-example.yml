@@ -1,0 +1,53 @@
+name: Request an OpenRouter example
+description: Ask for a reproducible cost comparison or a migration check using synthetic data.
+title: "[Example] OpenRouter cost or migration"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue will be public.** Choose the closest case below. A short title such as
+        “Missing usage after a tool call” is enough. Keep keys, prompts, logs, receipts,
+        account details and customer data out of the title and comments.
+
+        For streaming, [try the local receipt example](https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html) with the built-in sample.
+        For a migration, [check your client settings](https://jarbird.com/docs/openrouter-migration/#clients) first.
+  - type: dropdown
+    id: client
+    attributes:
+      label: Client or workflow
+      options:
+        - OpenAI Python
+        - Vercel AI SDK
+        - LiteLLM
+        - Promptfoo
+        - LangChain
+        - Pi
+        - OpenCode
+        - HTTP or curl
+        - Spreadsheet or notebook
+        - Another client
+    validations:
+      required: true
+  - type: dropdown
+    id: scenario
+    attributes:
+      label: What should the example show?
+      options:
+        - Compare a quoted rate with the cost on a receipt
+        - Separate prompt cache reads from writes
+        - Handle a stream that ends without usage
+        - Sum charges across tool calls and retries
+        - Keep the same model and settings when switching from OpenRouter
+        - Check model support before migrating a client
+    validations:
+      required: true
+  - type: dropdown
+    id: help
+    attributes:
+      label: How can we help?
+      options:
+        - Show me a minimal example in this issue
+        - Point me to an existing check in this issue
+        - Record the request only
+    validations:
+      required: true

@@ -1,10 +1,12 @@
 """Run the standalone example exactly as rendered on the stream demo."""
 from contextlib import redirect_stdout
+from datetime import date
 from html import unescape
 from io import StringIO
 from pathlib import Path
 import re
 import unittest
+from xml.etree import ElementTree
 
 
 class SessionReceiptTests(unittest.TestCase):
@@ -17,6 +19,28 @@ class SessionReceiptTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as output:
             exec(compile(unescape(source), str(page), "exec"), cls.example)
         cls.lines = output.getvalue().splitlines()
+
+    def test_agent_example_is_linked_before_the_demo_and_named_in_previews(self):
+        intro = self.page.split('<div class="intro">', 1)[1].split('</div>', 1)[0]
+        self.assertRegex(intro, r'<a href="#session">[^<]*agent[^<]*Python</a>')
+        self.assertEqual(self.page.count('id="session"'), 1)
+        self.assertIn('<h2 id="session">', self.page)
+        for tag in ('name="description"', 'property="og:description"'):
+            description, = re.findall(rf'<meta {tag} content="([^"]+)">', self.page)
+            for term in ("synthetic", "agent", "Python"):
+                self.assertIn(term, description)
+
+    def test_session_shares_the_stream_canonical_and_modification_date(self):
+        url = "https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html"
+        sitemap = ElementTree.parse(Path(__file__).resolve().parents[1] / "site/sitemap.xml")
+        entry, = [item for item in sitemap.findall("{*}url")
+                  if item.findtext("{*}loc", "").startswith(url)]
+        self.assertEqual(entry.findtext("{*}loc"), url)
+        self.assertIn(f'<link rel="canonical" href="{url}">', self.page)
+        stamp = entry.findtext("{*}lastmod", "")
+        self.assertTrue(stamp, "Missing lastmod for the streaming demo")
+        modified = date.fromisoformat(stamp.split("T")[0])
+        self.assertGreaterEqual(modified, date(2026, 12, 20))  # Session example added.
 
     def test_example_matches_visible_outcomes(self):
         self.assertEqual(self.lines, ["Known $0.09, pending 1", "Total $0.14"])

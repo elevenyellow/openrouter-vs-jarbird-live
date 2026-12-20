@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Hourly reproducible benchmark & anti-spoofing fidelity suite:
+Reproducible benchmark & anti-spoofing fidelity suite:
 OpenRouter (on-demand baseline) vs Jarbird (spot-market meta-router).
 
 Runs cleanly with zero third-party dependencies in sightings-only mode,
@@ -16,6 +16,7 @@ import datetime as dt
 import hashlib
 import html
 import json
+import math
 import os
 import pathlib
 import sys
@@ -97,26 +98,37 @@ def parse_catalog_diff(sightings: dict[str, Any], or_map: dict[str, dict[str, An
     for m in sightings.get("models", []):
         mid = m.get("id", "")
         lp = m.get("list_pricing") or {}
-        orp = or_map.get(mid) or lp
+        orp = or_map.get(mid)
+        if not orp:
+            raise ValueError(f"Missing independent reference for {mid}")
 
-        or_in = float(orp.get("prompt", 0) or 0) * 1_000_000
-        or_out = float(orp.get("completion", 0) or 0) * 1_000_000
-        or_cache = float(orp.get("input_cache_read", 0) or 0) * 1_000_000
+        def rates(price):
+            try:
+                result = tuple(float(price[k]) * 1_000_000
+                               for k in ("prompt", "completion", "input_cache_read"))
+            except (KeyError, TypeError, ValueError, OverflowError):
+                return None
+            if not all(math.isfinite(v) and v >= 0 for v in result) or min(result[:2]) == 0:
+                return None
+            return result
 
-        admitted_offers = [
-            b for b in m.get("birds", [])
-            if b.get("status") == "admitted" and isinstance(b.get("pricing"), dict)
-        ]
-        if admitted_offers:
-            best = min(admitted_offers, key=lambda b: float(b["pricing"].get("prompt", 1e9) or 1e9))
-            best_bird = best["name"]
-            jb_in = min(or_in, float(best["pricing"].get("prompt", or_in) or or_in) * 1_000_000)
-            jb_out = min(or_out, float(best["pricing"].get("completion", or_out) or or_out) * 1_000_000)
-            raw_cache = best["pricing"].get("input_cache_read")
-            jb_cache = min(or_cache, float(raw_cache) * 1_000_000) if raw_cache is not None else or_cache
-        else:
-            best_bird = "openrouter"
-            jb_in, jb_out, jb_cache = or_in, or_out, or_cache
+        reference = rates(orp)
+        if not reference or reference != rates(lp):
+            raise ValueError(f"Missing or inconsistent list prices for {mid}")
+        or_in, or_out, or_cache = reference
+        # Keep complete offers together. The calculator uses the 4:1 text mix.
+        # Exclude crossed offers from these input-discount tables. The CLI compares
+        # them directly at the user's token mix, with the list as its own route.
+        offers = [(reference, "openrouter")]
+        for bird in m.get("birds", []):
+            if bird.get("status") != "admitted":
+                continue
+            offer = rates(bird.get("pricing"))
+            if offer and offer[0] <= or_in and offer[1] <= or_out:
+                offers.append((offer, bird["name"]))
+        (jb_in, jb_out, jb_cache), best_bird = min(
+            offers, key=lambda row: 4 * row[0][0] + row[0][1]
+        )
 
         savings_pct = round(((or_in - jb_in) / or_in) * 100, 1) if or_in > 0 else 0.0
         rows.append({
@@ -159,6 +171,14 @@ def extract_tool_and_text(resp: dict[str, Any]) -> tuple[str, list[dict[str, Any
     text = (msg.get("content") or "").strip()
     tool_calls = msg.get("tool_calls") or []
     return text, tool_calls
+
+
+def result_label(result: dict[str, Any]) -> str:
+    if result["http_status"] != 200 or not result["passed"]:
+        return "FAIL"
+    if result["probe"] in ("tool_call_fidelity", "code_bug_parity"):
+        return "Basic check passed"
+    return "HTTP only"
 
 
 def run_live_anti_spoofing_suite(or_key: str, jb_key: str) -> list[dict[str, Any]]:
@@ -353,6 +373,24 @@ def run_live_anti_spoofing_suite(or_key: str, jb_key: str) -> list[dict[str, Any
     return results
 
 
+def markup_label(snapshot):
+    rate = snapshot.get("markup_rate")
+    if rate is None:
+        return "unknown"
+    value = float(rate)
+    if not math.isfinite(value) or value < 0:
+        raise ValueError("Unexpected markup rate")
+    return f"{100 * value:g}%"
+
+
+def receipt_stamp(rows):
+    stamps = {row.get("timestamp") for row in rows}
+    if len(stamps) != 1 or not next(iter(stamps)):
+        return "Time unavailable"
+    when = dt.datetime.strptime(next(iter(stamps)), "%Y-%m-%dT%H:%M:%SZ")
+    return when.strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
 def build_spread_svg(snapshot: dict[str, Any]) -> str:
     top = [r for r in snapshot["models"] if r["savings_pct"] > 0][:12]
     width = 860
@@ -373,7 +411,7 @@ def build_spread_svg(snapshot: dict[str, Any]) -> str:
             f'<rect x="275" y="{y+6}" width="{bar_w}" height="18" rx="3" fill="#36d399"/>'
             f'<text x="625" y="{y+20}" fill="#9fb3c8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11">{html.escape(price_txt)}</text>'
         )
-    subtitle = f"Live catalogue snapshot ({snapshot['prices_as_of']}) · 0% launch markup · input $/1M vs OpenRouter list"
+    subtitle = f"Live catalogue snapshot ({snapshot['prices_as_of']}) · {markup_label(snapshot)} markup · input $/1M vs OpenRouter list"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}">'
         f'<rect width="100%" height="100%" rx="8" fill="#0b1118"/>'
@@ -425,7 +463,7 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
     ]
     by_id = {r["id"]: r for r in snapshot["models"]}
     flagship_lines = [
-        "| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Cache Read (JB vs OR) | Spread |",
+        "| Flagship Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Cache Read (JB vs OR) | Input price gap |",
         "|---|---:|---:|---:|---:|",
     ]
     for fid in flagship_ids:
@@ -439,7 +477,7 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
 
     top_rows = [r for r in snapshot["models"] if r["savings_pct"] > 0][:20]
     table_lines = [
-        "| Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Spread |",
+        "| Model | OpenRouter List (in / out per 1M) | Jarbird Live Spot (in / out per 1M) | Input price gap |",
         "|---|---:|---:|---:|",
     ]
     for r in top_rows:
@@ -448,12 +486,11 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
             f"`{_fmt_price(r['jb_in_per_1m'])}` / `{_fmt_price(r['jb_out_per_1m'])}` | **-{r['savings_pct']:.1f}%** |"
         )
 
-    live_section = (
-        "_Live dual-endpoint probes (`--run-live`) append SHA-256 receipts under `receipts/` once funded benchmark keys are attached. "
-        "Meanwhile, run `python3 cli/jarbird_diff.py` with your own OpenRouter & Jarbird keys to verify parity locally._"
-    )
+    live_section = "_No probe results in this snapshot. The price calculator runs without API keys._"
     if live_results:
         live_lines = [
+            f"**{receipt_stamp(live_results)} · Legacy verdicts**", "",
+
             "| Probe | Model | Endpoint | HTTP | Latency (ms) | Passed | `usage.cost` |",
             "|---|---|---|---:|---:|---|---:|",
         ]
@@ -461,51 +498,49 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
             cost_s = f"${lr['usage_cost']:.6f}" if isinstance(lr.get("usage_cost"), (int, float)) else "—"
             live_lines.append(
                 f"| `{lr['probe']}` | `{lr['model']}` | `{lr['endpoint']}` | {lr['http_status']} | "
-                f"{lr['latency_ms']} | {'PASS' if lr['passed'] else 'FAIL'} | {cost_s} |"
+                f"{lr['latency_ms']} | {result_label(lr)} | {cost_s} |"
             )
         live_section = "\n".join(live_lines)
 
     counts = snapshot["bird_counts"]
-    return f"""# OpenRouter vs. Jarbird — Live Spot-Market Benchmark & Terminal Cost Auditor
+    return f"""# OpenRouter vs. Jarbird — Developer examples and API cost calculator
 
-[![Watch 13s Live Flagships Split-Flap Briefing — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
+[![Watch an earlier 13s flagship snapshot — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
 
-> **Watch the 13s split-flap briefing + interactive overpayment receipt generator:** [elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video) · **Read the live flagship teardown:** [Why You Are Still Paying $8/$40 for GPT-6.3 Astra & Claude Fable 5.2 (telegra.ph)]({teardown_url})
+> **Watch the 13s split-flap briefing + interactive token cost calculator:** [elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video) · [December 18 comparison of GPT-6.3 Astra and Claude Fable 5.2 (telegra.ph)]({teardown_url})
 >
-> **[Compare all {snapshot['models_total']} live models](https://jarbird.com/compare/?{utm}) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup?{utm}) · [Safety & relay privacy](https://jarbird.com/safety/?{utm}) · [API docs](https://jarbird.com/docs/?{utm})**
+> **[Compare selected rates](https://jarbird.com/compare/?{utm}) · [Create a Jarbird account](https://jarbird.com/app/signup?{utm}) · [Safety & relay privacy](https://jarbird.com/safety/?{utm}) · [API docs](https://jarbird.com/docs/?{utm})**
 
-[When does a warm cache beat cheaper input?](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb) · Both demos work without an API key. [Try the OpenCode 1.19.6 configuration](./examples/opencode/).
+[When does a warm cache beat cheaper input?](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb) · Both demos work without an API key.
 
-**First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?{utm}) (cache-aware meta-router, `{snapshot['markup_rate']}%` beta markup, capped at OpenRouter list). Every number below comes from live public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
+**Try an integration without a key** · [Estimate the cost of an evaluation](./cli/) with your own token counts, list a model in [OpenCode v2](./examples/opencode-v2/) or [v1](./examples/opencode/), [check a Vercel AI SDK receipt](./examples/vercel-ai-sdk/), [compare two Inspect AI runs](./examples/inspect-ai/) or [audit JSONL receipts](./examples/receipt-audit/) with synthetic fixtures.
 
-## Live Flagship Models Snapshot (Snapshot: `{snapshot['prices_as_of']}`)
+[Why did a Claude request cost list price?](./examples/reasoning-effort/) Check whether two layers sent different reasoning fields. The example runs locally with OpenAI Python.
+
+**First-party benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?{utm}) (cache-aware meta-router, `{markup_label(snapshot)}` beta markup, capped at OpenRouter list). Catalogue rates use public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
+
+## Selected model prices (as of `{snapshot['prices_as_of']}`)
 
 {chr(10).join(flagship_lines)}
 
-*Live published catalogue rates per 1M input/output tokens (`{snapshot['models_cheaper_than_openrouter']} of {snapshot['models_total']}` models below OpenRouter list at `{snapshot['markup_rate']}%` beta markup). Spot spreads move as relay liquidity shifts; billed cost never exceeds OpenRouter list.*
+*Live published catalogue rates per 1M input/output tokens (`{snapshot['models_cheaper_than_openrouter']} of {snapshot['models_total']}` catalogue IDs with lower input prices at `{markup_label(snapshot)}` beta markup). Availability and prices can change. The published rates alone cannot establish customer savings.*
 
 ---
 
-## 1-Line Terminal Overpayment Auditor (Zero Dependencies, No Keys Needed)
+## Local price checks without API keys
 
-Audit live `GET https://jarbird.com/api/v1/sightings` spreads — or parse your exported OpenRouter usage CSV 100% locally (reads zero API keys or env secrets):
+Use a local checkout to [compare a specific input, cache-read and output mix](./cli/) or run a saved estimate. The estimate omits funding fees and uses one route for the whole workload. Review code before running it.
 
-```bash
-# Python 3 (stdlib only)
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --model openai/gpt-6.3-astra --spend 800
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
-
-# Node 20+ (zero dependencies)
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --model openai/gpt-6.2-astra --spend 800 --plain
+```sh
+./verify.sh --model anthropic/claude-sonnet-5.5 --save rates.json
+./verify.sh --replay rates.json --input 2000 --cached 1800 --output 500 --calls 1000
 ```
 
-## Scope, Privacy & Funding (Plain Truth)
+## Model availability, privacy and funding
 
-- **Endpoint scope:** `POST https://jarbird.com/api/v1/chat/completions` (`base_url: "https://jarbird.com/api/v1"`) for **{snapshot['models_total']} `anthropic/*` and `openai/*` text models** only (Anthropic `/v1/messages` is not served). Every response returns inline `usage.cost` and `usage.cost_details.baseline_cost`.
-- **Honest relay privacy:** Third-party discount relays never see your API key, IP, or account, **but they DO see and may log ordinary prompts and completions**. Do not send private PII, production secrets, or confidential code to discount relays. Pass `{{"provider": {{"zdr": true}}}}` or `{{"provider": {{"data_collection": "deny"}}}}` to force sensitive requests to OpenRouter only (`0%` beta markup, no third-party discount relays). Full limits: [jarbird.com/safety](https://jarbird.com/safety/?{utm}).
-- **Funding & starter balance:** Prepaid **USDC from `$1`** on Base, Polygon, or Arbitrum; **`$10` minimum** on Ethereum mainnet for USDC or USDT (USDT is Ethereum-only). A daily starter pool (`$5–$20` when daily capacity is open) is available in-app via Google sign-in at [jarbird.com/app/signup](https://jarbird.com/app/signup?{utm}).
+- **Endpoint scope:** `POST https://jarbird.com/api/v1/chat/completions` (`base_url: "https://jarbird.com/api/v1"`) for **{sum(not row['id'].endswith(':batch') for row in snapshot['models'])} non-batch catalogue IDs** in this snapshot (Anthropic `/v1/messages` is not served). Check successful non-streamed responses for `usage.cost` and `usage.cost_details.baseline_cost`.
+- **Relay privacy** · Ordinary relays can see and may log prompts and completions. Do not send private PII, production secrets, or confidential code to discount relays. Pass `{{"provider": {{"zdr": true}}}}` or `{{"provider": {{"data_collection": "deny"}}}}` to keep ordinary catalogue requests off discount relays. Only the former requests ZDR. Review [jarbird.com/safety](https://jarbird.com/safety/?{utm}).
+- **Funding and starter balance** · Check the dashboard for supported networks, minimum deposits and starter credit eligibility. [Create an account](https://jarbird.com/app/signup?{utm}).
 
 ---
 
@@ -513,7 +548,7 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
 
 [![Jarbird Relay Audit Gate](./assets/card-unhinged-cctv.png)](https://jarbird.com/safety/?{utm})
 
-Jarbird runs continuous canary and quality probes before admitting any upstream relay. Inspect the live public admission feed directly:
+Check the public relay register for the most recent statuses.
 
 ```bash
 curl -s https://jarbird.com/api/v1/sightings | jq '{{prices_as_of: .data.prices_as_of, counts: (.data.birds | group_by(.status) | map({{(.[0].status): length}}) | add)}}'
@@ -521,7 +556,7 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{{prices_as_of: .data.prices_
 
 ---
 
-## Full Live Catalogue Spreads (Snapshot: `{snapshot['prices_as_of']}`)
+## Selected uncached input price differences (as of `{snapshot['prices_as_of']}`)
 
 ![Live Spreads](./site/spreads.svg)
 
@@ -529,19 +564,17 @@ curl -s https://jarbird.com/api/v1/sightings | jq '{{prices_as_of: .data.prices_
 
 ---
 
-## Fidelity & Quality Verification Probes
+## What the synthetic probes measure
 
-Price and latency alone do **not** prove quality parity. Our `--run-live` suite checks:
-1. **Strict Tool-Call Fidelity** (`temperature=0`, schema-validated multi-arg tool calling)
-2. **Deterministic Code-Bug Parity** (`temperature=0`, exact line + operator fix)
-3. **Prompt-Cache Affinity** (repeated prefix + `cache_control: ephemeral` checking `cached_tokens` & lower `usage.cost`)
-4. **`provider.zdr: true` OpenRouter Routing** & **Synthetic Secret-Guard Fallback**
+A tool probe checks selected arguments of the first call. A code probe looks for a line number and the expected operator. Both can miss mistakes. Missing usage fields and reported zero cache reads cannot establish matching workloads. The raw answers are unavailable for rescoring.
+
+Cache, ZDR and secret-routing probe rows pass on HTTP 200 alone. A pass on those rows cannot establish a cache hit, the upstream identity, quality parity or a retention policy. Inspect the [routing limits](https://jarbird.com/safety/) before using any API.
 
 {live_section}
 
 ---
 
-## Reproduce This Benchmark Yourself in 15 Seconds
+## Reproduce the price comparison
 
 ```bash
 git clone https://github.com/elevenyellow/openrouter-vs-jarbird-live.git
@@ -550,14 +583,14 @@ cd openrouter-vs-jarbird-live
 # 1. Refresh live sightings & catalogue spreads (no API keys required):
 python3 bench/run_probe.py
 
-# 2. Run side-by-side fidelity + usage.cost diff with your own keys:
-export OPENROUTER_API_KEY="sk-or-..."
-export JARBIRD_API_KEY="jb-..."
-python3 cli/jarbird_diff.py --model anthropic/claude-sonnet-5.5
+# 2. Estimate a workload from the included rates without any network access.
+./verify.sh --replay cli/sonnet-rates.json --input 2000 --output 500 --calls 1000
 ```
 
+[Compare your own token counts](./cli/). Paid tests require explicit opt-in. With both keys configured, `./verify.sh --run-live` sends eight synthetic requests for one model. The standalone `python3 bench/run_probe.py --run-live` suite sends 14 across two models. The calculator works without either key.
+
 - **Live Comparator:** [jarbird.com/compare](https://jarbird.com/compare/?{utm})
-- **Live Teardown Article:** [GPT-6.3 Astra & Claude Fable 5.2 Spot-Relay Teardown (telegra.ph)]({teardown_url})
+- **Earlier article:** [GPT-6.3 Astra & Claude Fable 5.2 Spot-Relay Teardown (telegra.ph)]({teardown_url})
 - **Safety & Privacy Limits:** [jarbird.com/safety](https://jarbird.com/safety/?{utm})
 - **Self-Serve Signup:** [jarbird.com/app/signup](https://jarbird.com/app/signup?{utm})
 """
@@ -635,7 +668,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
         note = {
             "admitted": "Eligible for non-sensitive chat/completions routes",
             "quarantined": "Held off live routing pending quality & canary re-check",
-            "banned": "Permanently removed from routing after failing audits",
+            "banned": "Excluded from routing",
         }.get(b.get("status", ""), "Status reported by live catalogue")
         relay_rows_html.append(
             f"<tr><td><code>Relay #{idx:02d}</code></td>"
@@ -644,7 +677,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
             f"<td class='muted'>{html.escape(note)}</td></tr>"
         )
 
-    # Interactive Thermal Receipt model catalog (flagships first; exclude >95% outlier anomalies)
+    # Include parity cases. The blended estimate uses both rates from the same route.
     flagship_rank = {mid: i for i, mid in enumerate(flagship_order)}
     calc_models = [
         {
@@ -656,12 +689,13 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
             "savePct": round(r["savings_pct"], 1),
         }
         for r in snapshot["models"]
-        if 0 < r["savings_pct"] < 95.0 and r["jb_in_per_1m"] > 0 and r["or_in_per_1m"] > 0
+        if all(r[k] > 0 for k in ("or_in_per_1m", "jb_in_per_1m", "or_out_per_1m", "jb_out_per_1m"))
+        and not r["id"].endswith(":batch")
     ]
     calc_models.sort(key=lambda m: (flagship_rank.get(m["id"], 999), -m["savePct"]))
     calc_models_json = json.dumps(calc_models).replace("</", "<\\/")
 
-    live_block = "<p class='muted'>Run <code>python3 cli/jarbird_diff.py</code> with your own keys to verify tool-call parity, prompt caching, and <code>usage.cost</code> vs <code>usage.cost_details.baseline_cost</code> side by side.</p>"
+    live_block = "<p class='muted'>No probe results in this snapshot. The price calculator runs without API keys.</p>"
     if live_results:
         lrows = []
         for lr in live_results:
@@ -672,10 +706,12 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
                 f"<td><code>{html.escape(lr['endpoint'])}</code></td>"
                 f"<td class='num'>{lr['http_status']}</td>"
                 f"<td class='num'>{lr['latency_ms']} ms</td>"
-                f"<td>{'PASS' if lr['passed'] else 'FAIL'}</td>"
+                f"<td>{result_label(lr)}</td>"
                 f"<td class='num'>{c}</td></tr>"
             )
         live_block = (
+            f"<p><strong>{receipt_stamp(live_results)} · Legacy verdicts</strong></p>"
+
             "<table><thead><tr><th>Probe</th><th>Model</th><th>Endpoint</th><th>HTTP</th>"
             "<th>Latency</th><th>Status</th><th>usage.cost</th></tr></thead>"
             f"<tbody>{''.join(lrows)}</tbody></table>"
@@ -689,7 +725,9 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OpenRouter vs Jarbird — Live Overpayment Receipt &amp; Relay Audit Scoreboard</title>
+<title>OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads</title>
+<link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
+<meta name="description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
 <style>
   :root {{
     color-scheme: dark;
@@ -730,8 +768,10 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   .video-wrap {{ position:relative; background:#000; border:1px solid var(--border); border-radius:6px; overflow:hidden; }}
   .video-wrap video {{ display:block; width:100%; height:auto; max-height:540px; background:#000; }}
   .card {{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:20px; margin:20px 0; }}
-  .receipt-grid {{ display:grid; grid-template-columns:1fr 390px; gap:22px; align-items:start; }}
-  @media (max-width: 840px) {{ .receipt-grid {{ grid-template-columns:1fr; }} }}
+  .receipt-grid {{ display:grid; grid-template-columns:minmax(0,1fr) 390px; gap:22px; align-items:start; }}
+  @media (max-width: 840px) {{ .receipt-grid {{ grid-template-columns:minmax(0,1fr); }} }}
+  .receipt-grid > * {{ min-width:0; overflow-wrap:anywhere; }}
+  .r-line span:last-child {{ text-align:right; }}
   .ctrl-group {{ margin-bottom:14px; }}
   .ctrl-group label {{ display:block; font-size:0.78rem; font-weight:800; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:6px; }}
   .presets {{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }}
@@ -764,21 +804,22 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 </head>
 <body>
 <div class="wrap">
-  <span class="eyebrow mono">LIVE CATALOGUE LEDGER · {prices_as_of_esc}</span>
-  <h1>Print your OpenRouter overpayment receipt.</h1>
+  <span class="eyebrow mono">PRICE SNAPSHOT · {prices_as_of_esc}</span>
+  <h1>How much would the same evaluation cost?</h1>
   <p class="sub"><a href="./cache.html">Calculate the cache break-even point</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a> · No API key required for either demo.</p>
-  <p class="sub">First-party hourly diff between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
+  <p class="sub"><a href="#receipt-generator">Estimate monthly spend</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">Replay costs offline</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode-v2">OpenCode v2</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode">OpenCode v1</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/inspect-ai">Inspect AI</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk">Vercel AI SDK</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/receipt-audit">Audit JSONL receipts</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/reasoning-effort">Check Claude reasoning settings</a></p>
+  <p class="sub">First-party comparison between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, {markup_label(snapshot)} beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
 
   <div class="cta-bar">
-    <a class="btn btn-lime" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Pitch the AI credit bouncer ($5–$20 starter pool)</a>
-    <a class="btn btn-ghost" href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Compare all {snapshot['models_total']} models</a>
+    <a class="btn btn-lime" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Create a Jarbird account</a>
+    <a class="btn btn-ghost" href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Compare selected rates</a>
     <a class="btn btn-ghost" href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Read safety limits</a>
   </div>
 
   <div class="video-card" id="flagships-video">
     <div class="video-head">
       <div>
-        <h2 style="margin:0">13-Second Live Flagships Ticker (GPT-6.3 Astra · GPT-6.2 Astra · Claude Fable 5.2 · Opus 5.5)</h2>
+        <h2 style="margin:0">Earlier 13-Second Flagship Snapshot (GPT-6.3 Astra · GPT-6.2 Astra · Claude Fable 5.2 · Opus 5.5)</h2>
         <div class="muted" style="font-size:0.84rem">Split-flap flagship spreads vs OpenRouter list, honest relay prompt privacy notice, and <code>provider.zdr: true</code> — 30fps neural voiceover.</div>
       </div>
       <button type="button" class="btn btn-lime" id="unmute-wave9-btn">Unmute &amp; restart from 0:00</button>
@@ -791,16 +832,16 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   </div>
 
   <div class="grid">
-    <div class="kpi"><div class="k">Models Below OR List</div><div class="v">{snapshot['models_cheaper_than_openrouter']} / {snapshot['models_total']}</div></div>
-    <div class="kpi"><div class="k">Beta Markup</div><div class="v">{snapshot['markup_rate']}%</div></div>
+    <div class="kpi"><div class="k">IDs below list on input</div><div class="v">{snapshot['models_cheaper_than_openrouter']} / {snapshot['models_total']}</div></div>
+    <div class="kpi"><div class="k">Beta Markup</div><div class="v">{markup_label(snapshot)}</div></div>
     <div class="kpi"><div class="k">Admitted Relays</div><div class="v">{c['admitted']}</div></div>
     <div class="kpi"><div class="k">Quarantined / Banned</div><div class="v danger">{c['quarantined']} / {c['banned']}</div></div>
   </div>
 
   <div class="card" id="latest-flagships">
-    <h2>Latest Flagship Models Snapshot (GPT-6.3 Astra · GPT-6.2 Astra · GPT-6.2 Sol · Claude Fable 5.2 · Opus 5.5 · Sonnet 5.5)</h2>
+    <h2>Selected model prices per million tokens</h2>
     <table>
-      <thead><tr><th>Latest Flagship Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
+      <thead><tr><th>Flagship model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Input price gap</th></tr></thead>
       <tbody>{''.join(flagship_html)}</tbody>
     </table>
   </div>
@@ -821,8 +862,8 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   </div>
 
   <div class="card" id="receipt-generator">
-    <h2>Thermal Overpayment Receipt Generator (Live Catalogue Math)</h2>
-    <p class="muted" style="margin-top:0">Pick a workload or enter your monthly OpenRouter spend. Math uses live <code>{prices_as_of_esc}</code> rates (4:1 input/output token split) plus OpenRouter's published 5.5% credit-purchase fee.</p>
+    <h2>Estimate monthly token costs</h2>
+    <p class="muted" style="margin-top:0">Enter monthly usage at OpenRouter list rates. This estimate uses four input tokens per output token and a single published route at <code>{prices_as_of_esc}</code>. We exclude offers with either input or output above list. Estimates omit cache reads and writes, long-context pricing, tools and funding fees. Actual routes and charges vary.</p>
 
     <div class="receipt-grid">
       <div>
@@ -833,58 +874,55 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
             <button type="button" class="preset" data-spend="1500" data-model="openai/gpt-6.2-astra" data-family="openai/" data-label="GPT-6.2 ASTRA LOOP">GPT-6.2 Astra ($1,500/mo)</button>
             <button type="button" class="preset" data-spend="2000" data-model="anthropic/claude-fable-5.2" data-family="anthropic/" data-label="CLAUDE FABLE 5.2 EVALS">Claude Fable 5.2 ($2,000/mo)</button>
             <button type="button" class="preset" data-spend="1200" data-model="anthropic/claude-opus-5.5" data-family="anthropic/" data-label="UNATTENDED OPUS 5.5">Claude Opus 5.5 ($1,200/mo)</button>
-            <button type="button" class="preset" data-spend="600" data-model="anthropic/claude-sonnet-5.5" data-family="anthropic/" data-label="SONNET 5.5 BATCH">Claude Sonnet 5.5 ($600/mo)</button>
+            <button type="button" class="preset" data-spend="600" data-model="anthropic/claude-sonnet-5.5" data-family="anthropic/" data-label="SONNET 5.5 EVALS">Claude Sonnet 5.5 ($600/mo)</button>
           </div>
         </div>
 
         <div class="ctrl-group">
-          <label for="calc-model">Model (live cheaper than OpenRouter list)</label>
+          <label for="calc-model">Model for this estimate</label>
           <select id="calc-model"></select>
         </div>
 
         <div class="ctrl-group">
           <label for="calc-spend">Monthly OpenRouter List Spend (USD)</label>
-          <input id="calc-spend" type="number" min="10" max="500000" step="10" value="800">
+          <input id="calc-spend" type="number" min="10" max="500000" step="any" value="800">
         </div>
 
         <div class="cta-bar" style="margin-bottom:6px">
-          <button type="button" class="btn btn-lime" id="copy-receipt-btn">Copy receipt for Slack / Bluesky</button>
-          <a class="btn btn-ghost" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Test via Google sign-up</a>
+          <button type="button" class="btn btn-lime" id="copy-receipt-btn">Copy estimate</button>
+          <a class="btn btn-ghost" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Sign up for a key</a>
           <span class="copy-status" id="copy-status"></span>
         </div>
         <p class="muted" style="font-size:0.82rem;margin:6px 0 0">
-          <strong>Bouncer note:</strong> New accounts can pitch Jarbird's AI credit judge in-app while today's $50/day starter pool is open ($5 indie / $10 startup / $20 company; gibberish or prompt-injection gets $0 permanently). After testing, fund with prepaid USDC from $1 on Base, Polygon, or Arbitrum ($10 on Ethereum), or USDT on Ethereum ($10).
+          Eligible accounts can request starter credit while the daily pool is open. Check your balance before sending a request. Ordinary relays can see and may log prompts and responses.
         </p>
       </div>
 
       <div class="paper" id="thermal-paper" aria-live="polite">
         <div class="paper-head">
-          <div class="paper-title">OPENROUTER OVERPAYMENT RECEIPT</div>
+          <div class="paper-title">MONTHLY TOKEN COST ESTIMATE</div>
           <div>SNAPSHOT: {prices_as_of_esc}</div>
-          <div class="paper-stamp" id="r-stamp">PAYING 6.3x</div>
+          <div class="paper-stamp" id="r-stamp">—</div>
         </div>
-        <div class="r-line"><span>WORKLOAD</span><span id="r-label">3AM HTML SCRAPER</span></div>
-        <div class="r-line"><span>MODEL</span><span id="r-model">anthropic/claude-opus-5.5</span></div>
-        <div class="r-line"><span>OR LIST (IN/OUT 1M)</span><span id="r-or-rate">$4.00 / $20.00</span></div>
-        <div class="r-line"><span>JARBIRD (IN/OUT 1M)</span><span id="r-jb-rate">$0.63 / $3.16</span></div>
+        <div class="r-line"><span>WORKLOAD</span><span id="r-label">—</span></div>
+        <div class="r-line"><span>MODEL</span><span id="r-model">—</span></div>
+        <div class="r-line"><span>OR LIST (IN/OUT 1M)</span><span id="r-or-rate">—</span></div>
+        <div class="r-line"><span>JARBIRD (IN/OUT 1M)</span><span id="r-jb-rate">—</span></div>
         <div class="r-sep"></div>
-        <div class="r-line"><span>OPENROUTER LIST / MO</span><span id="r-or-mo">$300.00</span></div>
-        <div class="r-line"><span>OR 5.5% TOP-UP FEE</span><span id="r-or-fee">+$16.50</span></div>
-        <div class="r-line r-big"><span>TOTAL AT OPENROUTER</span><span id="r-or-tot">$316.50</span></div>
+        <div class="r-line"><span>OPENROUTER LIST / MO</span><span id="r-or-mo">—</span></div>
         <div class="r-sep"></div>
-        <div class="r-line r-big"><span>JARBIRD SPOT (0% BETA)</span><span id="r-jb-mo">$47.40</span></div>
-        <div class="r-line r-big r-red"><span>EXTRA PAID / MONTH</span><span id="r-diff-mo">$269.10</span></div>
-        <div class="r-line r-big r-red"><span>EXTRA PAID / YEAR</span><span id="r-diff-yr">$3,229.20</span></div>
+        <div class="r-line r-big"><span>JARBIRD ESTIMATE</span><span id="r-jb-mo">—</span></div>
+        <div class="r-line r-big r-red"><span>ESTIMATED DIFFERENCE</span><span id="r-diff-mo">—</span></div>
         <div class="r-warn">
-          <strong>READ BEFORE ROUTING:</strong> Third-party relays see and may log ordinary prompts. Never send secrets, PII, or confidential code to discount relays. Pass <code>{{"provider":{{"zdr":true}}}}</code> or <code>data_collection:"deny"</code> to stay on OpenRouter only (0% beta markup). Scope: <code>POST /api/v1/chat/completions</code> only (no Anthropic <code>/v1/messages</code>).
+          <strong>READ BEFORE ROUTING:</strong> Third-party relays see and may log ordinary prompts. Never send secrets, PII, or confidential code to discount relays. Pass <code>{{"provider":{{"zdr":true}}}}</code> or <code>{{"provider":{{"data_collection":"deny"}}}}</code> to stay on OpenRouter only. The data collection filter alone does not request ZDR. Scope: <code>POST /api/v1/chat/completions</code> only (no Anthropic <code>/v1/messages</code>).
         </div>
       </div>
     </div>
   </div>
 
   <div class="card" id="relay-scoreboard">
-    <h2>Live Anonymized Relay Audit Scoreboard</h2>
-    <p class="muted" style="margin-top:0">Current live register from <code>GET /api/v1/sightings</code>: <strong>{c['admitted']} admitted</strong>, <strong>{c['quarantined']} quarantined</strong>, <strong>{c['banned']} banned</strong>. Relays are probed with canaries and audited for quality; relay tool calls are checked against declared tool names, supported argument rules, and a denylist. Statuses reflect observed audit checks only — full methodology and limits at <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety/</a>.</p>
+    <h2>Relay audit snapshot</h2>
+    <p class="muted" style="margin-top:0">Snapshot from <code>GET /api/v1/sightings</code>: <strong>{c['admitted']} admitted</strong>, <strong>{c['quarantined']} quarantined</strong>, <strong>{c['banned']} banned</strong>. Relays are probed with canaries and audited for quality; relay tool calls are checked against declared tool names, supported argument rules, and a denylist. Statuses reflect observed audit checks only — full methodology and limits at <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety/</a>.</p>
     <table>
       <thead><tr><th>Relay</th><th>Status</th><th>Last Audit (UTC)</th><th>Routing State</th></tr></thead>
       <tbody>{''.join(relay_rows_html)}</tbody>
@@ -892,29 +930,24 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   </div>
 
   <div class="card">
-    <h2>All Published Spreads Below OpenRouter List</h2>
+    <h2>Selected input rates below OpenRouter list</h2>
     <table>
-      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Spread vs List</th></tr></thead>
+      <thead><tr><th>Model</th><th class="num">OpenRouter List (in/out 1M)</th><th class="num">Jarbird Spot (in/out 1M)</th><th class="num">Input price gap</th></tr></thead>
       <tbody>{''.join(row_html)}</tbody>
     </table>
   </div>
 
   <div class="card">
-    <h2>Canary &amp; Fidelity Verification</h2>
+    <h2>Synthetic probe results</h2>
+    <p class="muted">The tool check reads selected arguments of the first call. The code check looks for a line number and an operator. Both can miss mistakes. The cache, ZDR and secret-routing probes check HTTP 200 only. A pass on these rows cannot verify a cache hit, a provider identity or a retention policy.</p>
     {live_block}
   </div>
 
   <div class="card" id="cli-auditor">
-    <h2>1-Line Terminal Overpayment Auditor (Zero Dependencies, No Keys Needed)</h2>
-    <p class="muted" style="margin-top:0">Prints a live ASCII thermal overpayment receipt directly from <code>GET /api/v1/sightings</code> (or audits your local OpenRouter activity CSV — reads zero API keys or env secrets):</p>
-    <pre># Python 3 (stdlib only)
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --model openai/gpt-6.3-astra --spend 800
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.py | python3 - --csv openrouter_activity.csv
-
-# Node 20+ (zero dependencies)
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node
-curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/main/audit.mjs | node - --model openai/gpt-6.2-astra --spend 800 --plain</pre>
+    <h2>Local price checks without API keys</h2>
+    <p class="muted">In a <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">local checkout</a>, compare one model with and without cache reads. The first command fetches public rates. The second works offline.</p>
+    <pre>./verify.sh --model anthropic/claude-sonnet-5.5 --save rates.json
+./verify.sh --replay rates.json --input 2000 --cached 1800 --output 500 --calls 1000</pre>
     <p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Repo</a> · <a href="https://gist.github.com/fagenorn/8a1fd81f886714bba14b6450f7b269d5">Public Gist</a> · <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/compare</a> · <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/safety</a> · <a href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">jarbird.com/app/signup</a></p>
   </div>
 </div>
@@ -930,8 +963,6 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
   let activeLabel = "GPT-6.3 ASTRA AGENT";
 
   function fmtRate(v) {{
-    if (v >= 0.1) return "$" + v.toFixed(2);
-    if (v >= 0.01) return "$" + v.toFixed(3);
     return "$" + v.toFixed(4);
   }}
   function fmtUsd(v) {{
@@ -941,49 +972,51 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
   MODELS.forEach((m) => {{
     const opt = document.createElement("option");
     opt.value = m.id;
-    opt.textContent = m.id + " (-" + m.savePct.toFixed(1) + "% vs list)";
+    opt.textContent = m.id;
     sel.appendChild(opt);
   }});
-  const defaultId = MODELS.some((m) => m.id === "anthropic/claude-opus-5.5")
-    ? "anthropic/claude-opus-5.5"
-    : (MODELS[0] ? MODELS[0].id : "");
-  if (defaultId) sel.value = defaultId;
+  presets.forEach((btn) => {{
+    btn.disabled = !MODELS.some((m) => m.id === btn.dataset.model);
+    if (btn.disabled) btn.classList.remove("active");
+  }});
+  if (presets[0] && !presets[0].disabled) sel.value = presets[0].dataset.model;
+  else activeLabel = "CUSTOM";
 
   function render() {{
     const m = MODELS.find((x) => x.id === sel.value) || MODELS[0];
-    if (!m) return null;
-    const spend = Math.max(1, Number(spendInput.value) || 300);
+    const spend = Number(spendInput.value);
+    if (!m || !Number.isFinite(spend) || spend < 10 || spend > 500000) {{
+      document.querySelectorAll("#thermal-paper [id^=r-]").forEach((field) => {{ field.textContent = "—"; }});
+      copyStatus.textContent = m ? "Enter $10 to $500,000." : "No comparable rates in this snapshot.";
+      copyBtn.disabled = true;
+      return null;
+    }}
+    copyStatus.textContent = "";
+    copyBtn.disabled = false;
     // 4:1 input:output token mix => blended rate proportional to (4*in + 1*out)
     const orBlend = 4 * m.orIn + m.orOut;
     const jbBlend = 4 * m.jbIn + m.jbOut;
     const ratio = orBlend > 0 ? (jbBlend / orBlend) : 1;
-    const mult = jbBlend > 0 ? (orBlend / jbBlend) : 1;
-    const orFee = spend * 0.055;
-    const orTotal = spend + orFee;
     const jbSpend = spend * ratio;
-    const diffMo = Math.max(0, orTotal - jbSpend);
-    const diffYr = diffMo * 12;
+    const diffMo = spend - jbSpend;
 
-    document.getElementById("r-stamp").textContent = "PAYING " + mult.toFixed(1) + "x";
+    document.getElementById("r-stamp").textContent = "4:1 TOKEN MIX";
     document.getElementById("r-label").textContent = activeLabel;
     document.getElementById("r-model").textContent = m.id;
     document.getElementById("r-or-rate").textContent = fmtRate(m.orIn) + " / " + fmtRate(m.orOut);
     document.getElementById("r-jb-rate").textContent = fmtRate(m.jbIn) + " / " + fmtRate(m.jbOut);
     document.getElementById("r-or-mo").textContent = fmtUsd(spend);
-    document.getElementById("r-or-fee").textContent = "+" + fmtUsd(orFee);
-    document.getElementById("r-or-tot").textContent = fmtUsd(orTotal);
     document.getElementById("r-jb-mo").textContent = fmtUsd(jbSpend);
     document.getElementById("r-diff-mo").textContent = fmtUsd(diffMo);
-    document.getElementById("r-diff-yr").textContent = fmtUsd(diffYr);
 
     return [
-      "OPENROUTER OVERPAYMENT RECEIPT (" + SNAPSHOT + ")",
+      "MONTHLY TOKEN COST ESTIMATE (" + SNAPSHOT + ")",
       "Workload: " + activeLabel + " | Model: " + m.id,
-      "OpenRouter list + 5.5% fee: " + fmtUsd(orTotal) + "/mo (paying " + mult.toFixed(1) + "x route cost)",
-      "Jarbird spot route (0% beta): " + fmtUsd(jbSpend) + "/mo (-" + m.savePct.toFixed(1) + "%)",
-      "Extra paid: " + fmtUsd(diffMo) + "/mo (" + fmtUsd(diffYr) + "/yr)",
-      "Note: relays may log ordinary prompts; pass provider.zdr:true for sensitive calls.",
-      "Live ledger: https://elevenyellow.github.io/openrouter-vs-jarbird-live/ | https://jarbird.com/compare/?utm_source=gh_pages&utm_medium=receipt_copy&utm_campaign=wave6"
+      "OpenRouter list: " + fmtUsd(spend) + "/mo",
+      "Jarbird estimate: " + fmtUsd(jbSpend) + "/mo",
+      "Estimated difference: " + fmtUsd(diffMo) + "/mo. Four input tokens per output token. Excludes caching, tools, long-context rates and fees. Actual charges vary.",
+      "Ordinary relays may see and log prompts and replies. Use public data.",
+      "View the snapshot at https://elevenyellow.github.io/openrouter-vs-jarbird-live/ | https://jarbird.com/compare/?utm_source=gh_pages&utm_medium=receipt_copy&utm_campaign=wave6"
     ].join("\\n");
   }}
 
@@ -992,18 +1025,18 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
       presets.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       spendInput.value = btn.dataset.spend;
-      if (MODELS.some((m) => m.id === btn.dataset.model)) {{
-        sel.value = btn.dataset.model;
-      }} else if (btn.dataset.family) {{
-        const famMatch = MODELS.find((m) => m.id.startsWith(btn.dataset.family));
-        if (famMatch) sel.value = famMatch.id;
-      }}
+      sel.value = btn.dataset.model;
       activeLabel = btn.dataset.label || "CUSTOM";
       render();
     }});
   }});
-  sel.addEventListener("change", () => {{ activeLabel = "CUSTOM"; render(); }});
-  spendInput.addEventListener("input", () => {{ activeLabel = "CUSTOM"; render(); }});
+  function customize() {{
+    presets.forEach((btn) => btn.classList.remove("active"));
+    activeLabel = "CUSTOM";
+    render();
+  }}
+  sel.addEventListener("change", customize);
+  spendInput.addEventListener("input", customize);
 
   copyBtn.addEventListener("click", async () => {{
     const txt = render();
@@ -1052,8 +1085,15 @@ curl -sL https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-li
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run OpenRouter vs Jarbird sightings + anti-spoofing probes.")
-    parser.add_argument("--run-live", action="store_true", help="Also execute live dual-endpoint probes using env keys.")
+    parser = argparse.ArgumentParser(
+        description="Refresh public prices and regenerate the benchmark README and site.",
+        allow_abbrev=False,
+    )
+    parser.add_argument(
+        "--run-live", action="store_true",
+        help="Also send 14 PAID synthetic requests across two models (10 to JarBird, 4 to OpenRouter). "
+             "Requires JARBIRD_API_KEY and OPENROUTER_API_KEY.",
+    )
     args = parser.parse_args()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)

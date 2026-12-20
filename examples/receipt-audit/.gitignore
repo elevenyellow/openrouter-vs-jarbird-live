@@ -1,0 +1,4 @@
+*.jsonl
+!synthetic-jarbird.jsonl
+!synthetic-openrouter.jsonl
+__pycache__/

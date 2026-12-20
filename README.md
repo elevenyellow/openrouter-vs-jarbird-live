@@ -6,6 +6,8 @@
 >
 > **[Compare all 65 live models](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Safety & relay privacy](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [API docs](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)**
 
+[When does a warm cache beat cheaper input?](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb) · Both demos work without an API key.
+
 **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) (cache-aware meta-router, `0%` beta markup, capped at OpenRouter list). Every number below comes from live public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
 
 ## Live Flagship Models Snapshot (Snapshot: `2026-12-20T00:09:48Z`)

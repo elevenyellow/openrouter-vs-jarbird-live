@@ -474,6 +474,8 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
 >
 > **[Compare all {snapshot['models_total']} live models](https://jarbird.com/compare/?{utm}) · [Sign up (Google + daily starter pool)](https://jarbird.com/app/signup?{utm}) · [Safety & relay privacy](https://jarbird.com/safety/?{utm}) · [API docs](https://jarbird.com/docs/?{utm})**
 
+[When does a warm cache beat cheaper input?](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb) · Both demos work without an API key.
+
 **First-party automated reproducible benchmark** comparing [OpenRouter](https://openrouter.ai) (on-demand list baseline) against [Jarbird](https://jarbird.com/compare/?{utm}) (cache-aware meta-router, `{snapshot['markup_rate']}%` beta markup, capped at OpenRouter list). Every number below comes from live public endpoints (`GET https://jarbird.com/api/v1/sightings` and `GET https://openrouter.ai/api/v1/models`).
 
 ## Live Flagship Models Snapshot (Snapshot: `{snapshot['prices_as_of']}`)
@@ -764,6 +766,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 <div class="wrap">
   <span class="eyebrow mono">LIVE CATALOGUE LEDGER · {prices_as_of_esc}</span>
   <h1>Print your OpenRouter overpayment receipt.</h1>
+  <p class="sub"><a href="./cache.html">Calculate the cache break-even point</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a> · No API key required for either demo.</p>
   <p class="sub">First-party hourly diff between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
 
   <div class="cta-bar">

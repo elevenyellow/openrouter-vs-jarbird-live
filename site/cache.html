@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt cache break-even calculator · Jarbird</title>
+<meta name="description" content="Compare a warm prompt cache with a lower input rate on a cold route. Calculate the break-even cache share for one LLM request, including output costs.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c8ff4a;--ice:#bfe3ff;--muted:#9aa4cc;--rule:1px solid #39436a;--mono:"Geist Mono Variable",ui-monospace,monospace}
+body{margin:auto;max-width:1152px;padding:0 clamp(16px,4vw,56px) 48px;background:#0b1038;color:#eef2f5;font:16px/1.5 Söhne,system-ui,sans-serif}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:20px 0;border-bottom:var(--rule)}
+b,h1,h2{font:400 1.75rem/1.1 "Tiempos Text","Iowan Old Style",Charter,Georgia,serif;letter-spacing:-.02em}
+h1{font-size:clamp(2.65rem,6vw,5rem);margin:40px 0 16px;line-height:1}
+h2{margin:0 0 8px}
+p{margin:0;max-width:64ch}
+small,code,button,output,td,input{font:14px/1.5 var(--mono)}
+small{color:var(--muted)}
+button{border:0;color:var(--ice);background:none;cursor:pointer;min-height:44px;padding:0}
+button:hover,a:hover{color:white}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+main{display:grid;grid-template-columns:4fr 5fr;gap:clamp(24px,5vw,72px);margin:32px 0;border-block:var(--rule);padding:32px 0}
+section,label{min-width:0}
+.row label{flex:1}
+input{background:#060920;border:1px solid #627098;color:inherit;width:100%;height:44px;font-size:16px;padding:8px;border-radius:4px}
+input:invalid{border-color:#ff8a80}
+table{width:100%;border-collapse:collapse;margin:24px 0 16px;table-layout:fixed;text-align:right}
+td,th{padding:4px 0 4px 8px;overflow-wrap:anywhere}
+th{font-weight:400}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+caption{text-align:left;margin-bottom:8px}
+th:nth-child(2),output{color:var(--lime)}
+th:nth-child(3),a,code{color:var(--ice)}
+#cost td,#cost th{border-bottom:var(--rule);padding-block:8px}
+#cost tr:last-child{font-weight:bold}
+.key{display:flex;gap:16px;margin-top:20px}
+.key span{color:var(--lime);margin-left:auto}
+.key em{font-style:normal;color:var(--ice)}
+svg{width:100%;display:block;margin-top:8px;background:#060920}
+path,line,circle{vector-effect:non-scaling-stroke}
+input[type=range]{accent-color:var(--lime);padding:0;margin:0;border:0;background:none;cursor:pointer}
+#pct{display:flex;justify-content:space-between;margin:0 0 16px}
+footer{border:0;gap:32px;flex-wrap:wrap}
+code{overflow-wrap:anywhere}
+.go{display:inline-flex;align-items:center;background:var(--lime);color:#0b1038;padding:12px 20px;text-decoration:none;border-radius:4px;font-weight:600}
+.go:hover{background:white;color:#0b1038}
+@media(max-width:820px){main{grid-template-columns:100%}footer{gap:16px}h1{margin-top:24px}section+section{border-top:var(--rule);padding-top:24px}}
+</style>
+<header><b>Jarbird</b><small>Cache calculator</small></header>
+<h1>Is the cache worth keeping?</h1>
+<p>A lower input price can still cost more if switching routes loses a cached prompt. Compare one request on the same model with identical token counts.</p>
+<main>
+<section aria-label="Request and prices">
+<div class="row"><small>Illustrative rates only</small><button type="button" id="reset">Reset example ↺</button></div>
+<div class="row">
+<label>Input tokens<input id="i" type="number" min="1" max="100000000" required value="100000"></label>
+<label>Output tokens<input id="o" type="number" min="0" max="100000000" required value="1000"></label>
+</div>
+<table>
+<caption>USD per million tokens</caption>
+<tr><th>Rate<th>Warm<th>Cold
+<tr><th>Uncached<td><input aria-label="Warm uncached input rate" type="number" min="0" step="any" required value="2"><td><input aria-label="Cold input rate" type="number" min="0" step="any" required value="1">
+<tr><th>Cache read<td><input aria-label="Warm cache read rate" type="number" min="0" step="any" required value="0.2"><td>—
+<tr><th>Output<td><input aria-label="Warm output rate" type="number" min="0" step="any" required value="10"><td><input aria-label="Cold output rate" type="number" min="0" step="any" required value="5">
+</table>
+<small>Input includes cached tokens. Adjust the slider to set the share read from cache. The cold route pays full price on all input. This estimate excludes separate cache writes, fees and tiered pricing. All calculations stay on this device.</small>
+</section>
+<section aria-label="Cost comparison">
+<div role="status"><h2 id="winner"></h2><p id="point"></p></div>
+<small class="key">Cost per call <span>━ Warm</span> <em>┄ Cold</em></small>
+<svg viewBox="0 0 500 130" aria-hidden="true">
+<path d="M10 65H490 M130 8V122 M250 8V122 M370 8V122" stroke="#2b3254"/>
+<path id="cold" stroke="#bfe3ff" stroke-width="2" stroke-dasharray="6 4"/>
+<path id="warm" stroke="#c8ff4a" stroke-width="2"/>
+<line id="mark" y1="6" y2="124" stroke="#eef2f5"/>
+<circle id="dot" r="5" fill="#c8ff4a" stroke="#060920"/>
+</svg>
+<input aria-label="Percent of input read from warm cache" type="range" min="0" max="100" value="75" id="share">
+<small id="pct"><span>0%</span><output id="label" for="share"></output><span>100%</span></small>
+<table id="cost">
+<tr><th>USD / call<th>Warm<th>Cold
+<tr><th>Input<td><td>
+<tr><th>Output<td><td>
+<tr><th>Total<td><td>
+</table>
+</section>
+</main>
+<footer>
+<div><h2>Try a public prompt on Jarbird.</h2>
+<p>Use only public data. Relays can see your prompt. For a non-streaming chat completion, check <code>provider</code> for the route and compare <code>usage.cost</code> with the OpenRouter list-price baseline in <code>usage.cost_details.baseline_cost</code>. <a href="https://jarbird.com/docs/">Read the API docs</a>.</p></div>
+<a class="go" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=tool&amp;utm_campaign=d3cache">Sign up to test a route ↗</a>
+</footer>
+<noscript>Enable JavaScript to calculate costs.</noscript>
+<script>
+const $=id=>document.getElementById(id),fields=[...document.querySelectorAll('input')],cells=document.querySelectorAll('#cost td')
+function costs(i,o,w,c,r,a,b,p){
+ const wi=i*(w*(100-p)+r*p)/100,ci=i*c,wo=o*a,co=o*b
+ const diff=wi+wo-(ci+co),slope=i*(w-r),cross=100*(i*w+wo-(ci+co))/slope
+ return {values:[wi,ci,wo,co,wi+wo,ci+co],diff,cross,start:i*w+wo,end:i*r+wo}
+}
+const price=n=>'$'+Number((n/1e6).toPrecision(6))
+function draw(){
+ const args=fields.map(f=>f.valueAsNumber),p=args[7]
+ $('label').textContent=p+'% cached input'
+ const {values,diff,cross,start,end}=costs(...args)
+ const ok=fields.every(f=>f.validity.valid)&&[...values,start,end].every(Number.isFinite)
+ cells.forEach((td,j)=>td.textContent=ok?price(values[j]):'—')
+ document.querySelector('svg').style.visibility=ok?'visible':'hidden'
+ if(!ok){
+ $('winner').textContent='Check the highlighted values'
+ $('point').textContent='Use whole token counts, at least one input token and nonnegative rates.'
+ return
+ }
+ const [,,,,warm,cold]=values
+ const tied=Math.abs(diff)<=1e-14*Math.max(warm,cold)
+ $('winner').textContent=tied?'Both routes cost the same':(diff<0?'Warm':'Cold')+' saves '+price(Math.abs(diff))+' per call'
+ $('point').textContent=cross>=-1e-10&&cross<=100+1e-10?'Break-even at '+Number(cross.toFixed(2))+'% cached input.':tied?'Equal cost at every cache share.':'No crossover between 0% and 100% cached.'
+ const x=10+4.8*p,y=n=>120-110*(n/(Math.max(start,end,cold)||1))
+ $('cold').setAttribute('d','M10 '+y(cold)+'H490')
+ $('warm').setAttribute('d','M10 '+y(start)+'L490 '+y(end))
+ for(const key of ['x1','x2'])$('mark').setAttribute(key,x)
+ $('dot').setAttribute('cx',x)
+ $('dot').setAttribute('cy',y(warm))
+}
+$('reset').onclick=()=>{fields.forEach(f=>f.value=f.defaultValue);draw()}
+document.addEventListener('input',draw)
+draw()
+</script>
+</html>

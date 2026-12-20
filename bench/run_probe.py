@@ -516,6 +516,7 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
             )
         live_section = "\n".join(live_lines)
 
+    releases = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag"
     readme_descriptions = {
         "vercel-ai-sdk/streaming": "Replay a synthetic Vercel AI SDK stream, [try four cases in your browser](https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html) or [check a saved SSE response with Node.js](./npm/).",
     }
@@ -535,6 +536,8 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 [Switch from OpenRouter and check your first bill]({MIGRATION_GUIDE}) · [Estimate cache writes, hits and misses]({CACHE_CALCULATOR})
 
 ## Run locally without a key
+
+**Install without cloning** · [Node.js 22.14+ CLI for saved SSE responses]({releases}/stream-receipt-v0.1.0) · [Python 3.10+ tools for JSONL receipts and CSV estimates]({releases}/receipts-v0.1.0). Before installing, compare the file’s SHA-256 checksum with the one in its signed Git tag.
 
 {checks}
 - **[How do I track OpenAI Python costs without saving replies?](./examples/receipt-audit/)** Keep the billing fields and [audit JSONL with the offline CLI](./cli/install.md).

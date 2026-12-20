@@ -51,6 +51,16 @@ class ComparisonTests(unittest.TestCase):
         kit = repo + "/releases/tag/developer-kit-2026-12-20"
         self.assertIn(f"]({kit})", readme.split("flagships-video", 1)[0])
         self.assertIn(f'href="{kit}"', page)
+        releases = (
+            ("Node.js 22.14+ CLI for saved SSE responses", "stream-receipt-v0.1.0"),
+            ("Python 3.10+ tools for JSONL receipts and CSV estimates", "receipts-v0.1.0"),
+        )
+        for doc in (readme, (run_probe.ROOT / "README.md").read_text(encoding="utf-8")):
+            visible = doc.partition("## Run locally without a key")[2].partition("<details>")[0]
+            for label, tag in releases:
+                url = f"{repo}/releases/tag/{tag}"
+                self.assertIn(f"[{label}]({url})", visible)
+                self.assertEqual(doc.count(url), 1)
         self.assertIn("https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator", readme)
         self.assertEqual(page.count('id="receipt-generator"'), 1)
         self.assertIn("](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html)", readme)

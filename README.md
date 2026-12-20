@@ -10,6 +10,8 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 
 ## Run locally without a key
 
+**Install without cloning** · [Node.js 22.14+ CLI for saved SSE responses](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/stream-receipt-v0.1.0) · [Python 3.10+ tools for JSONL receipts and CSV estimates](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/receipts-v0.1.0). Before installing, compare the file’s SHA-256 checksum with the one in its signed Git tag.
+
 - **[What might my calls cost?](./examples/openrouter-csv/)** Reprice a redacted CSV using a dated snapshot for eight models.
 - **[What does LiteLLM send?](./examples/litellm/migration/)** Compare model IDs, reasoning settings and output limits across adapters.
 - **[Where is the streaming cost?](./examples/vercel-ai-sdk/streaming/)** Replay a synthetic Vercel AI SDK stream, [try four cases in your browser](https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html) or [check a saved SSE response with Node.js](./npm/).

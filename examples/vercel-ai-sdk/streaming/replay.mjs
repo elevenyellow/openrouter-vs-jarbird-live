@@ -88,7 +88,7 @@ export async function replay(side, { rows = frames(side), done = true, status = 
   let failed = false
   const result = streamText({
     model: client(model), prompt, maxOutputTokens: 128, maxRetries: 0, streamRetries: 0,
-    includeRawChunks: true, abortSignal: AbortSignal.timeout(5000),
+    include: { rawChunks: true }, abortSignal: AbortSignal.timeout(5000),
     ...(jarbird ? {
       reasoning: 'low',
       providerOptions: { jarbird: { provider: { data_collection: 'deny' } } },
@@ -104,7 +104,7 @@ export async function replay(side, { rows = frames(side), done = true, status = 
   let provider
   let usage
   let stopped = false
-  for await (const part of result.fullStream) {
+  for await (const part of result.stream) {
     if (part.type === 'text-delta') text += part.text
     if (part.type === 'error' || part.type === 'abort') failed = true
     if (part.type !== 'raw') continue
@@ -144,7 +144,7 @@ export async function replay(side, { rows = frames(side), done = true, status = 
   const raw = (await result.usage)?.raw
   const billed = receipt(raw, jarbird)
   if (!isDeepStrictEqual(billed, receipt(usage, jarbird))) throw new Error('SDK and final usage disagree.')
-  const metadata = (await result.providerMetadata)?.[side]
+  const metadata = (await result.finalStep).providerMetadata?.[side]
   if (!jarbird && (metadata?.provider !== provider || metadata?.usage?.cost !== billed.billedUsd)) {
     throw new Error('OpenRouter metadata and final receipt disagree.')
   }

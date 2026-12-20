@@ -13,6 +13,7 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 - **[What might my calls cost?](./examples/openrouter-csv/)** Reprice a redacted CSV using a dated snapshot for eight models.
 - **[What does LiteLLM send?](./examples/litellm/migration/)** Compare model IDs, reasoning settings and output limits across adapters.
 - **[Where is the streaming cost?](./examples/vercel-ai-sdk/streaming/)** Replay synthetic Vercel AI SDK streams and inspect the final usage event.
+- **[How do I track OpenAI Python costs without saving replies?](./examples/receipt-audit/)** Keep the billing fields and [audit JSONL with the offline CLI](./cli/install.md).
 
 <details>
 <summary>More SDKs and receipt checks</summary>
@@ -20,7 +21,7 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 - **Estimate costs** · [Replay one model offline](./cli/) · [Find the cache break-even point](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html)
 - **List a model** · [OpenCode v2](./examples/opencode-v2/) · [OpenCode v1](./examples/opencode/)
 - **Check a receipt** · [LiteLLM](./examples/litellm/) · [Vercel AI SDK](./examples/vercel-ai-sdk/) · [Claude reasoning settings](./examples/reasoning-effort/)
-- **Audit a run** · [Compare two Inspect AI runs](./examples/inspect-ai/) · [Audit JSONL receipts](./examples/receipt-audit/) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
+- **Audit a run** · [Compare two Inspect AI runs](./examples/inspect-ai/) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
 
 </details>
 

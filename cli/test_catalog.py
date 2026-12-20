@@ -108,6 +108,15 @@ class ComparisonTests(unittest.TestCase):
             for doc in pages:
                 self.assertIn(f'href="{examples}/{path}"', doc.partition("<details>")[0])
 
+        title = "Record OpenAI Python costs without saving generated text"
+        guide = "examples/receipt-audit/README.md"
+        self.assertIn("## " + title, (root / guide).read_text())
+        for doc in readmes:
+            intro = doc.partition("<details>")[0]
+            self.assertIn("OpenAI Python", intro)
+            self.assertIn("](./examples/receipt-audit/)", intro)
+            self.assertIn("](./cli/install.md)", intro)
+
     def test_static_fallback_never_invents_live_evidence(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
         snap = run_probe.parse_catalog_diff(self.feed, {"data/test":self.reference})

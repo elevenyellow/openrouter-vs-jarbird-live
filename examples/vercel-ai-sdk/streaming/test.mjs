@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createOpenRouter } from '@openrouter/ai-sdk-provider'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import { streamText } from 'ai'
+import { stepCountIs, streamText, tool } from 'ai'
+import { z } from 'zod'
 import { frames, model, prompt, response } from './fixtures.mjs'
 import { replay } from './replay.mjs'
 
@@ -135,4 +136,53 @@ test('Jarbird requires its own list baseline even when a billed cost is availabl
     rows.at(-1).usage.cost_details = cost_details
     await assert.rejects(replay('jarbird',{rows}), /baseline_cost/)
   }
+})
+
+test('OpenRouter: second request carries the tool result name and each step has its own cost', async () => {
+  const sent = []
+  const detail = { type: 'reasoning.text', format: 'anthropic-claude-v1', index: 0 }
+  const call = { id: 'call-1', type: 'function', function: { name: 'multiply', arguments: '{}' } }
+  const router = createOpenRouter({
+    apiKey: 'dummy-openrouter', compatibility: 'strict',
+    fetch: async (url, init) => {
+      assert.equal(String(url), 'https://openrouter.ai/api/v1/chat/completions')
+      sent.push(JSON.parse(init.body))
+      assert.ok(sent.length <= 2)
+      if (sent.length === 2) return response(frames('openrouter'))
+      const header = {
+        id: 'gen-tool', object: 'chat.completion.chunk', created: 1797724799, model, provider: 'fixture-upstream',
+      }
+      const chunk = (delta, finish_reason = null) => ({ ...header, choices: [{ index: 0, delta, finish_reason }] })
+      return response([
+        chunk({ role: 'assistant', reasoning: 'fixture', reasoning_details: [{ ...detail, text: 'fixture' }] }),
+        chunk({ reasoning_details: [{ ...detail, signature: 'fixture-only' }] }),
+        chunk({ tool_calls: [{ ...call, index: 0 }] }),
+        chunk({}, 'tool_calls'),
+        { ...header, choices: [], usage: {
+          prompt_tokens: 12, completion_tokens: 6, total_tokens: 18, cost: 0.00003, is_byok: false,
+        } },
+      ])
+    },
+  })
+  const result = streamText({
+    model: router(model), prompt, maxOutputTokens: 128, maxRetries: 0, streamRetries: 0,
+    stopWhen: stepCountIs(2), abortSignal: AbortSignal.timeout(5000),
+    tools: { multiply: tool({ inputSchema: z.object({}), execute: async () => String(17 * 3) }) },
+    providerOptions: { openrouter: { provider: { data_collection: 'deny' }, reasoning: { effort: 'low' } } },
+  })
+  const steps = await result.steps
+  assert.equal(sent.length, 2)
+  for (const body of sent) {
+    assert.deepEqual(body.provider, { data_collection: 'deny' })
+    assert.deepEqual(body.reasoning, { effort: 'low' })
+  }
+  assert.equal(sent[1].messages.length, 3)
+  const [, assistant, output] = sent[1].messages
+  assert.equal(assistant.reasoning, 'fixture')
+  assert.deepEqual(assistant.tool_calls, [call])
+  assert.deepEqual(assistant.reasoning_details, [{ ...detail, text: 'fixture', signature: 'fixture-only' }])
+  assert.deepEqual(output, { role: 'tool', tool_call_id: 'call-1', name: 'multiply', content: '51' })
+  assert.deepEqual(steps.map(step => step.response.id), ['gen-tool', 'gen-fixture'])
+  assert.deepEqual(steps.map(step => step.providerMetadata.openrouter.usage.cost), [0.00003, 0.00007])
+  assert.equal((await result.finalStep).providerMetadata.openrouter.usage.cost, 0.00007)
 })

@@ -53,4 +53,18 @@ The synthetic Jarbird receipt shows [a list-price response](https://jarbird.com/
 
 Missing or inconsistent evidence stops the check. A wrong answer can still carry a charge. Check the receipt and dashboard before retrying an interrupted live call.
 
+## What does a two-step tool call cost?
+
+Run the [tool test](./test.mjs) with `node --test --test-name-pattern='second request' test.mjs`. The pinned OpenRouter adapter reports synthetic charges of $0.00003 and $0.00007. The two steps cost $0.00010 together. Reading only `result.finalStep` misses the first charge.
+
+```js
+const charges = (await result.steps).map(step => step.providerMetadata?.openrouter?.usage?.cost ?? null)
+```
+
+A missing charge leaves the total unknown. Check interrupted attempts and retries separately. Keep raw messages and reasoning private.
+
+On the second request, the adapter adds the optional `name: "multiply"` to the `role: "tool"` result alongside `tool_call_id`. Jarbird skips Anthropic Messages relays when translating a request would discard this field. The assistant’s function name is a separate field. Preserve the original tool history, structured reasoning details, signatures and privacy settings.
+
+This test checks what the SDK sends. It never calls Jarbird. For this model, the example’s `data_collection: 'deny'` setting already excludes relays. Check the actual provider and charge on each step.
+
 This exercise measures no live model behavior, billing or savings. See the [parent example](../) for a separate, optional billable check.

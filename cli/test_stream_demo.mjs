@@ -10,6 +10,16 @@ const html = read('site/stream-receipt.html')
 const moduleText = html.split('<script type="module">')[1].split('</script>')[0]
 const { replay } = await import('data:text/javascript;base64,' + Buffer.from(moduleText).toString('base64'))
 
+test('the static streaming preview links the public image without loading it in the demo', () => {
+  const head = html.split('<style>')[0]
+  const url = 'https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html'
+  assert.ok(head.includes('<link rel="canonical" href="' + url + '">'))
+  assert.ok(head.includes('<meta property="og:url" content="' + url + '">'))
+  assert.ok(head.includes('<meta property="og:image" content="https://jarbird.com/images/night-moon-ridge.png">'))
+  assert.match(head, /<meta property="og:image:alt" content="[^"]+">/)
+  assert.ok(head.includes('<meta name="twitter:card" content="summary_large_image">'))
+})
+
 test('the offline demo embeds the released parser and permits only its own inline assets', () => {
   assert.ok(moduleText.includes(read('npm/index.mjs')), 'Run python3 bench/sync_stream_demo.py')
   assert.equal(html.match(/<script\b/g).length, 1)

@@ -4,6 +4,8 @@ For an existing workload, [install the offline Python commands](./install.md) to
 
 From the repository root, compare the same 1,000 calls with and without cache reads. Both examples use the included rates, work offline, and need only Python 3.10 or later.
 
+On Windows with the Python launcher, replace `./verify.sh` with `py -3 cli/jarbird_diff.py` and keep the same arguments.
+
 ```sh
 ./verify.sh --replay cli/sonnet-rates.json --input 2000 --output 500 --calls 1000
 ./verify.sh --replay cli/sonnet-rates.json --input 2000 --cached 1800 --output 500 --calls 1000

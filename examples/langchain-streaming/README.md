@@ -2,6 +2,8 @@
 
 The [browser demo](https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html) reports $0.00007 for its **Complete** sample. Replay that exact synthetic stream through LangChain.js, then move the same usage object onto the stop event. Both streams contain one answer, one stop and one charge. Only the second produces a doubled cost after the SDK chunks are combined.
 
+[Inspect the browser demo’s source in LiveCodes](https://livecodes.io/?lite&title=OpenRouter%20stream%20receipts%20by%20JarBird&x=https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/eb19159e5f2976554e0d5479bf858e892d999aa2/site/stream-receipt.html). Switch from **Zero cost** to **Missing usage** to see why a missing charge stays unknown. This hosted editor loads a pinned copy of the demo. Keep keys and private streams out.
+
 ## Run both cases
 
 Use Node.js 22.14 or newer from a checkout of this repository. The example imports the [receipt checker](../../npm/index.mjs) directly.

@@ -6,6 +6,10 @@ This local `streamText` example compares OpenRouter and Jarbird using two real a
 
 ## Run without keys
 
+[Compare both receipts in StackBlitz](https://stackblitz.com/github/elevenyellow/openrouter-vs-jarbird-live/tree/eb19159e5f2976554e0d5479bf858e892d999aa2/examples/vercel-ai-sdk/streaming?startScript=check&file=check.mjs&view=editor&terminalHeight=66&title=OpenRouter%20and%20Jarbird%20synthetic%20receipts). StackBlitz installs the dependencies and runs the pinned example. Look for `"correct": true` and `"billedUsd": 0.00007` in both terminal reports. Keep keys and private streams out of hosted editors.
+
+### Run locally
+
 Use Node.js 22.13 or later and npm in this directory.
 
 ```sh
@@ -55,7 +59,9 @@ Missing or inconsistent evidence stops the check. A wrong answer can still carry
 
 ## What does a two-step tool call cost?
 
-Run the [tool test](./test.mjs) with `node --test --test-name-pattern='second request' test.mjs`. The pinned OpenRouter adapter reports synthetic charges of $0.00003 and $0.00007. The two steps cost $0.00010 together. Reading only `result.finalStep` misses the first charge.
+[Open the two-step test in StackBlitz](https://stackblitz.com/github/elevenyellow/openrouter-vs-jarbird-live/tree/eb19159e5f2976554e0d5479bf858e892d999aa2/examples/vercel-ai-sdk/streaming?startScript=test&file=test.mjs:L142&view=editor&terminalHeight=55&title=OpenRouter%20two-step%20tool%20costs). It runs all 22 checks. To run just the [tool test](./test.mjs) locally, use `node --test --test-name-pattern='second request' test.mjs`.
+
+The pinned OpenRouter adapter reports synthetic charges of $0.00003 and $0.00007. The two steps cost $0.00010 together. Reading only `result.finalStep` misses the first charge.
 
 ```js
 const charges = (await result.steps).map(step => step.providerMetadata?.openrouter?.usage?.cost ?? null)

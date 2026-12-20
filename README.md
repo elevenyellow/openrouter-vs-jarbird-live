@@ -6,6 +6,8 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 
 > **[Compare selected rates](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Create a Jarbird account](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Safety & relay privacy](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [API docs](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)**
 
+[Switch from OpenRouter and check your first bill](https://elevenyellow.github.io/openrouter-vs-jarbird-live/openrouter-migration.html) · [Estimate cache writes, hits and misses](https://elevenyellow.github.io/openrouter-vs-jarbird-live/prompt-caching.html)
+
 [When does a warm cache beat cheaper input?](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb) · Both demos work without an API key.
 
 **Try an integration without a key** · [Estimate the cost of an evaluation](./cli/) with your own token counts, list a model in [OpenCode v2](./examples/opencode-v2/) or [v1](./examples/opencode/), [check a Vercel AI SDK receipt](./examples/vercel-ai-sdk/), [check LiteLLM routing and cost fields](./examples/litellm/), [compare two Inspect AI runs](./examples/inspect-ai/) or [audit JSONL receipts](./examples/receipt-audit/) with synthetic fixtures.

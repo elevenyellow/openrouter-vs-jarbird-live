@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenRouter to Jarbird migration guide · Check your client and bill</title>
+<meta name="description" content="Check a Chat Completions migration with LiteLLM, Vercel AI SDK, OpenCode or Inspect AI. Compare matched JSONL receipts locally without sending a prompt.">
+<link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/openrouter-migration.html">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#c8ff4a;--ice:#bfe3ff;--quiet:#adb9d5;--ink:#0b1038;--panel:#131b48;--line:1px solid #414b73;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0 auto;background:var(--ink);color:#f5f5ed;max-width:1160px;padding:0 clamp(16px,4vw,48px) 48px;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;padding:18px 0}
+header{border-bottom:var(--line)}
+header a:first-child,h1,h2{font:400 1.8rem/1.1 "Iowan Old Style",Charter,Georgia,serif;letter-spacing:-.025em}
+header a:first-child{color:inherit;text-decoration:none}
+a,summary,code{color:var(--ice);text-underline-offset:3px}
+a:hover,summary:hover{color:#fff}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+h1{font-size:clamp(2.5rem,5.6vw,4.65rem);margin:10px 0 14px;line-height:1.04}
+h2,p{margin:0}
+p{max-width:74ch}
+small,.eyebrow,code,td{font:14px/1.5 var(--mono)}
+.eyebrow{margin-top:32px;color:var(--lime)}
+small,.note{color:var(--quiet)}
+.note{font-size:.92rem}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);margin-top:28px;border-block:var(--line)}
+section{padding:26px 0;min-width:0}
+h2,section p{margin-bottom:14px}
+section p:last-child{margin-bottom:0}
+.finder{padding-right:clamp(20px,3vw,40px)}
+details{border-top:var(--line)}
+summary{cursor:pointer;min-height:48px;padding:12px 0;font-weight:600}
+summary small{float:right;margin-left:4px}
+details[open] summary{color:var(--lime)}
+details p:last-child{padding-bottom:16px}
+.receipt{background:var(--panel);padding-inline:clamp(16px,3vw,34px)}
+table{width:100%;border-collapse:collapse;margin:20px 0}
+caption{text-align:left;color:var(--lime);font:14px/1.5 var(--mono)}
+th,td{border-bottom:var(--line);padding:9px 0;vertical-align:top}
+th{text-align:left;font-weight:500}
+td{text-align:right;padding-left:10px;white-space:nowrap}
+pre{margin:12px 0 16px;padding:12px;background:#070b28;white-space:pre-wrap;overflow-wrap:anywhere}
+pre code{color:inherit}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+h3{font:500 1rem/1.5 system-ui,sans-serif;color:var(--lime);margin:4px 0 6px}
+.paid{border-block:var(--line)}
+footer{padding-top:24px}
+.cta{display:inline-block;text-decoration:none;background:var(--lime);color:var(--ink);font-weight:600;padding:12px 18px;border-radius:4px}
+.cta:hover{background:#fff;color:var(--ink)}
+@media(max-width:825px){
+ .split,.checks{grid-template-columns:100%}
+ .finder{padding-right:0}
+ .receipt{border-top:var(--line)}
+ .checks{gap:14px}
+}
+@media(max-width:480px){
+ .receipt{background:none;padding-inline:0}
+ summary small{float:none;margin-left:8px}
+ .eyebrow{font-size:.8rem;margin-top:22px}
+}
+</style>
+</head>
+<body>
+<header><a href="./index.html">Jarbird</a><a href="#receipts">Check a bill</a></header>
+<main>
+<p class="eyebrow">Migration guide · Chat Completions</p>
+<h1>Test a move from OpenRouter</h1>
+<p>Test your client locally, then compare two sets of sample receipts. You can do both without an account, an API key or a live model call. To check a real bill, use receipts from a run you already made.</p>
+<div class="split">
+<section class="finder" aria-labelledby="choose">
+<h2 id="choose">Choose your setup</h2>
+<p class="note">Follow the linked setup first. Package installation can use the network. Run each check in its example directory unless specified.</p>
+<details open>
+<summary>LiteLLM <small>Python</small></summary>
+<p>Run <code>python check.py</code> against a local server. Six tests check the request and receipt, including a wrong answer that still incurs a simulated charge.</p>
+<p>In <code>openai/anthropic/claude-sonnet-5.5</code>, the first prefix selects the adapter. The server should receive <code>anthropic/claude-sonnet-5.5</code>.</p>
+<p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/litellm">Set up the LiteLLM check</a></p>
+</details>
+<details>
+<summary>Vercel AI SDK <small>Node.js</small></summary>
+<p>Run <code>npm test</code> with the pinned packages. The mock transport checks both buffered and streaming replies. Keep <code>includeUsage: true</code> for the final stream record and read <code>(await result.usage).raw</code> for the charge.</p>
+<p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/vercel-ai-sdk">Set up the Vercel AI SDK check</a></p>
+</details>
+<details>
+<summary>OpenCode <small>v1 or v2</small></summary>
+<p>Check <code>opencode --version</code>. Use the matching configuration in a scratch directory and look for <code>jarbird/sonnet</code> in the model list. Discovery checks the alias only. OpenCode may fetch catalog metadata.</p>
+<p>On v2, <code>python3 check.py</code> also checks the request against a local server. A single live task can make several billable calls.</p>
+<p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/opencode-v2">OpenCode v2 setup</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/opencode">OpenCode v1 setup</a></p>
+</details>
+<details>
+<summary>Inspect AI <small>Evaluations</small></summary>
+<p>Run <code>python check.py</code> to score two rounds of synthetic answers locally. Both score 2/2, while <code>provider_counts_changed</code> is true. Review the reported charge separately from the score. Keep evaluation logs private.</p>
+<p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/inspect-ai">Compare two Inspect AI runs</a></p>
+</details>
+<details>
+<summary>JSONL <small>Saved receipts</small></summary>
+<p>Pair standard text completions by unique sample ID. The auditor checks the model and token counts, including cache reads, writes and reasoning. It stops on incomplete pairs. Check the inputs, settings and answer quality separately.</p>
+<p><a href="#receipts">Try the sample receipts</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/receipt-audit">Record your own JSONL</a></p>
+</details>
+<details>
+<summary>CLI <small>Cost estimate</small></summary>
+<p>From the repository root, replay a saved price snapshot with Python 3.10 or later. The 2,000 input tokens include 1,800 cache reads.</p>
+<pre><code>./verify.sh --replay cli/sonnet-rates.json --input 2000 --cached 1800 --output 500 --calls 1000</code></pre>
+<p>This estimates a fixed text workload. Replay is offline. The separate <code>--run-live</code> mode can send eight paid requests across both services.</p>
+<p><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/cli">Read the CLI assumptions</a></p>
+</details>
+</section>
+<section class="receipt" id="receipts" tabindex="-1" aria-labelledby="compare">
+<h2 id="compare">Which bill is lower?</h2>
+<p>On billed responses, Jarbird reports the charge in <code>usage.cost</code> and a list-price reference in <code>usage.cost_details.baseline_cost</code>. To compare two runs, read <code>usage.cost</code> from the matching OpenRouter receipts too.</p>
+<table>
+<caption>Synthetic · Two calls · USD</caption>
+<tbody>
+<tr><th scope="row">OpenRouter list reference</th><td>$0.000648</td></tr>
+<tr><th scope="row">Jarbird receipts</th><td>$0.000420</td></tr>
+<tr><th scope="row">Matched OpenRouter receipts</th><td>$0.000390</td></tr>
+</tbody>
+</table>
+<p>In this example, Jarbird comes in below list price but costs <strong>$0.000030 more</strong> than the paired OpenRouter run.</p>
+<p>Try it locally with Python 3.10 or later. In <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/receipt-audit">examples/receipt-audit</a>, first compare against list price.</p>
+<pre><code>python3 receipts.py synthetic-jarbird.jsonl --expect 2</code></pre>
+<p>Now compare against the other two receipts.</p>
+<pre><code>python3 receipts.py synthetic-jarbird.jsonl --openrouter synthetic-openrouter.jsonl --expect 2</code></pre>
+<p class="note">Look for <code>lower_cost</code> to change from <code>true</code> to <code>false</code>. These invented amounts illustrate the comparison only.</p>
+</section>
+</div>
+<section aria-labelledby="keep">
+<h2 id="keep">What can change the bill?</h2>
+<div class="checks">
+<div>
+<h3>Prompt caching</h3>
+<p>A warm prefix can disappear when routes change. Compare cache reads and writes across runs. A missing count means unknown. <a href="./cache.html">Estimate the cache break-even point</a>.</p>
+</div>
+<div>
+<h3>Reasoning settings</h3>
+<p>On the Sonnet 5.5 example, sending both <code>reasoning_effort</code> and nested <code>reasoning.effort</code> can rule out a relay. <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/680110d22e4ddcc73e2f7bb97080ee5fef5bd369/examples/reasoning-effort">Check the final JSON locally</a>. Preserve privacy settings.</p>
+</div>
+<div>
+<h3>Tools and retries</h3>
+<p>Count every step in the dashboard, including retries. Keep tool loops and separately priced features out of the text-only comparison. A wrong answer can still cost money.</p>
+</div>
+</div>
+</section>
+<section class="paid" aria-labelledby="live">
+<h2 id="live">Ready for a paid check?</h2>
+<p>Only proceed if you accept the charge. Review <a href="https://jarbird.com/safety/?utm_source=gh_pages&amp;utm_medium=guide&amp;utm_campaign=d3migrate">relay privacy</a>, model availability and your balance. Ordinary relays can see and may log requests and replies. Use public test data in a clean project with tools disconnected.</p>
+<p>Keep your OpenRouter settings intact. Set up a separate server-side client with base URL <code>https://jarbird.com/api/v1</code> and a Jarbird key from your secret manager. Follow the example’s optional paid step once. A token limit alone cannot cap spend.</p>
+<p>Check the answer or correctness flag. Confirm the route and charge in the dashboard’s Requests view before retrying, even after a timeout. A local test cannot verify live access or settlement.</p>
+</section>
+</main>
+<footer>
+<a href="https://jarbird.com/docs/?utm_source=gh_pages&amp;utm_medium=guide&amp;utm_campaign=d3migrate#response">Read the API response guide</a>
+<a class="cta" href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=guide&amp;utm_campaign=d3migrate">Create a Jarbird account</a>
+</footer>
+</body>
+</html>

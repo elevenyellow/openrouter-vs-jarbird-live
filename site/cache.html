@@ -2,6 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html">
 <title>Prompt cache break-even calculator · Jarbird</title>
 <meta name="description" content="Compare a warm prompt cache with a lower input rate on a cold route. Calculate the break-even cache share for one LLM request, including output costs.">
 <style>
@@ -49,6 +50,7 @@ code{overflow-wrap:anywhere}
 <header><b>Jarbird</b><small>Cache calculator</small></header>
 <h1>Is the cache worth keeping?</h1>
 <p>A lower input price can still cost more if switching routes loses a cached prompt. Compare one request on the same model with identical token counts.</p>
+<p style="margin-top:12px">Reusing a prefix across calls? <a href="./prompt-caching.html">Compare Claude Sonnet cache writes and reads on OpenRouter and Jarbird</a>.</p>
 <main>
 <section aria-label="Request and prices">
 <div class="row"><small>Illustrative rates only</small><button type="button" id="reset">Reset example ↺</button></div>

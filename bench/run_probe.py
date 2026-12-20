@@ -516,8 +516,11 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
             )
         live_section = "\n".join(live_lines)
 
+    readme_descriptions = {
+        "vercel-ai-sdk/streaming": "Replay a synthetic Vercel AI SDK stream or [check a saved SSE response with Node.js](./npm/).",
+    }
     checks = "\n".join(
-        f"- **[{question}](./examples/{path}/)** {description}"
+        f"- **[{question}](./examples/{path}/)** {readme_descriptions.get(path, description)}"
         for path, question, description in LOCAL_CHECKS
     )
     counts = snapshot["bird_counts"]

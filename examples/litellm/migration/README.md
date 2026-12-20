@@ -20,7 +20,7 @@ The two fixtures exercise different behavior in LiteLLM 1.114.2.
 | `openrouter/anthropic/claude-sonnet-5.5` | `openai/anthropic/claude-sonnet-5.5` | `max_tokens` |
 | `openrouter/openai/gpt-6-sol` | `openai/openai/gpt-6-sol` | `max_completion_tokens` |
 
-The first `openai/` selects the adapter. The second namespace belongs to the model. Check `wireModel` for the final ID and `wireSettings` for each adapter’s cap field. The OpenRouter adapter adds `usage.include`. Its absence on the other request says nothing about a future charge.
+The first `openai/` selects the adapter. The second namespace belongs to the model. Check `wireModel` for the final ID and `wireSettings` for each adapter’s cap field. The adapter adds `usage.include`, a [deprecated OpenRouter setting](https://openrouter.ai/docs/cookbook/administration/usage-accounting). OpenRouter returns usage automatically. Read the charge from the response.
 
 ## Check your settings
 

@@ -1,6 +1,6 @@
 # Missing streaming usage or cost in the Vercel AI SDK?
 
-A reply can finish before its receipt arrives. Check that the outgoing Chat Completions request sets `stream_options.include_usage` to `true`, then consume the stream through the final usage event. A missing charge is unknown. Never record it as zero.
+A reply can finish before its receipt arrives. Consume the Chat Completions stream through the final usage event. To [check a saved SSE response](../../../npm/) without an SDK, use the offline Node.js command. A missing charge is unknown. Never record it as zero.
 
 This local `streamText` example compares OpenRouter and Jarbird using two real adapters and synthetic server-sent events (SSE). It checks what each adapter sends and whether the billed amount survives the switch.
 
@@ -25,13 +25,15 @@ Expect two synthetic reports with `correct: true`, `include_usage: true`, and `p
 | Setting | OpenRouter adapter | Compatible adapter for Jarbird |
 |---|---|---|
 | Base URL | OpenRouter default | `https://jarbird.com/api/v1`, with `name: 'jarbird'` |
-| Usage request | `compatibility: 'strict'` | `includeUsage: true` |
+| Settings that serialize `stream_options.include_usage` | `compatibility: 'strict'` | `includeUsage: true` |
 | Routing option | `providerOptions.openrouter.provider.data_collection` | `providerOptions.jarbird.provider.data_collection` |
 | Low effort | `providerOptions.openrouter.reasoning.effort` | Top-level `reasoning: 'low'` |
 | Effort sent to the API | `reasoning.effort` | `reasoning_effort` |
 | Route in the fixture | `(await result.finalStep).providerMetadata.openrouter.provider` and raw chunks | Raw chunks only |
 
-The [negative tests](./test.mjs) catch two failures without SDK warnings. The pinned OpenRouter adapter drops generic `reasoning: 'low'` and omits `stream_options` by default. The compatible adapter named `jarbird` drops the policy if it stays under `providerOptions.openrouter`. Keep exactly one reasoning field and verify every required policy on the final request before sending real data.
+[OpenRouter includes usage automatically](https://openrouter.ai/docs/cookbook/administration/usage-accounting) and marks `stream_options.include_usage` as deprecated. The flag here checks what each adapter serializes. Only the returned receipt tells you what was charged.
+
+The [negative tests](./test.mjs) catch configuration changes without SDK warnings. The pinned OpenRouter adapter drops generic `reasoning: 'low'` and omits `stream_options` by default. The compatible adapter named `jarbird` drops the policy if it stays under `providerOptions.openrouter`. Keep exactly one reasoning field and verify every required policy on the final request before sending real data.
 
 The demo checks serialization only. It cannot verify enforcement. [OpenRouter documents separate controls](https://openrouter.ai/docs/guides/routing/provider-selection) for data collection and zero data retention. This example uses the former. For Claude Sonnet 5.5 in this example, Jarbird sends requests with that restriction only to OpenRouter. Review [Jarbird’s routing and privacy limits](https://jarbird.com/safety/) before using any live service.
 

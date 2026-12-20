@@ -1,0 +1,19 @@
+{
+  "name": "jarbird-stream-receipt",
+  "version": "0.1.0",
+  "description": "Verify one OpenRouter or JarBird Chat Completions SSE receipt offline. Read usage.cost after stop and [DONE], without logging text.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.14.0" },
+  "files": ["index.mjs", "index.d.ts", "cli.mjs"],
+  "exports": { "types": "./index.d.ts", "import": "./index.mjs" },
+  "types": "./index.d.ts",
+  "bin": { "jarbird-stream-receipt": "cli.mjs" },
+  "scripts": { "test": "node --test test.mjs" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elevenyellow/openrouter-vs-jarbird-live.git",
+    "directory": "npm"
+  },
+  "keywords": ["openrouter", "chat-completions", "sse", "usage", "token-cost"]
+}

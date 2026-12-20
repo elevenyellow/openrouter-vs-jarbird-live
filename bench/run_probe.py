@@ -460,6 +460,8 @@ LOCAL_CHECKS = (
 )
 
 DEVELOPER_KIT = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20"
+MIGRATION_GUIDE = "https://jarbird.com/docs/openrouter-migration/?utm_source=gh_pages&utm_medium=guide&utm_campaign=d3migrate"
+CACHE_CALCULATOR = "https://jarbird.com/pricing/prompt-caching/?utm_source=gh_pages&utm_medium=calculator&utm_campaign=d3cache"
 
 
 def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | None) -> str:
@@ -527,7 +529,7 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 
 > **[Compare selected rates](https://jarbird.com/compare/?{utm}) · [Create a Jarbird account](https://jarbird.com/app/signup?{utm}) · [Safety & relay privacy](https://jarbird.com/safety/?{utm}) · [API docs](https://jarbird.com/docs/?{utm})**
 
-[Switch from OpenRouter and check your first bill](https://elevenyellow.github.io/openrouter-vs-jarbird-live/openrouter-migration.html) · [Estimate cache writes, hits and misses](https://elevenyellow.github.io/openrouter-vs-jarbird-live/prompt-caching.html)
+[Switch from OpenRouter and check your first bill]({MIGRATION_GUIDE}) · [Estimate cache writes, hits and misses]({CACHE_CALCULATOR})
 
 ## Run locally without a key
 
@@ -868,8 +870,8 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   <h1>How much would the same evaluation cost?</h1>
   <div class="guides">
     <a href="#receipt-generator">Estimate monthly spend</a>
-    <a href="./openrouter-migration.html">Switch from OpenRouter</a>
-    <a href="./prompt-caching.html">Estimate prompt caching costs</a>
+    <a href="{html.escape(MIGRATION_GUIDE)}">Switch from OpenRouter</a>
+    <a href="{html.escape(CACHE_CALCULATOR)}">Estimate prompt caching costs</a>
   </div>
   <nav class="checks" aria-labelledby="checks-title">
     <h2 id="checks-title">Run locally without a key</h2>
@@ -940,7 +942,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 
   <div class="card" id="receipt-generator">
     <h2>Estimate monthly token costs</h2>
-    <p class="muted" style="margin-top:0">Enter monthly usage at OpenRouter list rates. This estimate uses four input tokens per output token and a single published route at <code>{prices_as_of_esc}</code>. We exclude offers with either input or output above list. Estimates omit cache reads and writes, long-context pricing, tools and funding fees. Actual routes and charges vary.</p>
+    <p class="muted" style="margin-top:0">Enter monthly usage at OpenRouter list rates. This estimate uses four input tokens per output token and a single published route at <code>{prices_as_of_esc}</code>. <a href="https://jarbird.com/pricing/?utm_source=gh_pages&amp;utm_medium=calculator&amp;utm_campaign=d3estimate#calculator">Choose a different input and output mix on Jarbird</a>. We exclude offers with either input or output above list. Estimates omit cache reads and writes, long-context pricing, tools and funding fees. Actual routes and charges vary.</p>
 
     <div class="receipt-grid">
       <div>

@@ -1,4 +1,5 @@
 """Regression checks for the published price tables and workload calculator."""
+import html
 import unittest
 
 from jarbird_diff import run_probe
@@ -52,9 +53,17 @@ class ComparisonTests(unittest.TestCase):
         self.assertIn(f'href="{kit}"', page)
         self.assertIn("https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator", readme)
         self.assertEqual(page.count('id="receipt-generator"'), 1)
-        for tool in ("openrouter-migration.html", "prompt-caching.html", "cache.html"):
-            self.assertIn(f"](https://elevenyellow.github.io/openrouter-vs-jarbird-live/{tool})", readme)
-            self.assertIn(f'href="./{tool}"', page)
+        self.assertIn("](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html)", readme)
+        self.assertIn('href="./cache.html"', page)
+        root = run_probe.ROOT
+        index = (root / "site/index.html").read_text(encoding="utf-8")
+        for path, medium, campaign in (("docs/openrouter-migration", "guide", "d3migrate"),
+                                       ("pricing/prompt-caching", "calculator", "d3cache")):
+            target = f"https://jarbird.com/{path}/?utm_source=gh_pages&utm_medium={medium}&utm_campaign={campaign}"
+            for doc in (readme, (root / "README.md").read_text(), (root / "cli/README.md").read_text()):
+                self.assertEqual(doc.count(f"]({target})"), 1)
+            for doc in (page, index, (root / "site/cache.html").read_text()):
+                self.assertEqual(doc.count(f'href="{html.escape(target)}"'), 1)
         self.assertIn("](./examples/litellm/)", readme)
         self.assertIn(f'href="{repo}/tree/main/examples/litellm"', page)
         tags = "utm_source=gh_pages&amp;utm_medium={}&amp;utm_campaign={}"
@@ -63,6 +72,12 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(page.count(f'href="{href}"'), 1)
         docs = "https://jarbird.com/docs/?" + tags.format("calculator", "d3estimate")
         self.assertIn(f'href="{docs}#get-a-key"', page)
+        mix = "https://jarbird.com/pricing/?" + tags.format("calculator", "d3estimate") + "#calculator"
+        for doc in (page, index):
+            intro = doc.split('id="receipt-generator"', 1)[1].split('class="receipt-grid"', 1)[0]
+            self.assertIn("four input tokens per output token", intro)
+            self.assertIn(f'href="{mix}"', intro)
+            self.assertEqual(doc.count(mix), 1)
 
     def test_every_price_and_probe_table_has_its_own_focusable_scroll_region(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"

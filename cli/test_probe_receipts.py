@@ -3,6 +3,8 @@ import contextlib
 import io
 import json
 import os
+import re
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from jarbird_diff import run_probe as probe
@@ -54,6 +56,23 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual([probe.result_label(row) for row in rows].count("HTTP only"),6)
         for private in ("sentinel-private","fixture-key","bug_line","acct_772"):
             self.assertNotIn(private,json.dumps(rows))
+
+    def test_static_link_previews_survive_a_refresh(self):
+        snapshot = probe.parse_catalog_diff(
+            {"markup_rate": 0, "prices_as_of": "2026-12-20T00:00:00Z", "models": []}, {})
+        site = Path(__file__).resolve().parents[1] / "site"
+        for slug, text in (("", probe.render_html(snapshot, [])),
+                           ("", (site / "index.html").read_text(encoding="utf-8")),
+                           ("cache.html", (site / "cache.html").read_text(encoding="utf-8"))):
+            with self.subTest(slug=slug):
+                canonical = "https://elevenyellow.github.io/openrouter-vs-jarbird-live/" + slug
+                title = re.search(r"<title>([^<>]+)</title>", text).group(1)
+                description = re.search(r'<meta name="description" content="([^"]+)"', text).group(1)
+                self.assertIn(f'<link rel="canonical" href="{canonical}">', text)
+                for key, expected in (("title", title), ("description", description), ("url", canonical),
+                                      ("type", "website"), ("image", "https://jarbird.com/images/night-moon-ridge.png")):
+                    self.assertEqual(re.findall(fr'<meta property="og:{key}" content="([^"]+)"', text), [expected])
+                self.assertIn('<meta name="twitter:card" content="summary_large_image">', text)
 
     def test_http_200_does_not_establish_a_good_answer(self):
         self.assertEqual(probe.result_label({"http_status":200, "passed":False,

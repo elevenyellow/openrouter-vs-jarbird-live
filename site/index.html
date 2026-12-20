@@ -6,6 +6,15 @@
 <title>OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads</title>
 <link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
 <meta name="description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
+<meta property="og:title" content="OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads">
+<meta property="og:description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
+<meta property="og:url" content="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jarbird.com/images/night-moon-ridge.png">
+<meta property="og:image:alt" content="Birds fly past the moon above a ridge at night.">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1347">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     color-scheme: dark;
@@ -30,6 +39,19 @@
   pre { background:#0b0f17; border:1px solid var(--border); padding:14px; border-radius:6px; overflow-x:auto; font-size:0.86rem; }
   .eyebrow { display:inline-block; font-size:0.74rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--lime); border:1px solid rgba(200,255,46,.35); padding:4px 9px; border-radius:3px; margin-bottom:12px; }
   .sub { overflow-wrap:anywhere; color:var(--muted); max-width:740px; margin:0 0 18px; font-size:0.98rem; }
+  .guides { display:flex; flex-wrap:wrap; column-gap:20px; overflow-wrap:anywhere; }
+  .guides a { padding:6px 0; }
+  .checks { margin:18px 0 16px; overflow-wrap:anywhere; }
+  .checks-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  @media (max-width: 760px) { .checks-grid { grid-template-columns:minmax(0,1fr); } }
+  .checks-grid a { padding:14px; border:1px solid var(--border); border-radius:6px; background:var(--panel); text-decoration:none; }
+  .checks-grid a:hover { border-color:var(--lime); }
+  .checks-grid strong { text-decoration:underline; text-underline-offset:3px; }
+  .checks-grid span { display:block; margin-top:6px; color:var(--fg); font-size:0.92rem; }
+  .checks summary { width:fit-content; padding:10px 0; font-weight:600; cursor:pointer; }
+  .checks p { margin:0 0 6px; color:var(--muted); }
+  .checks p a { display:inline-block; padding:5px 0; }
+  :focus-visible { outline:3px solid var(--lime); outline-offset:3px; }
   .cta-bar { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px; }
   .btn { display:inline-block; padding:10px 16px; border-radius:5px; font-weight:800; text-decoration:none; font-size:0.92rem; cursor:pointer; border:1px solid transparent; }
   .btn-lime { background:var(--lime); color:#090c10; }
@@ -86,9 +108,26 @@
 <div class="wrap">
   <span class="eyebrow mono">PRICE SNAPSHOT · 2026-12-20T00:09:48Z</span>
   <h1>How much would the same evaluation cost?</h1>
-  <p class="sub"><a href="./openrouter-migration.html">Switch from OpenRouter and check your first bill</a> · <a href="./prompt-caching.html">Estimate cache writes, hits and misses</a></p>
-  <p class="sub"><a href="./cache.html">Calculate the cache break-even point</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a> · No API key required for either demo.</p>
-  <p class="sub"><a href="#receipt-generator">Estimate monthly spend</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">Replay costs offline</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode-v2">OpenCode v2</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode">OpenCode v1</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/inspect-ai">Inspect AI</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk">Vercel AI SDK</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/litellm">LiteLLM</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/receipt-audit">Audit JSONL receipts</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/reasoning-effort">Check Claude reasoning settings</a></p>
+  <div class="guides">
+    <a href="#receipt-generator">Estimate monthly spend</a>
+    <a href="./openrouter-migration.html">Switch from OpenRouter</a>
+    <a href="./prompt-caching.html">Estimate prompt caching costs</a>
+  </div>
+  <nav class="checks" aria-labelledby="checks-title">
+    <h2 id="checks-title">Run locally without a key</h2>
+    <div class="checks-grid">
+      <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/openrouter-csv"><strong>What might my calls cost?</strong><span>Reprice a redacted CSV using a dated snapshot for eight models.</span></a>
+      <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/litellm/migration"><strong>What does LiteLLM send?</strong><span>Compare model IDs, reasoning settings and output limits across adapters.</span></a>
+      <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk/streaming"><strong>Where is the streaming cost?</strong><span>Replay synthetic Vercel AI SDK streams and inspect the final usage event.</span></a>
+    </div>
+    <details>
+      <summary>More SDKs and receipt checks</summary>
+      <p>Estimate costs · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">Replay one model offline</a> · <a href="./cache.html">Find the cache break-even point</a></p>
+      <p>List a model · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode-v2">OpenCode v2</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode">OpenCode v1</a></p>
+      <p>Check a receipt · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/litellm">LiteLLM</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk">Vercel AI SDK</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/reasoning-effort">Claude reasoning settings</a></p>
+      <p>Audit a run · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/inspect-ai">Compare two Inspect AI runs</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/receipt-audit">Audit JSONL receipts</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a></p>
+    </details>
+  </nav>
   <p class="sub">First-party comparison between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, 0% beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>2026-12-20T00:24:00Z</code>.</p>
 
   <div class="cta-bar">

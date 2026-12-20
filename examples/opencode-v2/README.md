@@ -17,6 +17,10 @@ scratch=$(mktemp -d) &&
 
 Expect `jarbird/sonnet`. If it is missing, check the version and confirm the file is named `opencode.json` in the working directory. This step submits no prompt. It checks local configuration only.
 
+## Tool calls and cache settings
+
+In a local OpenCode 2.6.5 test with Claude Sonnet 5.5, the built-in `openrouter` provider with a `baseURL` override put `cache_control` on the last tool definition. Setting the example model’s `compatibility.cacheFormat` to `anthropic` did the same. That marker prevents JarBird from translating the request for Anthropic Messages relays. The `jarbird/sonnet` example left this option unset and sent no tool marker. Keep any required cache and privacy settings. Route and price can still vary.
+
 ## Optional paid task
 
 Ordinary relays can see prompts, responses and project context. Use an empty scratch directory with no private data, connected tools or confidential instructions. Read the [routing notes](https://jarbird.com/safety/?utm_source=github&utm_medium=example&utm_campaign=d3opencode2) first. **One task can make several billable requests.**

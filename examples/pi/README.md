@@ -38,7 +38,7 @@ For live use, [review relay privacy](https://jarbird.com/safety/) before [creati
 
 ## Verify the conversion
 
-`node --test test.mjs` runs offline using only Node. To replay a synthetic stream through the pinned Pi adapter, install it in a disposable directory. This fetches npm packages. The test injects a mock transport and uses a reserved `.invalid` host and a dummy key.
+`node --test test.mjs` runs offline using only Node. To replay the same synthetic stream under two provider IDs, install the pinned Pi adapter in a disposable directory. This fetches npm packages. The test injects a mock transport and uses a reserved `.invalid` host and a dummy key.
 
 ```sh
 probe=$(mktemp -d) &&
@@ -47,4 +47,10 @@ probe=$(mktemp -d) &&
   node "$probe/wire.mjs"
 ```
 
-The fixture counts 25 input tokens, including 10 cache reads, plus 2 output tokens. At the sample list rates, `(15 × 2 + 10 × 0.10 + 2 × 10) / 1,000,000` gives $0.000051. The synthetic receipt deliberately reports $0.000020. Neither number is a live measurement.
+The fixture counts 25 input tokens, including 10 cache reads, plus 2 output tokens. At the sample list rates, `(15 × 2 + 10 × 0.10 + 2 × 10) / 1,000,000` gives $0.000051. The synthetic receipt deliberately reports $0.000020. These amounts test the adapter. JarBird’s relay billing checks would reject cached usage on a 25-token prompt.
+
+**Check cache markers before comparing costs.** With short cache retention, this Pi 1.10.0 test changes only the provider ID. For `openrouter`, Pi adds `cache_control` to the system text, last tool definition and user text. For `jarbird`, Pi adds none. A marker alone cannot establish a cache hit.
+
+For this Sonnet 5.5 request, a tool-definition marker prevents translation to an Anthropic Messages relay. OpenRouter can still be eligible. Keep the separate `jarbird` provider and leave `compat.cacheControlFormat` unset as in the generated configuration. Preserve your privacy settings and tool history.
+
+For each live step, compare the reported charge, cache reads and writes in the receipts. If the amounts for `usage.cost` and `usage.cost_details.baseline_cost` are equal and positive, that step ran at [list price](https://jarbird.com/docs/#list-price). A missing charge is unknown.

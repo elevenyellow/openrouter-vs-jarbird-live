@@ -463,6 +463,7 @@ LOCAL_CHECKS = (
 )
 
 DEVELOPER_KIT = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20"
+EXAMPLE_REQUEST = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/issues/new?template=openrouter-example.yml"
 MIGRATION_GUIDE = "https://jarbird.com/docs/openrouter-migration/?utm_source=gh_pages&utm_medium=guide&utm_campaign=d3migrate"
 CACHE_CALCULATOR = "https://jarbird.com/pricing/prompt-caching/?utm_source=gh_pages&utm_medium=calculator&utm_campaign=d3cache"
 
@@ -547,6 +548,8 @@ The browser calculator uses the `{snapshot['prices_as_of']}` price snapshot. The
 {checks}
 - **[How do I track OpenAI Python costs without saving replies?](./examples/receipt-audit/)** Keep the billing fields and [audit JSONL with the offline CLI](./cli/install.md).
 
+[Request a cost or migration example on GitHub]({EXAMPLE_REQUEST}). Choose your client and a test case. The issue is public, so leave out keys, prompts and receipts.
+
 <details>
 <summary>Postman, OpenAPI and more SDK checks</summary>
 
@@ -554,7 +557,7 @@ The browser calculator uses the `{snapshot['prices_as_of']}` price snapshot. The
 - **List a model** · [OpenCode v2](./examples/opencode-v2/) · [OpenCode v1](./examples/opencode/) · [Generate Pi models.json](./examples/pi/)
 - **Check endpoint capabilities** · [Tools and structured output](./examples/model-discovery/) · [OpenAPI](./site/catalog.openapi.json) · [Postman guide](./examples/postman/) · [Collection JSON](./site/catalog.postman_collection.json)
 - **Check a receipt** · [LiteLLM](./examples/litellm/) · [Vercel AI SDK](./examples/vercel-ai-sdk/) · [Claude reasoning settings](./examples/reasoning-effort/)
-- **Audit a run** · [Compare two Inspect AI runs](./examples/inspect-ai/) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
+- **Audit a run** · [Check a Promptfoo cost threshold](./examples/promptfoo/) · [Compare two Inspect AI runs](./examples/inspect-ai/) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
 
 </details>
 
@@ -940,8 +943,9 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
       <p>List a model · <a href="{examples}/opencode-v2">OpenCode v2</a> · <a href="{examples}/opencode">OpenCode v1</a></p>
       <p>Check endpoint capabilities · <a href="{examples}/model-discovery">Tools and structured output</a> · <a href="./catalog.openapi.json">OpenAPI</a> · <a href="{examples}/postman">Postman guide</a> · <a href="./catalog.postman_collection.json">Collection JSON</a></p>
       <p>Check a receipt · <a href="{examples}/litellm">LiteLLM</a> · <a href="{examples}/vercel-ai-sdk">Vercel AI SDK</a> · <a href="{examples}/reasoning-effort">Claude reasoning settings</a></p>
-      <p>Audit a run · <a href="{examples}/inspect-ai">Compare two Inspect AI runs</a> · <a href="{examples}/receipt-audit">Audit JSONL receipts</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a></p>
+      <p>Audit a run · <a href="{examples}/promptfoo">Check a Promptfoo cost threshold</a> · <a href="{examples}/inspect-ai">Compare two Inspect AI runs</a> · <a href="{examples}/receipt-audit">Audit JSONL receipts</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a></p>
     </details>
+    <p><a href="{EXAMPLE_REQUEST}">Request a cost or migration example on GitHub</a>. Choose your client and a test case. The issue is public, so leave out keys, prompts and receipts.</p>
   </nav>
   <p class="sub">First-party comparison between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, {markup_label(snapshot)} beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
 

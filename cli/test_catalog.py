@@ -52,6 +52,9 @@ class ComparisonTests(unittest.TestCase):
         self.assertIn(f'href="{kit}"', page)
         self.assertIn("https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator", readme)
         self.assertEqual(page.count('id="receipt-generator"'), 1)
+        for tool in ("openrouter-migration.html", "prompt-caching.html", "cache.html"):
+            self.assertIn(f"](https://elevenyellow.github.io/openrouter-vs-jarbird-live/{tool})", readme)
+            self.assertIn(f'href="./{tool}"', page)
         self.assertIn("](./examples/litellm/)", readme)
         self.assertIn(f'href="{repo}/tree/main/examples/litellm"', page)
         tags = "utm_source=gh_pages&amp;utm_medium={}&amp;utm_campaign={}"

@@ -1019,6 +1019,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 
   <div class="card">
     <h2>Synthetic probe results</h2>
+    <p><a href="./receipt-dataset.html">Inspect 28 recorded calls from December 18 and 20, 2026</a> · JSONL downloads, method and audit notebook</p>
     <p class="muted">The tool check reads selected arguments of the first call. The code check looks for a line number and an operator. Both can miss mistakes. The cache, ZDR and secret-routing probes check HTTP 200 only. A pass on these rows cannot verify a cache hit, a provider identity or a retention policy.</p>
     {live_block}
   </div>

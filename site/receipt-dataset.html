@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarbird and OpenRouter probe receipts · December 2026</title>
+<meta name="description" content="Inspect 28 synthetic API calls from two December 2026 runs. Download the JSONL receipts and distinguish basic output checks from HTTP status checks.">
+<link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html">
+<meta property="og:title" content="Jarbird and OpenRouter probe receipts · December 2026">
+<meta property="og:description" content="Inspect 28 synthetic API calls from two December 2026 runs. Download the JSONL receipts and distinguish basic output checks from HTTP status checks.">
+<meta property="og:url" content="https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jarbird.com/images/night-moon-ridge.png">
+<meta property="og:image:alt" content="Birds fly past the moon above a ridge at night.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "@id": "https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html#dataset",
+  "url": "https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html",
+  "name": "Jarbird and OpenRouter probe receipts, December 2026",
+  "description": "Jarbird recorded 28 synthetic API calls in two runs on December 18 and 20, 2026. All returned HTTP 200. Sixteen calls had a basic output check. The other twelve passed on HTTP status alone.",
+  "creator": {"@type": "Organization", "name": "Jarbird", "url": "https://jarbird.com/"},
+  "isAccessibleForFree": true,
+  "temporalCoverage": ["2026-12-18T09:16:36Z", "2026-12-20T00:24:18Z"],
+  "measurementTechnique": "https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/bench/run_probe.py#L164-L353",
+  "variableMeasured": ["http_status", "passed", "latency_ms", "usage_cost", "provider_route"],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "December 18, 2026",
+      "encodingFormat": "JSONL",
+      "contentUrl": "https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/receipts/2026-12-18/09.jsonl"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "December 20, 2026",
+      "encodingFormat": "JSONL",
+      "contentUrl": "https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/receipts/2026-12-20/00.jsonl"
+    }
+  ]
+}
+</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ice:#bfe3ff;--lime:#c8ff4a;--muted:#b0bbdf;--rule:1px solid #3a4669;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{background:#0b1038;color:#f1f3fb;font:1rem/1.55 system-ui,sans-serif;margin:0 auto;max-width:1120px;padding:0 clamp(18px,5vw,60px) 40px;overflow-wrap:anywhere}
+header,footer,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px}
+header,footer{padding:18px 0;border-bottom:var(--rule)}
+footer{border-top:var(--rule);border-bottom:0;color:var(--muted);font-size:.9rem}
+a{color:var(--ice);text-underline-offset:4px}
+a:hover{color:white}
+a:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+nav a,footer a{padding:7px 0}
+h1,h2,.brand{font:400 2rem/1.12 "Iowan Old Style",Charter,Georgia,serif;letter-spacing:-.025em;margin:0}
+.brand{font-size:1.8rem;color:inherit;text-decoration:none}
+h1{font-size:clamp(2.5rem,6vw,4.8rem);line-height:1.03;max-width:17ch;margin:16px 0 20px;text-wrap:balance}
+h2{font-size:clamp(1.65rem,3vw,2.15rem)}
+p{margin:0 0 14px;max-width:67ch}
+p:last-child{margin:0}
+code,small,.tag{font: .88rem/1.55 var(--mono)}
+code{color:var(--ice)}
+small{display:block;color:var(--muted)}
+.tag{color:var(--lime);text-transform:uppercase;letter-spacing:.09em;font-size:.8rem}
+.intro{padding:clamp(28px,5vw,56px) 0 32px}
+.lead{font-size:clamp(1.1rem,2vw,1.28rem);max-width:65ch}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px 48px;padding:32px 0;border-top:var(--rule)}
+.split h2+p{margin-top:12px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:10px 0 10px 10px;border-bottom:var(--rule)}
+th{font-weight:500}
+th:first-child{text-align:left;padding-left:0}
+thead th{vertical-align:bottom;padding-top:0;color:var(--muted);font-size:.9rem}
+td{font:1rem/1.4 var(--mono)}
+tfoot :is(th,td){color:var(--lime);border:none}
+.track{display:flex;height:7px;margin-top:12px;gap:2px}
+.track span:first-child{background:var(--lime);flex:16}
+.track span+span{background:#83a4da;flex:12}
+.key{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font: .83rem/1.5 var(--mono)}
+.key span:first-child{color:var(--lime)}
+.key span+span{color:var(--ice);text-align:right}
+.file{margin-bottom:20px}
+.file a{display:inline-block;padding:0 0 6px;font-weight:600}
+.file small{font-size:.78rem}
+.sha{display:block;margin-top:4px;color:var(--muted);font-size:.78rem;word-break:break-all}
+.open{display:inline-block;padding:11px 17px;background:var(--lime);color:#0b1038;font-weight:650;text-decoration:none;border-radius:4px}
+.open:hover{background:white;color:#0b1038}
+@media(max-width:740px){.split{grid-template-columns:100%;gap:18px;padding:24px 0}nav{font-size:.9rem}th,td{padding-left:6px}thead th{font-size:.8rem}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://jarbird.com/">Jarbird</a>
+  <nav aria-label="Dataset"><a href="#files">Files</a><a href="#method">Method</a><a href="#limits">Limits</a></nav>
+</header>
+<main id="dataset">
+  <div class="intro">
+    <span class="tag">First-party dataset · December 2026</span>
+    <h1>Jarbird and OpenRouter probe receipts</h1>
+    <p class="lead">Jarbird recorded 28 synthetic API calls in two runs on December 18 and 20, 2026. All returned HTTP 200. Sixteen calls had a basic output check. The other twelve passed on HTTP status alone.</p>
+  </div>
+  <section class="split" aria-labelledby="coverage">
+    <div>
+      <h2 id="coverage">What was checked?</h2>
+      <p>Both APIs received tool and code requests. Only Jarbird received the cache and routing tests. The workloads differ, so overall pass rates cannot rank the two APIs.</p>
+    </div>
+    <div>
+      <table aria-labelledby="coverage">
+        <thead><tr><th scope="col">API</th><th scope="col">Output check</th><th scope="col">HTTP only</th><th scope="col">Total</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Jarbird</th><td>8</td><td>12</td><td>20</td></tr>
+          <tr><th scope="row">OpenRouter</th><td>8</td><td>0</td><td>8</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Both runs</th><td>16</td><td>12</td><td>28</td></tr></tfoot>
+      </table>
+      <div aria-hidden="true"><div class="track"><span></span><span></span></div>
+        <div class="key"><span>16 output checks</span><span>12 HTTP only</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="split" id="files">
+    <div>
+      <h2>Download the receipts</h2>
+      <p>Each free JSONL file contains 14 records, one per call. The timestamps mark the end of each run in UTC. Each SHA-256 digest covers the complete file.</p>
+    </div>
+    <div>
+      <div class="file">
+        <a href="https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/receipts/2026-12-18/09.jsonl">December 18, 2026 · JSONL</a>
+        <small><time datetime="2026-12-18T09:16:36Z">09:16:36 UTC</time> · 4,754 bytes</small>
+        <code class="sha">1d6612e989eb4ec4437e0e8f94bb961a28e667e97e63c16cc68036b80f0da32c</code>
+      </div>
+      <div class="file">
+        <a href="https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/receipts/2026-12-20/00.jsonl">December 20, 2026 · JSONL</a>
+        <small><time datetime="2026-12-20T00:24:18Z">00:24:18 UTC</time> · 4,773 bytes</small>
+        <code class="sha">07c8b4beaafa7e65dd7a8387fb981994a5b5a8e1c211ecae634a2c31b12e6040</code>
+      </div>
+      <p><a class="open" href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/94d41d915fdd8eff6efb8033252594754c7858b7/notebooks/route_receipts.ipynb">Open the audit in Colab</a></p>
+      <p>Choose a run and select <strong>Run all</strong>. The <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/94d41d915fdd8eff6efb8033252594754c7858b7/notebooks/route_receipts.ipynb">notebook</a> reads one public file. It needs no package installs or API keys and sends no model requests.</p>
+    </div>
+  </section>
+  <section class="split" id="method">
+    <div>
+      <h2>How to read a row</h2>
+      <p>Jarbird used the same <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/bench/run_probe.py#L164-L353">probe code</a> for both runs. The requested model IDs were <code>anthropic/claude-sonnet-5.5</code> and <code>openai/gpt-6.1-sol</code>.</p>
+    </div>
+    <div>
+      <p><strong>Output checks.</strong> Each API received a tool request and a code question per model per run. The tool check inspected the first function name and three argument values. The code check looked for line 4 and <code>+=</code> in the proposed fix. All 16 checks passed. Both checks can miss mistakes.</p>
+      <p><strong>HTTP only.</strong> For eight repeated-prefix calls and four routing controls, <code>passed</code> means <code>http_status</code> was 200. The controls requested zero data retention or used a synthetic secret. All four reported OpenRouter in <code>provider_route</code>. A label cannot establish why a route was chosen or how data was handled.</p>
+      <p><strong>Measurements.</strong> <code>endpoint</code> identifies the API called. <code>latency_ms</code> records elapsed milliseconds. <code>usage_cost</code> records the API’s reported charge in USD. These compact rows omit prompts and answers. See the <a href="https://jarbird.com/docs/#response">response fields</a> for a full request receipt.</p>
+    </div>
+  </section>
+  <section class="split" id="limits">
+    <div><h2>Limits and source</h2></div>
+    <div>
+      <p>Jarbird selected two historical runs for its audit notebook. They cannot establish uptime, answer quality beyond the checks, model identity, cache hits, compliance with a retention policy or customer savings. For current behavior, see <a href="https://jarbird.com/safety/">routing and privacy</a>.</p>
+      <p>The <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/receipts">source archive</a> contains other runs outside this dataset. The <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/LICENSE">repository’s MIT license</a> covers software and associated documentation. The archive lists no separate license for the data.</p>
+    </div>
+  </section>
+</main>
+<footer><span>Jarbird · First-party measurements</span><a href="./">Open the cost calculator</a></footer>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "model": "openrouter/anthropic/claude-sonnet-5.5",
+  "max_tokens": 256,
+  "reasoning_effort": "low",
+  "extra_body": {"provider": {"data_collection": "deny"}}
+}

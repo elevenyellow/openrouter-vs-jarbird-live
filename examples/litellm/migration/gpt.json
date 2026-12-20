@@ -1,0 +1,5 @@
+{
+  "model": "openrouter/openai/gpt-6-sol",
+  "max_tokens": 256,
+  "extra_body": {"provider": {"zdr": true}}
+}

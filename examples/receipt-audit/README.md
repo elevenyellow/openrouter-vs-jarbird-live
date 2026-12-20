@@ -2,6 +2,8 @@
 
 Use Python 3.10 or later. The audit only reads local files. It requires no SDK, network or API keys. These examples use synthetic data for standard text chat completions. The JSONL format does not imply support for the OpenAI Batch API.
 
+[Compare list prices with matched OpenRouter charges in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/compare_openrouter_charges.ipynb). Switch between a missing charge and an explicit zero using the synthetic receipts. Keep private data out of Colab and use the local commands below for your own files.
+
 For repeat runs, [install the offline commands](../../cli/install.md) and use `jarbird-receipts` for JSONL bills.
 
 ```sh

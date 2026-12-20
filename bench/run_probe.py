@@ -458,6 +458,8 @@ LOCAL_CHECKS = (
      "Compare model IDs, reasoning settings and output limits across adapters."),
     ("vercel-ai-sdk/streaming", "Where is the streaming cost?",
      "Replay synthetic Vercel AI SDK streams and inspect the final usage event."),
+    ("session-input", "Is my agent’s reported input growing?",
+     "Check input growth and cache coverage from token counts alone."),
 )
 
 DEVELOPER_KIT = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20"
@@ -832,7 +834,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   .guides {{ display:flex; flex-wrap:wrap; column-gap:20px; overflow-wrap:anywhere; }}
   .guides a {{ padding:6px 0; }}
   .checks {{ margin:18px 0 16px; overflow-wrap:anywhere; }}
-  .checks-grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }}
+  .checks-grid {{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }}
   @media (max-width: 760px) {{ .checks-grid {{ grid-template-columns:minmax(0,1fr); }} }}
   .checks-grid a {{ padding:14px; border:1px solid var(--border); border-radius:6px; background:var(--panel); text-decoration:none; }}
   .checks-grid a:hover {{ border-color:var(--lime); }}

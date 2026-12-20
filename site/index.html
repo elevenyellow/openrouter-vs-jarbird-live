@@ -42,7 +42,7 @@
   .guides { display:flex; flex-wrap:wrap; column-gap:20px; overflow-wrap:anywhere; }
   .guides a { padding:6px 0; }
   .checks { margin:18px 0 16px; overflow-wrap:anywhere; }
-  .checks-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+  .checks-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
   @media (max-width: 760px) { .checks-grid { grid-template-columns:minmax(0,1fr); } }
   .checks-grid a { padding:14px; border:1px solid var(--border); border-radius:6px; background:var(--panel); text-decoration:none; }
   .checks-grid a:hover { border-color:var(--lime); }
@@ -143,6 +143,7 @@
       <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/openrouter-csv"><strong>What might my calls cost?</strong><span>Reprice a redacted CSV using a dated snapshot for eight models.</span></a>
       <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/litellm/migration"><strong>What does LiteLLM send?</strong><span>Compare model IDs, reasoning settings and output limits across adapters.</span></a>
       <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk/streaming"><strong>Where is the streaming cost?</strong><span>Replay synthetic Vercel AI SDK streams and inspect the final usage event.</span></a>
+      <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/session-input"><strong>Is my agent’s reported input growing?</strong><span>Check input growth and cache coverage from token counts alone.</span></a>
     </div>
     <details>
       <summary>Postman, OpenAPI and more SDK checks</summary>

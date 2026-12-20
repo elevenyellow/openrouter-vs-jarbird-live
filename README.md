@@ -17,6 +17,7 @@ The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kitâ€
 - **[What might my calls cost?](./examples/openrouter-csv/)** Reprice a redacted CSV using a dated snapshot for eight models.
 - **[What does LiteLLM send?](./examples/litellm/migration/)** Compare model IDs, reasoning settings and output limits across adapters.
 - **[Where is the streaming cost?](./examples/vercel-ai-sdk/streaming/)** Replay a synthetic Vercel AI SDK stream, [try four cases in your browser](https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html) or [check a saved SSE response with Node.js](./npm/).
+- **[Is my agentâ€™s reported input growing?](./examples/session-input/)** Check input growth and cache coverage from token counts alone.
 - **[How do I track OpenAI Python costs without saving replies?](./examples/receipt-audit/)** Keep the billing fields and [audit JSONL with the offline CLI](./cli/install.md).
 
 <details>

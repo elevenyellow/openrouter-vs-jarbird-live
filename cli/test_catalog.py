@@ -163,7 +163,8 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(doc.partition("<details>")[0].count('href="./stream-receipt.html"'), 1)
             self.assertEqual(doc.count('href="./receipt-dataset.html"'), 1)
             self.assertIn("CSV and JSONL downloads, method and audit notebook", doc)
-        for path in ("openrouter-csv", "litellm/migration", "vercel-ai-sdk/streaming"):
+        for path in ("openrouter-csv", "litellm/migration", "vercel-ai-sdk/streaming", "session-input"):
+            self.assertTrue((root / "examples" / path / "README.md").is_file())
             for doc in readmes:
                 self.assertIn(f"](./examples/{path}/)", doc.partition("<details>")[0])
             for doc in pages:

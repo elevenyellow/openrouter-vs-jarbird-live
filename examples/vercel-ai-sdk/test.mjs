@@ -71,6 +71,16 @@ test('blank key never falls back to the other API key', async () => {
   assert.equal(calls.length, 0)
 })
 for (const stream of [false, true]) {
+  test('checkReceipt rejects providerOptions before sending, stream=' + stream, async () => {
+    let calls = 0
+    const fetch = async () => { calls++; return fixture({ stream, usage }) }
+    const policy = { jarbird: { provider: { data_collection: 'deny' } } }
+    for (const providerOptions of [policy, undefined]) {
+      await assert.rejects(checkReceipt({ apiKey: 'synthetic', stream, fetch, providerOptions }),
+        /No request sent\. checkReceipt does not accept providerOptions/)
+    }
+    assert.equal(calls, 0)
+  })
   test('one request, native effort and final raw cost, stream=' + stream, async () => {
     const { calls, result } = run({ stream })
     assert.deepEqual(await result, {

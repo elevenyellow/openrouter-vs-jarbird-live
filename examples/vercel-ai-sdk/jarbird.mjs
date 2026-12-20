@@ -6,7 +6,11 @@ const amount = n => Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER
 const count = n => Number.isSafeInteger(n) && n >= 0
 
 // One standalone call. The adapter translates reasoning to reasoning_effort.
-export async function checkReceipt({ apiKey, stream = false, fetch }) {
+export async function checkReceipt(args) {
+  if ('providerOptions' in args) {
+    throw new Error('No request sent. checkReceipt does not accept providerOptions.')
+  }
+  const { apiKey, stream = false, fetch } = args
   const key = apiKey?.trim()
   if (!key) throw new Error('Set JARBIRD_API_KEY first')
   const jarbird = createOpenAICompatible({

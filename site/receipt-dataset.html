@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jarbird and OpenRouter probe receipts · December 2026</title>
-<meta name="description" content="Inspect 28 synthetic API calls from two December 2026 runs. Download the JSONL receipts and distinguish basic output checks from HTTP status checks.">
+<meta name="description" content="Download Jarbird and OpenRouter latency, route and charge data as CSV and JSONL. See which of the 28 calls had a basic output check.">
 <link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html">
 <meta property="og:title" content="Jarbird and OpenRouter probe receipts · December 2026">
-<meta property="og:description" content="Inspect 28 synthetic API calls from two December 2026 runs. Download the JSONL receipts and distinguish basic output checks from HTTP status checks.">
+<meta property="og:description" content="Download Jarbird and OpenRouter latency, route and charge data as CSV and JSONL. See which of the 28 calls had a basic output check.">
 <meta property="og:url" content="https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://jarbird.com/images/night-moon-ridge.png">
@@ -20,9 +20,10 @@
   "@id": "https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html#dataset",
   "url": "https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-dataset.html",
   "name": "Jarbird and OpenRouter probe receipts, December 2026",
-  "description": "Jarbird recorded 28 synthetic API calls in two runs on December 18 and 20, 2026. All returned HTTP 200. Sixteen calls had a basic output check. The other twelve passed on HTTP status alone.",
+  "description": "Jarbird recorded latency, route and reported cost for 28 synthetic API calls to Jarbird and OpenRouter on December 18 and 20, 2026. All returned HTTP 200. Sixteen calls had a basic output check. The other twelve passed on HTTP status alone.",
   "creator": {"@type": "Organization", "name": "Jarbird", "url": "https://jarbird.com/"},
   "isAccessibleForFree": true,
+  "keywords": ["OpenRouter", "Jarbird", "Chat Completions", "API latency", "LLM inference cost"],
   "temporalCoverage": ["2026-12-18T09:16:36Z", "2026-12-20T00:24:18Z"],
   "measurementTechnique": "https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/bench/run_probe.py#L164-L353",
   "variableMeasured": ["http_status", "passed", "latency_ms", "usage_cost", "provider_route"],
@@ -38,6 +39,12 @@
       "name": "December 20, 2026",
       "encodingFormat": "JSONL",
       "contentUrl": "https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/receipts/2026-12-20/00.jsonl"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "Both runs, selected fields",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://elevenyellow.github.io/openrouter-vs-jarbird-live/receipt-sample-2026-12.csv"
     }
   ]
 }
@@ -98,7 +105,7 @@ tfoot :is(th,td){color:var(--lime);border:none}
   <div class="intro">
     <span class="tag">First-party dataset · December 2026</span>
     <h1>Jarbird and OpenRouter probe receipts</h1>
-    <p class="lead">Jarbird recorded 28 synthetic API calls in two runs on December 18 and 20, 2026. All returned HTTP 200. Sixteen calls had a basic output check. The other twelve passed on HTTP status alone.</p>
+    <p class="lead">Jarbird recorded latency, route and reported cost for 28 synthetic API calls to Jarbird and OpenRouter on December 18 and 20, 2026. All returned HTTP 200. Sixteen calls had a basic output check. The other twelve passed on HTTP status alone.</p>
   </div>
   <section class="split" aria-labelledby="coverage">
     <div>
@@ -122,9 +129,15 @@ tfoot :is(th,td){color:var(--lime);border:none}
   <section class="split" id="files">
     <div>
       <h2>Download the receipts</h2>
+      <p>The CSV combines both runs. Filter <code>check_scope</code> to <code>basic_output</code> for the tool and code tests. Rows marked <code>http_only</code> only check the HTTP status. Match <code>timestamp</code> and <code>source_line</code> to the original JSONL file and its line number, starting at one.</p>
       <p>Each free JSONL file contains 14 records, one per call. The timestamps mark the end of each run in UTC. Each SHA-256 digest covers the complete file.</p>
     </div>
     <div>
+      <div class="file">
+        <a href="./receipt-sample-2026-12.csv" download>Both runs · CSV</a>
+        <small>28 rows · 3,551 bytes</small>
+        <code class="sha">f01126ff878eaadd224962fd6a938d9d08ec753ec5501e1a1e57e55c31c96ec7</code>
+      </div>
       <div class="file">
         <a href="https://raw.githubusercontent.com/elevenyellow/openrouter-vs-jarbird-live/3ddbd2772afe9a97c6b0011bb34c76398b7de0fc/receipts/2026-12-18/09.jsonl">December 18, 2026 · JSONL</a>
         <small><time datetime="2026-12-18T09:16:36Z">09:16:36 UTC</time> · 4,754 bytes</small>

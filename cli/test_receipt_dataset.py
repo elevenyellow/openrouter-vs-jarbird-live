@@ -1,5 +1,7 @@
 """Check the public, historical dataset against the two files used in the notebook."""
 from collections import Counter
+import csv
+from decimal import Decimal
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -46,7 +48,8 @@ class ReceiptDataset(unittest.TestCase):
     def test_downloads_and_totals_match_receipts(self):
         counts = Counter()
         files = self.data["distribution"]
-        self.assertEqual(len(files), 2)
+        self.assertEqual(len(files), 3)
+        files = files[:2]
         for stamp, name, description in zip(self.data["temporalCoverage"], FILES, files, strict=True):
             url = f"{RAW}/{name}.jsonl"
             self.assertEqual(description["@type"], "DataDownload")
@@ -76,6 +79,36 @@ class ReceiptDataset(unittest.TestCase):
                 counts[row["endpoint"], row["probe"] in OUTPUT] += 1
         self.assertEqual(counts, {("jarbird", True): 8, ("jarbird", False): 12, ("openrouter", True): 8})
         self.assertEqual(re.findall(r"<td>(\d+)</td>", VISIBLE), "8 12 20 8 0 8 16 12 28".split())
+
+    def test_csv_preserves_prices_and_distinguishes_output_checks(self):
+        filename = "receipt-sample-2026-12.csv"
+        self.assertEqual(self.data["distribution"][2], {
+            "@type": "DataDownload", "name": "Both runs, selected fields",
+            "encodingFormat": "text/csv", "contentUrl": URL.rsplit("/", 1)[0] + "/" + filename})
+        self.assertIn(f'href="./{filename}" download', VISIBLE)
+        path = ROOT / "site" / filename
+        body = path.read_bytes().replace(b"\r\n", b"\n")
+        self.assertIn(sha256(body).hexdigest(), VISIBLE)
+        self.assertIn(f"{len(body):,} bytes", VISIBLE)
+        with path.open(encoding="utf-8", newline="") as stream:
+            reader = csv.DictReader(stream)
+            fields = ["timestamp", "endpoint", "model", "probe", "http_status", "passed",
+                      "latency_ms", "usage_cost", "provider_route"]
+            self.assertEqual(reader.fieldnames, fields + ["check_scope", "source_line"])
+            rows = list(reader)
+        expected = []
+        for name in FILES:
+            data = (ROOT / f"receipts/{name}.jsonl").read_text(encoding="utf-8")
+            for n, line in enumerate(data.splitlines(), 1):
+                original = json.loads(line, parse_float=Decimal)
+                projection = {key: str(original[key]) for key in fields}
+                projection["passed"] = json.dumps(original["passed"])
+                expected.append(dict(projection, source_line=str(n),
+                                     check_scope="basic_output" if original["probe"] in OUTPUT else "http_only"))
+        self.assertEqual(rows, expected)
+        self.assertEqual(Counter(r["check_scope"] for r in rows), {"basic_output": 16, "http_only": 12})
+        for row in rows:
+            self.assertFalse(any(v.lstrip().startswith(("=", "+", "-", "@")) for v in row.values()))
 
     def test_notebook_reads_same_files(self):
         notebook = json.loads((ROOT / "notebooks/route_receipts.ipynb").read_bytes())

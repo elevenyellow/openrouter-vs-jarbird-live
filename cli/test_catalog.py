@@ -41,6 +41,37 @@ class ComparisonTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run_probe.parse_catalog_diff(self.feed, prices)
 
+    def test_developer_links_and_signup_sources_survive_a_price_refresh(self):
+        self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
+        snap = run_probe.parse_catalog_diff(self.feed, {"data/test": self.reference})
+        readme = run_probe.render_readme(snap, None)
+        page = run_probe.render_html(snap, None)
+        repo = "https://github.com/elevenyellow/openrouter-vs-jarbird-live"
+        kit = repo + "/releases/tag/developer-kit-2026-12-20"
+        self.assertIn(f"]({kit})", readme.split("flagships-video", 1)[0])
+        self.assertIn(f'href="{kit}"', page)
+        self.assertIn("https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator", readme)
+        self.assertEqual(page.count('id="receipt-generator"'), 1)
+        self.assertIn("](./examples/litellm/)", readme)
+        self.assertIn(f'href="{repo}/tree/main/examples/litellm"', page)
+        tags = "utm_source=gh_pages&amp;utm_medium={}&amp;utm_campaign={}"
+        for medium, campaign in (("showcase", "wave6"), ("calculator", "d3estimate"), ("cli", "d3replay")):
+            href = "https://jarbird.com/app/signup?" + tags.format(medium, campaign)
+            self.assertEqual(page.count(f'href="{href}"'), 1)
+        docs = "https://jarbird.com/docs/?" + tags.format("calculator", "d3estimate")
+        self.assertIn(f'href="{docs}#get-a-key"', page)
+
+    def test_every_price_and_probe_table_has_its_own_focusable_scroll_region(self):
+        self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
+        snap = run_probe.parse_catalog_diff(self.feed, {"data/test": self.reference})
+        probe = dict(timestamp="2026-12-20T00:24:18Z", probe="tool_call_fidelity", model="demo",
+                     endpoint="jarbird", http_status=200, passed=True, latency_ms=1)
+        for rows, expected in ((None, 3), ([probe], 4)):
+            page = run_probe.render_html(snap, rows)
+            self.assertEqual(page.count("<table>"), expected)
+            self.assertEqual(page.count('class="table-scroll" role="region" aria-label="'), expected)
+            self.assertEqual(page.count('tabindex="0"><table>'), expected)
+
     def test_static_fallback_never_invents_live_evidence(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
         snap = run_probe.parse_catalog_diff(self.feed, {"data/test":self.reference})

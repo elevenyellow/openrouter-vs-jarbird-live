@@ -75,6 +75,19 @@ class ComparisonTests(unittest.TestCase):
             self.assertEqual(page.count('class="table-scroll" role="region" aria-label="'), expected)
             self.assertEqual(page.count('tabindex="0"><table>'), expected)
 
+    def test_local_checks_are_visible_before_and_after_a_refresh(self):
+        self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
+        snap = run_probe.parse_catalog_diff(self.feed, {"data/test": self.reference})
+        root = run_probe.ROOT
+        examples = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples"
+        readmes = (run_probe.render_readme(snap, None), (root / "README.md").read_text())
+        pages = (run_probe.render_html(snap, None), (root / "site/index.html").read_text())
+        for path in ("openrouter-csv", "litellm/migration", "vercel-ai-sdk/streaming"):
+            for doc in readmes:
+                self.assertIn(f"](./examples/{path}/)", doc.partition("<details>")[0])
+            for doc in pages:
+                self.assertIn(f'href="{examples}/{path}"', doc.partition("<details>")[0])
+
     def test_static_fallback_never_invents_live_evidence(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"
         snap = run_probe.parse_catalog_diff(self.feed, {"data/test":self.reference})

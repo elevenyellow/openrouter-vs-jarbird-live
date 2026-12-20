@@ -450,6 +450,15 @@ def build_birds_svg(snapshot: dict[str, Any]) -> str:
     )
 
 
+LOCAL_CHECKS = (
+    ("openrouter-csv", "What might my calls cost?",
+     "Reprice a redacted CSV using a dated snapshot for eight models."),
+    ("litellm/migration", "What does LiteLLM send?",
+     "Compare model IDs, reasoning settings and output limits across adapters."),
+    ("vercel-ai-sdk/streaming", "Where is the streaming cost?",
+     "Replay synthetic Vercel AI SDK streams and inspect the final usage event."),
+)
+
 DEVELOPER_KIT = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20"
 
 
@@ -505,6 +514,10 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
             )
         live_section = "\n".join(live_lines)
 
+    checks = "\n".join(
+        f"- **[{question}](./examples/{path}/)** {description}"
+        for path, question, description in LOCAL_CHECKS
+    )
     counts = snapshot["bird_counts"]
     return f"""# OpenRouter vs. Jarbird — Developer examples and API cost calculator
 
@@ -516,11 +529,19 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 
 [Switch from OpenRouter and check your first bill](https://elevenyellow.github.io/openrouter-vs-jarbird-live/openrouter-migration.html) · [Estimate cache writes, hits and misses](https://elevenyellow.github.io/openrouter-vs-jarbird-live/prompt-caching.html)
 
-[When does a warm cache beat cheaper input?](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb) · Both demos work without an API key.
+## Run locally without a key
 
-**Try an integration without a key** · [Estimate the cost of an evaluation](./cli/) with your own token counts, list a model in [OpenCode v2](./examples/opencode-v2/) or [v1](./examples/opencode/), [check a Vercel AI SDK receipt](./examples/vercel-ai-sdk/), [check LiteLLM routing and cost fields](./examples/litellm/), [compare two Inspect AI runs](./examples/inspect-ai/) or [audit JSONL receipts](./examples/receipt-audit/) with synthetic fixtures.
+{checks}
 
-[Why did a Claude request cost list price?](./examples/reasoning-effort/) Check whether two layers sent different reasoning fields. The example runs locally with OpenAI Python.
+<details>
+<summary>More SDKs and receipt checks</summary>
+
+- **Estimate costs** · [Replay one model offline](./cli/) · [Find the cache break-even point](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html)
+- **List a model** · [OpenCode v2](./examples/opencode-v2/) · [OpenCode v1](./examples/opencode/)
+- **Check a receipt** · [LiteLLM](./examples/litellm/) · [Vercel AI SDK](./examples/vercel-ai-sdk/) · [Claude reasoning settings](./examples/reasoning-effort/)
+- **Audit a run** · [Compare two Inspect AI runs](./examples/inspect-ai/) · [Audit JSONL receipts](./examples/receipt-audit/) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
+
+</details>
 
 [![Watch an earlier 13s flagship snapshot — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
 
@@ -726,6 +747,12 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
             f"<tbody>{''.join(lrows)}</tbody></table></div>"
         )
 
+    examples = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples"
+    checks = "\n".join(
+        f'      <a href="{examples}/{path}"><strong>{html.escape(question)}</strong>'
+        f'<span>{html.escape(description)}</span></a>'
+        for path, question, description in LOCAL_CHECKS
+    )
     c = snapshot["bird_counts"]
     prices_as_of_esc = html.escape(str(snapshot["prices_as_of"]))
     fetched_at_esc = html.escape(snapshot["fetched_at"])
@@ -737,6 +764,15 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 <title>OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads</title>
 <link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
 <meta name="description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
+<meta property="og:title" content="OpenRouter vs Jarbird — API Cost Calculator for Evaluation Workloads">
+<meta property="og:description" content="Compare OpenRouter list prices with Jarbird route estimates for public evaluations. Replay token costs locally or check two runs in Inspect AI.">
+<meta property="og:url" content="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jarbird.com/images/night-moon-ridge.png">
+<meta property="og:image:alt" content="Birds fly past the moon above a ridge at night.">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1347">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {{
     color-scheme: dark;
@@ -761,6 +797,19 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
   pre {{ background:#0b0f17; border:1px solid var(--border); padding:14px; border-radius:6px; overflow-x:auto; font-size:0.86rem; }}
   .eyebrow {{ display:inline-block; font-size:0.74rem; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--lime); border:1px solid rgba(200,255,46,.35); padding:4px 9px; border-radius:3px; margin-bottom:12px; }}
   .sub {{ overflow-wrap:anywhere; color:var(--muted); max-width:740px; margin:0 0 18px; font-size:0.98rem; }}
+  .guides {{ display:flex; flex-wrap:wrap; column-gap:20px; overflow-wrap:anywhere; }}
+  .guides a {{ padding:6px 0; }}
+  .checks {{ margin:18px 0 16px; overflow-wrap:anywhere; }}
+  .checks-grid {{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }}
+  @media (max-width: 760px) {{ .checks-grid {{ grid-template-columns:minmax(0,1fr); }} }}
+  .checks-grid a {{ padding:14px; border:1px solid var(--border); border-radius:6px; background:var(--panel); text-decoration:none; }}
+  .checks-grid a:hover {{ border-color:var(--lime); }}
+  .checks-grid strong {{ text-decoration:underline; text-underline-offset:3px; }}
+  .checks-grid span {{ display:block; margin-top:6px; color:var(--fg); font-size:0.92rem; }}
+  .checks summary {{ width:fit-content; padding:10px 0; font-weight:600; cursor:pointer; }}
+  .checks p {{ margin:0 0 6px; color:var(--muted); }}
+  .checks p a {{ display:inline-block; padding:5px 0; }}
+  :focus-visible {{ outline:3px solid var(--lime); outline-offset:3px; }}
   .cta-bar {{ display:flex; flex-wrap:wrap; gap:10px; margin:16px 0 24px; }}
   .btn {{ display:inline-block; padding:10px 16px; border-radius:5px; font-weight:800; text-decoration:none; font-size:0.92rem; cursor:pointer; border:1px solid transparent; }}
   .btn-lime {{ background:var(--lime); color:#090c10; }}
@@ -817,9 +866,24 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 <div class="wrap">
   <span class="eyebrow mono">PRICE SNAPSHOT · {prices_as_of_esc}</span>
   <h1>How much would the same evaluation cost?</h1>
-  <p class="sub"><a href="./openrouter-migration.html">Switch from OpenRouter and check your first bill</a> · <a href="./prompt-caching.html">Estimate cache writes, hits and misses</a></p>
-  <p class="sub"><a href="./cache.html">Calculate the cache break-even point</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a> · No API key required for either demo.</p>
-  <p class="sub"><a href="#receipt-generator">Estimate monthly spend</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">Replay costs offline</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode-v2">OpenCode v2</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/opencode">OpenCode v1</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/inspect-ai">Inspect AI</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk">Vercel AI SDK</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/litellm">LiteLLM</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/receipt-audit">Audit JSONL receipts</a> · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/reasoning-effort">Check Claude reasoning settings</a></p>
+  <div class="guides">
+    <a href="#receipt-generator">Estimate monthly spend</a>
+    <a href="./openrouter-migration.html">Switch from OpenRouter</a>
+    <a href="./prompt-caching.html">Estimate prompt caching costs</a>
+  </div>
+  <nav class="checks" aria-labelledby="checks-title">
+    <h2 id="checks-title">Run locally without a key</h2>
+    <div class="checks-grid">
+{checks}
+    </div>
+    <details>
+      <summary>More SDKs and receipt checks</summary>
+      <p>Estimate costs · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">Replay one model offline</a> · <a href="./cache.html">Find the cache break-even point</a></p>
+      <p>List a model · <a href="{examples}/opencode-v2">OpenCode v2</a> · <a href="{examples}/opencode">OpenCode v1</a></p>
+      <p>Check a receipt · <a href="{examples}/litellm">LiteLLM</a> · <a href="{examples}/vercel-ai-sdk">Vercel AI SDK</a> · <a href="{examples}/reasoning-effort">Claude reasoning settings</a></p>
+      <p>Audit a run · <a href="{examples}/inspect-ai">Compare two Inspect AI runs</a> · <a href="{examples}/receipt-audit">Audit JSONL receipts</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a></p>
+    </details>
+  </nav>
   <p class="sub">First-party comparison between OpenRouter list pricing and <a href="https://jarbird.com/compare/?utm_source=gh_pages&amp;utm_medium=showcase&amp;utm_campaign=wave6">Jarbird</a> (<code>POST https://jarbird.com/api/v1/chat/completions</code>, <code>anthropic/*</code> and <code>openai/*</code> text models, {markup_label(snapshot)} beta markup). Pulled from <code>GET /api/v1/sightings</code> at <code>{fetched_at_esc}</code>.</p>
 
   <div class="cta-bar">

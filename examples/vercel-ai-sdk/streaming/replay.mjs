@@ -120,8 +120,10 @@ export async function replay(side, { rows = frames(side), done = true, status = 
     provider ??= chunk.provider
     if (generation !== chunk.id || provider !== chunk.provider) failed = true
     const choice = chunk.choices[0]
-    if (chunk.choices.length === 0 ? !chunk.usage : choice?.index !== 0 || stopped) failed = true
-    if (choice?.error || choice?.delta?.tool_calls) failed = true
+    if (!chunk.choices.length && !chunk.usage) failed = true
+    if (chunk.choices.length && (choice?.index !== 0 || stopped)) failed = true
+    const delta = choice?.delta
+    if (choice?.error || delta?.tool_calls || delta?.function_call || delta?.refusal) failed = true
     if (choice?.finish_reason != null) {
       if (choice.finish_reason !== 'stop') failed = true
       stopped = true

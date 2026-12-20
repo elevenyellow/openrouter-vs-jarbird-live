@@ -102,10 +102,13 @@ for (const side of ['openrouter', 'jarbird']) {
     await assert.rejects(change(rows => { rows[2].choices[0].finish_reason = 'length' }), /Incomplete/)
     await assert.rejects(change(rows => { rows.push(rows.at(-1)) }), /Incomplete/)
   })
-  test(side + ': top-level and choice errors fail even after text arrived', async () => {
-    const error = {code:502,message:'synthetic disconnect'}
-    await assert.rejects(change(rows => {rows.splice(1, 1, {error, choices:[]})}), /Incomplete/)
-    await assert.rejects(change(rows => {rows[1].choices[0].error = error}), /Incomplete/)
+  test(side + ': errors, refusals and tool calls cannot pass as completed text', async () => {
+    const error = { code: 502, message: 'synthetic disconnect' }
+    await assert.rejects(change(rows => { rows.splice(1, 1, { error, choices: [] }) }), /Incomplete/)
+    await assert.rejects(change(rows => { rows[1].choices[0].error = error }), /Incomplete/)
+    for (const extra of [{ tool_calls: [] }, { function_call: { name: 'other' } }, { refusal: 'declined' }]) {
+      await assert.rejects(change(rows => { Object.assign(rows[1].choices[0].delta, extra) }), /Incomplete/)
+    }
   })
   test(side + ': no HTTP retry on a rate limit or server error', async () => {
     for (const status of [429, 503]) await assert.rejects(replay(side, {status}), /after one attempt/)

@@ -26,7 +26,7 @@ test('the pinned OpenRouter defaults silently omit generic low effort and stream
   for (const key of ['reasoning', 'reasoning_effort', 'stream_options']) {
     assert.equal(key in sent, false)
   }
-  assert.equal((await result.providerMetadata).openrouter.provider, 'fixture-upstream')
+  assert.equal((await result.finalStep).providerMetadata.openrouter.provider, 'fixture-upstream')
 })
 
 test('retaining the old namespace silently drops the required policy on the compatible adapter', async () => {
@@ -114,6 +114,14 @@ for (const side of ['openrouter', 'jarbird']) {
     for (const status of [429, 503]) await assert.rejects(replay(side, {status}), /after one attempt/)
   })
 }
+
+test('OpenRouter: stop and [DONE] without the final usage chunk leave the charge unknown', async () => {
+  const rows = frames('openrouter')
+  const receipt = rows.pop()
+  assert.deepEqual(receipt.choices, [])
+  assert.equal(rows.at(-1).choices[0].finish_reason, 'stop')
+  await assert.rejects(replay('openrouter', { rows }), /Missing route or final usage/)
+})
 
 test('the Jarbird fixture must use the expected route for data_collection deny', async () => {
   const rows = frames('jarbird')

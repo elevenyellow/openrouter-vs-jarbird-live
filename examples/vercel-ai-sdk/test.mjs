@@ -34,6 +34,37 @@ function run({ stream = false, apiKey = ' synthetic-jarbird ', receipt = usage, 
   return { calls, result: checkReceipt({ apiKey, stream, fetch }) }
 }
 
+test('the adapter namespace wraps both routing and provider policy', async () => {
+  const { createOpenAICompatible } = await import('@ai-sdk/openai-compatible')
+  const { generateText } = await import('ai')
+  const bodies = []
+  const jarbird = createOpenAICompatible({
+    name: 'jarbird', apiKey: 'synthetic-jarbird', baseURL: 'https://jarbird.com/api/v1',
+    fetch: async (url, init) => {
+      assert.equal(url, 'https://jarbird.com/api/v1/chat/completions')
+      const body = JSON.parse(init.body)
+      bodies.push(body)
+      // This local guard rejects the bad examples before any network traffic.
+      if (body.provider?.data_collection !== 'deny') throw new Error('Missing policy')
+      if (body.jarbird?.routing !== 'cheapest' || 'routing' in body) throw new Error('Misplaced preset')
+      return fixture({ stream: false, usage })
+    },
+  })
+  const check = providerOptions => generateText({
+    model: jarbird(envelope.model), prompt: '17 * 3', maxRetries: 0, providerOptions,
+  })
+  const provider = { data_collection: 'deny' }
+  const preset = { routing: 'cheapest' }
+  await check({ jarbird: { jarbird: preset, provider } })
+  await assert.rejects(check({ jarbird: { ...preset, provider } }), /Misplaced preset/)
+  await assert.rejects(check({ openrouter: { jarbird: preset, provider } }), /Missing policy/)
+  assert.equal(bodies.length, 3)
+  assert.deepEqual(bodies[0].jarbird, preset)
+  assert.deepEqual(bodies[0].provider, provider)
+  assert.equal(bodies[1].routing, 'cheapest')
+  assert.equal(bodies[2].provider, undefined)
+})
+
 test('blank key never falls back to the other API key', async () => {
   const { calls, result } = run({ apiKey: '  ' })
   await assert.rejects(result, /Set JARBIRD_API_KEY/)

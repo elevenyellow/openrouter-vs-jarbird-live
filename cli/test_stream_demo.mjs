@@ -32,7 +32,12 @@ test('the offline demo embeds the released parser and permits only its own inlin
   assert.equal(html.match(/<input\b/g).length, 4)
   assert.equal(html.match(/<input type="radio" name="sample"/g).length, 4)
   assert.match(html, /<section id="fallback"[\s\S]*?Interrupted\.[\s\S]*?JavaScript enabled/)
-  assert.match(html, /href="https:\/\/jarbird.com\/docs\/openrouter-migration\/\?utm_source=gh_pages/)
+})
+
+test('the demo links directly to the receipt comparison under one campaign', () => {
+  const href = 'https://jarbird.com/docs/openrouter-migration/?utm_source=gh_pages&amp;utm_medium=demo&amp;utm_campaign=stream_receipt#receipts'
+  assert.ok(html.includes('href="' + href + '"'))
+  assert.equal(html.split('utm_campaign=stream_receipt').length, 2)
 })
 
 for (const [sample, charge, hasUsage, done] of [

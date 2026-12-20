@@ -138,6 +138,10 @@ class ComparisonTests(unittest.TestCase):
             self.assertIn("](./npm/)", intro)
         self.assertTrue((root / "npm/README.md").is_file())
 
+        self.assertTrue((root / "examples/pi/README.md").is_file())
+        for doc in readmes:
+            self.assertEqual(doc.count("](./examples/pi/)"), 1)
+
         for guide in ("model-discovery", "postman"):
             self.assertTrue((root / "examples" / guide / "README.md").is_file())
             for doc in readmes:

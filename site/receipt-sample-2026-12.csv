@@ -1,0 +1,29 @@
+timestamp,endpoint,model,probe,http_status,passed,latency_ms,usage_cost,provider_route,check_scope,source_line
+2026-12-18T09:16:36Z,openrouter,anthropic/claude-sonnet-5.5,tool_call_fidelity,200,true,1150.5,0.002054,Claude Platform on AWS,basic_output,1
+2026-12-18T09:16:36Z,jarbird,anthropic/claude-sonnet-5.5,tool_call_fidelity,200,true,1740.5,0.000447,kestrel,basic_output,2
+2026-12-18T09:16:36Z,openrouter,anthropic/claude-sonnet-5.5,code_bug_parity,200,true,742.6,0.000488,Claude Platform on AWS,basic_output,3
+2026-12-18T09:16:36Z,jarbird,anthropic/claude-sonnet-5.5,code_bug_parity,200,true,1701.0,0.000106,kestrel,basic_output,4
+2026-12-18T09:16:36Z,jarbird,anthropic/claude-sonnet-5.5,prompt_cache_call_1,200,true,1653.1,0.001883,kestrel,http_only,5
+2026-12-18T09:16:36Z,jarbird,anthropic/claude-sonnet-5.5,prompt_cache_call_2,200,true,1958.1,0.000092,kestrel,http_only,6
+2026-12-18T09:16:36Z,openrouter,openai/gpt-6.1-sol,tool_call_fidelity,200,true,1603.7,0.000502,OpenAI,basic_output,7
+2026-12-18T09:16:36Z,jarbird,openai/gpt-6.1-sol,tool_call_fidelity,200,true,2202.6,0.000151,kestrel,basic_output,8
+2026-12-18T09:16:36Z,openrouter,openai/gpt-6.1-sol,code_bug_parity,200,true,1281.6,0.00036,OpenAI,basic_output,9
+2026-12-18T09:16:36Z,jarbird,openai/gpt-6.1-sol,code_bug_parity,200,true,2258.7,0.000105,kestrel,basic_output,10
+2026-12-18T09:16:36Z,jarbird,openai/gpt-6.1-sol,prompt_cache_call_1,200,true,1712.1,0.001919,kestrel,http_only,11
+2026-12-18T09:16:36Z,jarbird,openai/gpt-6.1-sol,prompt_cache_call_2,200,true,1693.6,0.00009,kestrel,http_only,12
+2026-12-18T09:16:36Z,jarbird,anthropic/claude-sonnet-5.5,zdr_openrouter_route,200,true,1007.4,0.00013,openrouter,http_only,13
+2026-12-18T09:16:36Z,jarbird,anthropic/claude-sonnet-5.5,secret_guard_trusted_route,200,true,1171.5,0.00025,openrouter,http_only,14
+2026-12-20T00:24:18Z,openrouter,anthropic/claude-sonnet-5.5,tool_call_fidelity,200,true,1127.1,0.002054,Claude Platform on AWS,basic_output,1
+2026-12-20T00:24:18Z,jarbird,anthropic/claude-sonnet-5.5,tool_call_fidelity,200,true,1425.4,0.001333046,linnet,basic_output,2
+2026-12-20T00:24:18Z,openrouter,anthropic/claude-sonnet-5.5,code_bug_parity,200,true,691.2,0.000488,Claude Platform on AWS,basic_output,3
+2026-12-20T00:24:18Z,jarbird,anthropic/claude-sonnet-5.5,code_bug_parity,200,true,1020.4,0.000316712,linnet,basic_output,4
+2026-12-20T00:24:18Z,jarbird,anthropic/claude-sonnet-5.5,prompt_cache_call_1,200,true,1092.8,0.0056291015,linnet,http_only,5
+2026-12-20T00:24:18Z,jarbird,anthropic/claude-sonnet-5.5,prompt_cache_call_2,200,true,1067.1,0.0002725151,linnet,http_only,6
+2026-12-20T00:24:18Z,openrouter,openai/gpt-6.1-sol,tool_call_fidelity,200,true,1623.2,0.000502,OpenAI,basic_output,7
+2026-12-20T00:24:18Z,jarbird,openai/gpt-6.1-sol,tool_call_fidelity,200,true,1841.1,0.000325798,linnet,basic_output,8
+2026-12-20T00:24:18Z,openrouter,openai/gpt-6.1-sol,code_bug_parity,200,true,1504.4,0.00035,OpenAI,basic_output,9
+2026-12-20T00:24:18Z,jarbird,openai/gpt-6.1-sol,code_bug_parity,200,true,2256.1,0.00043483,linnet,basic_output,10
+2026-12-20T00:24:18Z,jarbird,openai/gpt-6.1-sol,prompt_cache_call_1,200,true,1161.4,0.004157494,linnet,http_only,11
+2026-12-20T00:24:18Z,jarbird,openai/gpt-6.1-sol,prompt_cache_call_2,200,true,1304.0,0.00020119,linnet,http_only,12
+2026-12-20T00:24:18Z,jarbird,anthropic/claude-sonnet-5.5,zdr_openrouter_route,200,true,978.0,0.00013,openrouter,http_only,13
+2026-12-20T00:24:18Z,jarbird,anthropic/claude-sonnet-5.5,secret_guard_trusted_route,200,true,1353.3,0.00025,openrouter,http_only,14

@@ -540,10 +540,11 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 - **[How do I track OpenAI Python costs without saving replies?](./examples/receipt-audit/)** Keep the billing fields and [audit JSONL with the offline CLI](./cli/install.md).
 
 <details>
-<summary>More SDKs and receipt checks</summary>
+<summary>Postman, OpenAPI and more SDK checks</summary>
 
 - **Estimate costs** · [Replay one model offline](./cli/) · [Find the cache break-even point](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html)
 - **List a model** · [OpenCode v2](./examples/opencode-v2/) · [OpenCode v1](./examples/opencode/)
+- **Check endpoint capabilities** · [Tools and structured output](./examples/model-discovery/) · [OpenAPI](./site/catalog.openapi.json) · [Postman guide](./examples/postman/) · [Collection JSON](./site/catalog.postman_collection.json)
 - **Check a receipt** · [LiteLLM](./examples/litellm/) · [Vercel AI SDK](./examples/vercel-ai-sdk/) · [Claude reasoning settings](./examples/reasoning-effort/)
 - **Audit a run** · [Compare two Inspect AI runs](./examples/inspect-ai/) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
 
@@ -884,9 +885,10 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 {checks}
     </div>
     <details>
-      <summary>More SDKs and receipt checks</summary>
+      <summary>Postman, OpenAPI and more SDK checks</summary>
       <p>Estimate costs · <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/cli">Replay one model offline</a> · <a href="./cache.html">Find the cache break-even point</a></p>
       <p>List a model · <a href="{examples}/opencode-v2">OpenCode v2</a> · <a href="{examples}/opencode">OpenCode v1</a></p>
+      <p>Check endpoint capabilities · <a href="{examples}/model-discovery">Tools and structured output</a> · <a href="./catalog.openapi.json">OpenAPI</a> · <a href="{examples}/postman">Postman guide</a> · <a href="./catalog.postman_collection.json">Collection JSON</a></p>
       <p>Check a receipt · <a href="{examples}/litellm">LiteLLM</a> · <a href="{examples}/vercel-ai-sdk">Vercel AI SDK</a> · <a href="{examples}/reasoning-effort">Claude reasoning settings</a></p>
       <p>Audit a run · <a href="{examples}/inspect-ai">Compare two Inspect AI runs</a> · <a href="{examples}/receipt-audit">Audit JSONL receipts</a> · <a href="https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb">Audit 14 calls in Colab</a></p>
     </details>
@@ -1023,7 +1025,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
 
   <div class="card">
     <h2>Synthetic probe results</h2>
-    <p><a href="./receipt-dataset.html">Inspect 28 recorded calls from December 18 and 20, 2026</a> · JSONL downloads, method and audit notebook</p>
+    <p><a href="./receipt-dataset.html">Inspect 28 recorded calls from December 18 and 20, 2026</a> · CSV and JSONL downloads, method and audit notebook</p>
     <p class="muted">The tool check reads selected arguments of the first call. The code check looks for a line number and an operator. Both can miss mistakes. The cache, ZDR and secret-routing probes check HTTP 200 only. A pass on these rows cannot verify a cache hit, a provider identity or a retention policy.</p>
     {live_block}
   </div>

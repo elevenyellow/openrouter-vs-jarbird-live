@@ -1,0 +1,90 @@
+{
+  "info": {
+    "name": "Jarbird model discovery for OpenRouter clients",
+    "description": "Can one endpoint handle both tool calls and structured output? Inspect two pages of the public Jarbird catalogue, then check one model's endpoints. These three GET requests need no key and send no prompt. No inference runs. The last test counts endpoints that advertise both parameters together. A match does not guarantee a route, a price or a successful call. [Read the migration guide](https://jarbird.com/docs/openrouter-migration/).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Find text models with tool support",
+      "protocolProfileBehavior": { "disableCookies": true, "followRedirects": false, "strictSSL": true },
+      "request": {
+        "method": "GET",
+        "auth": { "type": "noauth" },
+        "url": "https://jarbird.com/api/v1/models?limit=1&offset=0&supported_parameters=tools&output_modalities=text",
+        "description": "Read one model ID. total_count covers all matching models. A non-null links.next signals more results. The next request advances the offset on this same HTTPS endpoint without opening the returned URL."
+      }
+    },
+    {
+      "name": "Read the next page with the same filters",
+      "protocolProfileBehavior": { "disableCookies": true, "followRedirects": false, "strictSSL": true },
+      "request": {
+        "method": "GET",
+        "auth": { "type": "noauth" },
+        "url": "https://jarbird.com/api/v1/models?limit=1&offset=1&supported_parameters=tools&output_modalities=text",
+        "description": "Skip one result. The page can be empty. Model order can change between requests. The final example uses a fixed model ID independent of these two pages."
+      }
+    },
+    {
+      "name": "Check tools and structured outputs on the same endpoint",
+      "protocolProfileBehavior": { "disableCookies": true, "followRedirects": false, "strictSSL": true },
+      "request": {
+        "method": "GET",
+        "auth": { "type": "noauth" },
+        "url": "https://jarbird.com/api/v1/models/anthropic/claude-sonnet-5.5/endpoints",
+        "description": "Inspect Test Results for the number of matches. In data.endpoints, look for both tools and structured_outputs in a single supported_parameters array. A 404 means the model ID is unknown or ambiguous."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "let counts",
+              "pm.test('The endpoint listing contains a valid result for this model', () => {",
+              "  pm.response.to.have.status(200)",
+              "  const { id, endpoints } = pm.response.json().data",
+              "  pm.expect(id).to.equal('anthropic/claude-sonnet-5.5')",
+              "  pm.expect(endpoints).to.be.an('array').that.is.not.empty",
+              "  const matches = endpoints.filter(row => {",
+              "    pm.expect(row.model_id).to.equal(id)",
+              "    pm.expect(row.provider_name).to.be.a('string').that.is.not.empty",
+              "    const params = row.supported_parameters",
+              "    pm.expect(params).to.be.an('array')",
+              "    pm.expect(params.every(p => typeof p === 'string')).to.equal(true)",
+              "    return params.includes('tools') && params.includes('structured_outputs')",
+              "  })",
+              "  counts = { matching: matches.length, listed: endpoints.length }",
+              "})",
+              "if (counts) {",
+              "  pm.test(counts.matching + ' of ' + counts.listed + ' endpoints advertise both capabilities', () => {",
+              "    pm.expect(counts.matching, 'No joint match for this model').to.be.above(0)",
+              "  })",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('The public catalogue returned HTTP 200', () => pm.response.to.have.status(200))",
+          "if (pm.request.url.getPath() === '/api/v1/models') {",
+          "  pm.test('One filtered page with at most one model ID', () => {",
+          "    const { data, total_count, links } = pm.response.json()",
+          "    pm.expect(data).to.be.an('array').with.length.at.most(1)",
+          "    data.forEach(row => pm.expect(row.id).to.be.a('string').that.is.not.empty)",
+          "    pm.expect(Number.isInteger(total_count) && total_count >= data.length).to.equal(true)",
+          "    if (links.next !== null) pm.expect(links.next).to.be.a('string').that.is.not.empty",
+          "  })",
+          "}"
+        ]
+      }
+    }
+  ]
+}

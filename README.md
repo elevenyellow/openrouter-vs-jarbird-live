@@ -16,10 +16,11 @@ Estimate a workload in your browser or open `calculator.html` in the extracted k
 - **[How do I track OpenAI Python costs without saving replies?](./examples/receipt-audit/)** Keep the billing fields and [audit JSONL with the offline CLI](./cli/install.md).
 
 <details>
-<summary>More SDKs and receipt checks</summary>
+<summary>Postman, OpenAPI and more SDK checks</summary>
 
 - **Estimate costs** · [Replay one model offline](./cli/) · [Find the cache break-even point](https://elevenyellow.github.io/openrouter-vs-jarbird-live/cache.html)
 - **List a model** · [OpenCode v2](./examples/opencode-v2/) · [OpenCode v1](./examples/opencode/)
+- **Check endpoint capabilities** · [Tools and structured output](./examples/model-discovery/) · [OpenAPI](./site/catalog.openapi.json) · [Postman guide](./examples/postman/) · [Collection JSON](./site/catalog.postman_collection.json)
 - **Check a receipt** · [LiteLLM](./examples/litellm/) · [Vercel AI SDK](./examples/vercel-ai-sdk/) · [Claude reasoning settings](./examples/reasoning-effort/)
 - **Audit a run** · [Compare two Inspect AI runs](./examples/inspect-ai/) · [Audit 14 calls in Colab](https://colab.research.google.com/github/elevenyellow/openrouter-vs-jarbird-live/blob/main/notebooks/route_receipts.ipynb)
 

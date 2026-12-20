@@ -102,6 +102,9 @@ class ComparisonTests(unittest.TestCase):
         examples = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples"
         readmes = (run_probe.render_readme(snap, None), (root / "README.md").read_text())
         pages = (run_probe.render_html(snap, None), (root / "site/index.html").read_text())
+        for doc in pages:
+            self.assertEqual(doc.count('href="./receipt-dataset.html"'), 1)
+            self.assertIn("CSV and JSONL downloads, method and audit notebook", doc)
         for path in ("openrouter-csv", "litellm/migration", "vercel-ai-sdk/streaming"):
             for doc in readmes:
                 self.assertIn(f"](./examples/{path}/)", doc.partition("<details>")[0])
@@ -118,6 +121,21 @@ class ComparisonTests(unittest.TestCase):
             self.assertIn("](./cli/install.md)", intro)
             self.assertIn("](./npm/)", intro)
         self.assertTrue((root / "npm/README.md").is_file())
+
+        for guide in ("model-discovery", "postman"):
+            self.assertTrue((root / "examples" / guide / "README.md").is_file())
+            for doc in readmes:
+                self.assertIn(f"](./examples/{guide}/)", doc)
+            for doc in pages:
+                self.assertIn(f'href="{examples}/{guide}"', doc)
+        for doc in (*readmes, *pages):
+            self.assertIn("<summary>Postman, OpenAPI and more SDK checks</summary>", doc)
+        for asset in ("catalog.openapi.json", "catalog.postman_collection.json"):
+            self.assertTrue((root / "site" / asset).is_file())
+            for doc in readmes:
+                self.assertIn(f"](./site/{asset})", doc)
+            for doc in pages:
+                self.assertIn(f'href="./{asset}"', doc)
 
     def test_static_fallback_never_invents_live_evidence(self):
         self.feed["prices_as_of"] = "2026-12-20T00:00:00Z"

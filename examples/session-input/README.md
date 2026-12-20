@@ -12,6 +12,8 @@ The [four calls](./synthetic.jsonl) report 1,000, 2,000, 3,000 and 4,000 input t
 
 ## Explore the context limit
 
+[Run the synthetic example in your browser](https://molab.marimo.io/github/elevenyellow/openrouter-vs-jarbird-live/blob/181d94b93daab6fd2d71dba3b822cbcc3f957180/examples/session-input/context_window.py/wasm).
+
 With marimo installed, run `marimo run examples/session-input/context_window.py` from the repository root. Change how much history each call retains and see which calls fit after reserving output space. Switch the third cache counter from missing to zero to see why the denominator changes. The [notebook](./context_window.py) uses only synthetic counts.
 
 ## Check one session

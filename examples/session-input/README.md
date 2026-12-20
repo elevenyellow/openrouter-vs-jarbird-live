@@ -10,6 +10,12 @@ python3 -I -B examples/session-input/session.py --demo
 
 The [four calls](./synthetic.jsonl) report 1,000, 2,000, 3,000 and 4,000 input tokens. That adds up to **10,000** tokens including repeated context. The first call explicitly reports zero reads. The third omits the count. The three calls with known counts report 3,500 cached input tokens out of 7,000, or 50%. The session percentage stays `null` because one call is unknown.
 
+## Explore the context limit
+
+[Run the synthetic example in your browser](https://molab.marimo.io/github/elevenyellow/openrouter-vs-jarbird-live/blob/181d94b93daab6fd2d71dba3b822cbcc3f957180/examples/session-input/context_window.py/wasm).
+
+With marimo installed, run `marimo run examples/session-input/context_window.py` from the repository root. Change how much history each call retains and see which calls fit after reserving output space. Switch the third cache counter from missing to zero to see why the denominator changes. The [notebook](./context_window.py) uses only synthetic counts.
+
 ## Check one session
 
 Keep only these numeric fields as you receive each final usage record. One JSON line represents one model invocation. Keep calls in order, include tool follow-ups and record each streamed request once. Exclude prompts, replies, tool data, headers and identifiers. Do not pass whole API responses or execution logs.

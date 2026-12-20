@@ -52,7 +52,7 @@ The default `balanced` preset weighs price and time. `cheapest` gives time less 
 
 ## Optional paid check
 
-The commands below do not apply the mock’s privacy filter. Skip them if you require that filter.
+The commands below do not apply the mock’s privacy filter. Skip them if you require that filter. Pass `providerOptions` directly to `generateText` or `streamText`. The `checkReceipt` helper rejects that option before sending a request.
 
 Use a [separate JarBird key](https://jarbird.com/app/signup?utm_source=github&utm_medium=example&utm_campaign=d3aisdk) from your secret manager as `JARBIRD_API_KEY` in a server-side shell. Keep keys out of browser code, shared logs and source control. Check the model ID in the [public catalog](https://jarbird.com/api/v1/models). Model discovery is public and cannot validate a key. See the [API guide](https://jarbird.com/docs/?utm_source=github&utm_medium=example&utm_campaign=d3aisdk) for account setup.
 

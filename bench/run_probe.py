@@ -517,7 +517,7 @@ def render_readme(snapshot: dict[str, Any], live_results: list[dict[str, Any]] |
         live_section = "\n".join(live_lines)
 
     readme_descriptions = {
-        "vercel-ai-sdk/streaming": "Replay a synthetic Vercel AI SDK stream or [check a saved SSE response with Node.js](./npm/).",
+        "vercel-ai-sdk/streaming": "Replay a synthetic Vercel AI SDK stream, [try four cases in your browser](https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html) or [check a saved SSE response with Node.js](./npm/).",
     }
     checks = "\n".join(
         f"- **[{question}](./examples/{path}/)** {readme_descriptions.get(path, description)}"
@@ -877,6 +877,7 @@ def render_html(snapshot: dict[str, Any], live_results: list[dict[str, Any]] | N
     <a href="#receipt-generator">Estimate monthly spend</a>
     <a href="{html.escape(MIGRATION_GUIDE)}">Switch from OpenRouter</a>
     <a href="{html.escape(CACHE_CALCULATOR)}">Estimate prompt caching costs</a>
+    <a href="./stream-receipt.html">Try the streaming receipt demo</a>
     <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/blob/main/cli/install.md">Install the offline Python CLI</a>
   </div>
   <nav class="checks" aria-labelledby="checks-title">

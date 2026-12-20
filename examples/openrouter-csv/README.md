@@ -23,6 +23,8 @@ In [example.csv](./example.csv), the first call writes a 16,000-token prefix and
 
 Positive means the estimate costs more. Negative means it costs less under these assumptions. This example cannot establish actual savings.
 
+What if the second call misses the cache? In the [Sonnet cache calculator](https://jarbird.com/pricing/prompt-caching/?utm_source=github&utm_medium=example&utm_campaign=d3cachemiss#workload), keep the token counts above, set **Calls in batch** to 2 and choose `robin`. Compare **Both hit** with **Jarbird misses** to price a second write. The calculator uses its own snapshot and OpenRouter list prices.
+
 ## Compare redacted Chat Completions usage directly
 
 If you already record per-call usage, you can skip making a CSV. [OpenRouter Activity exports](https://openrouter.ai/docs/cookbook/administration/activity-export) group requests. This check needs **one completed text request per line** so it can reject unsupported price tiers and cache counts.

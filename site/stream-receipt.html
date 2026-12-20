@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3nWljTwifGLoUDTcaMrMCnisyTzT8IJeVfZZz/uu+ek='; style-src 'sha256-VioDv4cn1YN02RhgENL/nlWp3ccxsmWcPxPbAPp8KlI='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>OpenRouter streaming usage and cost demo · JarBird</title>
+<meta name="description" content="Try four synthetic Chat Completions streams. See how usage.cost, a missing usage chunk and a lost [DONE] marker affect the receipt. No API key or installation.">
+<link rel="canonical" href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html">
+<meta property="og:title" content="OpenRouter streaming usage and cost demo · JarBird">
+<meta property="og:description" content="Compare four synthetic streams in your browser. See when a charge is zero and when it is unknown.">
+<meta property="og:url" content="https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html">
+<meta property="og:type" content="website">
+<style>
+:root{color-scheme:dark;--lime:#c8ff4a;--ice:#bfe3ff;--muted:#b0bbdf;--ink:#0b1038;--rule:1px solid #3a4669;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 clamp(16px,5vw,56px) 36px;max-width:1100px;background:var(--ink);color:#f1f3fb;font:1rem/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--ice);text-underline-offset:4px}
+a:hover{color:white}
+:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+header,nav,footer,.follow,.stamp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 22px}
+header,footer{padding:16px 0;border-bottom:var(--rule)}
+nav,footer{font-size:.92rem}
+nav a,footer a{padding:6px 0}
+h1,h2,.brand{font:400 2rem/1.1 "Iowan Old Style",Charter,Georgia,serif;letter-spacing:-.025em;margin:0}
+.brand{color:inherit;font-size:1.8rem;text-decoration:none}
+h1{font-size:clamp(2.4rem,5.6vw,4.1rem);line-height:1.02;margin:10px 0 14px;text-wrap:balance}
+h2{font-size:clamp(1.52rem,3vw,1.88rem)}
+p,dl,dd{margin:0}
+.intro{padding:clamp(22px,4vw,38px) 0 24px}
+.intro p{max-width:70ch;font-size:clamp(1rem,2vw,1.12rem)}
+.tag,.stamp,code,pre,dd,.event-data,.number{font-family:var(--mono)}
+.tag,.stamp{letter-spacing:.08em;text-transform:uppercase;font-size:.79rem}
+.tag{color:var(--lime)}
+code{font-size:.93em;color:var(--ice)}
+#fallback{margin-bottom:26px}
+#fallback p{margin:10px 0;color:var(--muted)}
+#fallback strong{color:var(--ice)}
+fieldset{border:none;padding:0;margin:0;min-width:0}
+legend{padding:0;color:var(--muted);font-size:.9rem}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 24px}
+label{position:relative;display:flex;cursor:pointer}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0}
+label span{display:grid;place-items:center;flex:1;padding:9px 5px;min-height:46px;border:1px solid #6876a2;border-radius:6px;font-weight:600;text-align:center}
+label:hover span{border-color:var(--lime)}
+input:checked+span{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+input:focus-visible+span{outline:3px solid var(--ice);outline-offset:3px}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.94fr);align-items:start;gap:clamp(20px,6vw,72px)}
+.events{padding-top:4px}
+ol{list-style:none;padding:0;margin:12px 0 0}
+li{position:relative;display:grid;gap:0 13px;grid-template-columns:2.15rem 1fr;padding:9px 0}
+li:not(:last-child)::after{content:"";position:absolute;width:1px;background:#59698f;top:calc(2.15rem + 10px);bottom:-9px;left:1.075rem}
+.number{display:grid;place-items:center;width:2.15rem;height:2.15rem;grid-row:span 2;align-self:start;background:#16214a;border:var(--rule);border-radius:50%;color:var(--ice);font-size:.82rem}
+li strong{font-weight:550}
+.event-data{font-size:.92rem;color:var(--muted)}
+li[data-absent] strong,li[data-absent] .number{color:#ffce7e}
+li[data-absent] .number{border-style:dashed;border-color:currentColor}
+.receipt{background:#f5f2e8;color:#16172d;padding:20px clamp(18px,3vw,30px);border-block:4px dashed var(--ink);font-variant-numeric:tabular-nums}
+.stamp{font-weight:700;gap:6px 12px}
+.stamp strong{background:#d4f7af;padding:3px 8px;letter-spacing:.03em}
+.receipt[data-incomplete] .stamp strong{background:#ffe0a4}
+dl{margin-top:10px}
+dl div{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
+dt{font-size:.95rem}
+dd{font-weight:600}
+.amount{border-bottom:1px dashed #999888;margin-bottom:10px;padding-bottom:8px}
+.amount dd{font-size:clamp(1.55rem,3.2vw,2.12rem);letter-spacing:-.06em}
+.receipt p{border-top:1px dashed #999888;margin-top:12px;padding-top:11px;font-size:.96rem;line-height:1.42;min-height:5.1em}
+details{border-block:var(--rule);margin:22px 0}
+summary{color:var(--ice);padding:14px 0;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;padding:16px;background:#070b26;margin:0 0 14px}
+.follow{padding:6px 0 26px;gap:14px}
+.follow p{max-width:60ch;margin-top:8px;color:var(--muted)}
+.open{display:inline-block;background:var(--lime);color:var(--ink);padding:11px 18px;border-radius:4px;text-decoration:none;font-weight:650}
+.open:hover{background:white;color:var(--ink)}
+footer{border-top:var(--rule);border-bottom:0;color:var(--muted)}
+@media(max-width:720px){
+  .panel{grid-template-columns:100%;gap:22px}
+  .receipt{grid-row:1}
+  .choices{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.92rem;margin-bottom:16px}
+  .receipt p{min-height:0}
+  .receipt{padding-block:15px}
+  header{gap:2px 16px}
+  nav{gap:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://jarbird.com/">JarBird</a>
+  <nav aria-label="Related tools"><a href="https://elevenyellow.github.io/openrouter-vs-jarbird-live/">Cost calculator</a><a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/stream-receipt-v0.1.0">Node.js tool</a></nav>
+</header>
+<main>
+  <div class="intro">
+    <span class="tag">Chat Completions · Offline demo</span>
+    <h1>Did the stream include a charge?</h1>
+    <p>The answer can finish before the receipt arrives. Check <code>usage.cost</code> on four synthetic OpenRouter streams without a key or a model call.</p>
+  </div>
+  <section id="fallback" aria-labelledby="examples">
+    <h2 id="examples">Four possible outcomes</h2>
+    <p><strong>Complete.</strong> The answer ends, usage reports $0.00007 and the stream sends <code>[DONE]</code>.</p>
+    <p><strong>Missing usage.</strong> The text and <code>[DONE]</code> arrive without a receipt. The charge is unknown.</p>
+    <p><strong>Zero cost.</strong> A complete receipt explicitly reports zero.</p>
+    <p><strong>Interrupted.</strong> Usage arrives without <code>[DONE]</code>. This checker withholds the totals. The call may still be billed.</p>
+    <p>Use a current browser with JavaScript enabled to run the examples.</p>
+  </section>
+  <div id="demo" hidden>
+    <fieldset>
+      <legend>Choose a stream</legend>
+      <div class="choices">
+        <label><input type="radio" name="sample" value="complete" checked><span>Complete</span></label>
+        <label><input type="radio" name="sample" value="missing"><span>Missing usage</span></label>
+        <label><input type="radio" name="sample" value="zero"><span>Zero cost</span></label>
+        <label><input type="radio" name="sample" value="interrupted"><span>Interrupted</span></label>
+      </div>
+    </fieldset>
+    <div class="panel">
+      <section class="events" aria-labelledby="events-title">
+        <h2 id="events-title">Stream events</h2>
+        <ol id="timeline"></ol>
+      </section>
+      <section class="receipt" id="receipt" role="status" aria-atomic="true">
+        <div class="stamp"><span>Synthetic receipt</span><strong id="state"></strong></div>
+        <dl>
+          <div class="amount"><dt>Charge (USD)</dt><dd id="cost"></dd></div>
+          <div><dt>Input tokens</dt><dd id="input"></dd></div>
+          <div><dt>Output tokens</dt><dd id="output"></dd></div>
+          <div><dt>Total tokens</dt><dd id="total"></dd></div>
+        </dl>
+        <p id="explain"></p>
+      </section>
+    </div>
+    <details>
+      <summary>Inspect the raw server-sent events (SSE)</summary>
+      <pre id="raw"></pre>
+    </details>
+  </div>
+  <section class="follow" aria-labelledby="switch">
+    <div>
+      <h2 id="switch">Check your first JarBird bill</h2>
+      <p>Keep the model and prompt fixed. Compare the charge on each response and check whether the cache counts changed.</p>
+    </div>
+    <a class="open" href="https://jarbird.com/docs/openrouter-migration/?utm_source=gh_pages&amp;utm_medium=demo&amp;utm_campaign=stream_receipt">Open the migration guide →</a>
+  </section>
+</main>
+<footer>
+  <span>Invented costs · No live prices</span>
+  <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples/vercel-ai-sdk/streaming">Vercel AI SDK example</a>
+  <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/npm">Receipt checker source</a>
+</footer>
+<script type="module">
+// Begin npm/index.mjs (refresh with python3 bench/sync_stream_demo.py)
+/** An input-independent diagnostic. Never attach the response or parser error. */
+export class ReceiptError extends Error {}
+class InvalidInput extends Error {}
+
+const requireField = (ok, reason) => {
+  if (!ok) throw new InvalidInput(reason)
+}
+const record = v => v !== null && typeof v === 'object' && !Array.isArray(v)
+const count = v => Number.isSafeInteger(v) && v >= 0
+const nonempty = v => typeof v === 'string' && v.trim().length > 0
+
+function receipt(usage) {
+  const input = usage?.prompt_tokens
+  const output = usage?.completion_tokens
+  const prompt = usage?.prompt_tokens_details
+  const completion = usage?.completion_tokens_details
+  const reads = prompt?.cached_tokens ?? null
+  const writes = prompt?.cache_write_tokens ?? null
+  const reasoning = completion?.reasoning_tokens ?? null
+  requireField(count(input) && input > 0 && count(output) &&
+    count(input + output) && usage.total_tokens === input + output &&
+    (prompt == null || record(prompt)) && (completion == null || record(completion)) &&
+    [reads, writes, reasoning].every(n => n === null || count(n)) &&
+    (reads ?? 0) + (writes ?? 0) <= input && (reasoning ?? 0) <= output,
+  'Inconsistent token counts.')
+  requireField(usage.is_byok === false, 'Expected an explicit non-BYOK receipt.')
+  const cost = usage.cost
+  requireField(Number.isFinite(cost) && cost >= 0 && cost <= Number.MAX_SAFE_INTEGER,
+    'Missing or invalid usage.cost.')
+  return { inputTokens: input, outputTokens: output, cacheReadTokens: reads,
+    cacheWriteTokens: writes, reasoningTokens: reasoning, billedUsd: cost }
+}
+
+// Accept only the data and comment lines used by Chat Completions. Buffer one
+// bounded event, including across split UTF-8 sequences. Handle LF, CRLF and CR.
+async function* events(source) {
+  const bytes = new Uint8Array(256 * 1024)
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+  let line = 0, used = 0, total = 0, previousCR = false, first = true
+  let fields = []
+  for await (const chunk of source) {
+    requireField(chunk instanceof Uint8Array, 'Expected raw SSE bytes.')
+    total += chunk.length
+    requireField(total <= 64 * 1024 * 1024, 'Stream exceeds 64 MiB.')
+    for (const byte of chunk) {
+      if (previousCR && byte === 10) {
+        previousCR = false
+        continue
+      }
+      previousCR = byte === 13
+      if (!previousCR && byte !== 10) {
+        requireField(used < bytes.length, 'Event exceeds 256 KiB.')
+        bytes[used++] = byte
+        continue
+      }
+      let text = decoder.decode(bytes.subarray(line, used))
+      if (first) text = text.replace(/^\uFEFF/, '')
+      first = false
+      line = used
+      if (text === '') {
+        if (fields.length) yield fields.join('\n')
+        fields = []
+        line = used = 0
+      } else if (!text.startsWith(':')) {
+        requireField(text.startsWith('data:'), 'Unsupported SSE field.')
+        fields.push(text.slice(text[5] === ' ' ? 6 : 5))
+      }
+    }
+  }
+  requireField(used === 0 && fields.length === 0, 'Truncated SSE event.')
+}
+
+function parseChunk(data) {
+  // JSON.parse normally keeps only the last duplicate. Count every source
+  // object member and compare to the surviving members, including nested ones.
+  let members = 0
+  const chunk = JSON.parse(data, (key, value, context) => {
+    if (record(value)) members += Object.keys(value).length
+    if (typeof value === 'number') {
+      if (key.endsWith('_tokens') || key === 'index') {
+        requireField(/^\d+$/.test(context.source), 'Expected integer token counts and indices.')
+      }
+      requireField(Number.isFinite(value) && (value !== 0 || !/[1-9]/.test(context.source.split(/[eE]/)[0])),
+        'Invalid numeric field.')
+    }
+    return value
+  })
+  for (const match of data.matchAll(/"(?:[^"\\]|\\.)*"\s*(:?)/g)) {
+    if (match[1]) members--
+  }
+  requireField(members === 0, 'Duplicate JSON field.')
+  return chunk
+}
+
+export async function readStreamReceipt(source) {
+  let identity, provider, stopped = false, done = false, result
+  try {
+    for await (const event of events(source)) {
+      requireField(!done, 'Unexpected data after [DONE].')
+      if (event === '[DONE]') {
+        done = true
+        continue
+      }
+      requireField(!result, 'Unexpected data after terminal usage.')
+      const frame = parseChunk(event)
+      requireField(frame?.object === 'chat.completion.chunk' && frame.error == null &&
+        nonempty(frame.id) && nonempty(frame.model) && Array.isArray(frame.choices),
+      'Expected a Chat Completions chunk without errors.')
+      identity ??= { id: frame.id, model: frame.model }
+      requireField(frame.id === identity.id && frame.model === identity.model, 'Mixed responses.')
+      if (frame.provider != null) {
+        provider ??= frame.provider
+        requireField(nonempty(provider) && provider === frame.provider, 'Inconsistent provider.')
+      }
+      if (frame.choices.length === 0) {
+        requireField(stopped && frame.usage != null, 'Expected usage after stop.')
+      } else {
+        const choice = frame.choices[0]
+        requireField(frame.choices.length === 1 && choice?.index === 0 &&
+          choice.error == null && record(choice.delta) && choice.delta.tool_calls == null &&
+          choice.delta.function_call == null && choice.delta.refusal == null &&
+          (choice.finish_reason == null || choice.finish_reason === 'stop'),
+        'Expected a single choice with a clean stop.')
+        // A JarBird relay may repeat choice zero's stop on its empty billing footer.
+        if (stopped) {
+          requireField(frame.usage != null && choice.finish_reason === 'stop' &&
+            Object.keys(choice.delta).length === 0, 'Unexpected choice after stop.')
+        }
+        stopped = choice.finish_reason === 'stop'
+      }
+      if (frame.usage != null) {
+        requireField(stopped, 'Usage before stop is unsupported.')
+        result = receipt(frame.usage)
+      }
+    }
+  } catch (error) {
+    throw new ReceiptError(error instanceof InvalidInput
+      ? error.message : 'Unreadable stream, invalid UTF-8 or malformed JSON.')
+  }
+  if (!done) throw new ReceiptError('Missing [DONE]. Check for an interrupted stream.')
+  if (!result) throw new ReceiptError('Missing terminal usage. Read through the final event.')
+  return result
+}
+// End npm/index.mjs
+
+export async function replay(sample) {
+  const header = { id: 'synthetic', model: 'example', object: 'chat.completion.chunk' }
+  const chunk = (delta, finish_reason = null) =>
+    ({ ...header, choices: [{ index: 0, delta, finish_reason }] })
+  const text = chunk({ content: '51' })
+  const stop = chunk({}, 'stop')
+  const usage = { prompt_tokens: 25, completion_tokens: 2, total_tokens: 27,
+    cost: sample === 'zero' ? 0 : 0.00007, is_byok: false }
+  const frames = [text, stop]
+  if (sample !== 'missing') frames.push({ ...header, choices: [], usage })
+  const data = frames.map(frame => JSON.stringify(frame))
+  if (sample !== 'interrupted') data.push('[DONE]')
+  const wire = data.map(item => 'data: ' + item + '\n\n').join('')
+  const events = [
+    ['Text arrives', 'delta.content = ' + JSON.stringify(text.choices[0].delta.content)],
+    ['Answer finishes', 'finish_reason = ' + JSON.stringify(stop.choices[0].finish_reason)],
+    frames.length === 3 ? ['Usage arrives', 'usage.cost = ' + usage.cost]
+      : ['Usage missing', 'No token or cost fields', true],
+    data.at(-1) === '[DONE]' ? ['Stream closes', '[DONE]']
+      : ['Connection lost', 'No [DONE] marker', true],
+  ]
+  let result
+  try {
+    result = await readStreamReceipt([new TextEncoder().encode(wire)])
+  } catch (error) {
+    if (!(error instanceof ReceiptError)) throw error
+    if (sample === 'missing' && error.message.startsWith('Missing terminal usage.')) {
+      return { wire, events, explanation: 'The reply and [DONE] arrived without usage. The charge is unknown. Check account activity before retrying.' }
+    }
+    if (sample === 'interrupted' && error.message.startsWith('Missing [DONE].')) {
+      return { wire, events, explanation: 'Usage arrived, but the stream ended before [DONE]. This checker withholds the totals. The call may still be billed.' }
+    }
+    throw error
+  }
+  return { wire, events, result, explanation: result.billedUsd === 0
+    ? 'The complete receipt explicitly reports zero. Compare this with the missing usage example.'
+    : 'The stop event ends the answer. The next event reports the charge, and [DONE] marks the end of the stream.' }
+}
+
+// Older engines lack the JSON source text that the receipt checker validates.
+if (typeof document !== 'undefined' && JSON.parse('0', (_, value, context) => context?.source) === '0') {
+  const byId = id => document.getElementById(id)
+  const set = (id, value) => { byId(id).textContent = value }
+  const control = document.querySelector('fieldset')
+  function render({ wire, events, result, explanation }) {
+    byId('timeline').replaceChildren(...events.map(([title, detail, absent], index) => {
+      const item = document.createElement('li')
+      item.toggleAttribute('data-absent', Boolean(absent))
+      const badge = document.createElement('span')
+      badge.className = 'number'
+      badge.setAttribute('aria-hidden', 'true')
+      badge.textContent = '0' + (index + 1)
+      const label = document.createElement('strong')
+      label.textContent = title
+      const data = document.createElement('span')
+      data.className = 'event-data'
+      data.textContent = detail
+      item.append(badge, label, data)
+      return item
+    }))
+    set('raw', wire)
+    byId('receipt').toggleAttribute('data-incomplete', !result)
+    set('state', result ? 'Complete' : 'Incomplete')
+    set('cost', result ? '$' + result.billedUsd.toFixed(5) : 'Unknown')
+    set('input', result?.inputTokens ?? 'Unknown')
+    set('output', result?.outputTokens ?? 'Unknown')
+    set('total', result ? result.inputTokens + result.outputTokens : 'Unknown')
+    set('explain', explanation)
+  }
+  // Each sample is parsed once before we expose the controls.
+  const samples = new Map()
+  for (const option of control.querySelectorAll('input')) {
+    samples.set(option.value, await replay(option.value))
+  }
+  const update = () => render(samples.get(control.querySelector(':checked').value))
+  control.addEventListener('change', update)
+  window.addEventListener('pageshow', update)
+  update()
+  byId('fallback').hidden = true
+  byId('demo').hidden = false
+}
+</script>
+</body>
+</html>

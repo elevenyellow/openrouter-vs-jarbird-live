@@ -102,7 +102,13 @@ class ComparisonTests(unittest.TestCase):
         examples = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/examples"
         readmes = (run_probe.render_readme(snap, None), (root / "README.md").read_text())
         pages = (run_probe.render_html(snap, None), (root / "site/index.html").read_text())
+        stream = "https://elevenyellow.github.io/openrouter-vs-jarbird-live/stream-receipt.html"
+        self.assertTrue((root / "site/stream-receipt.html").is_file())
+        self.assertEqual((root / "site/sitemap.xml").read_text().count(stream), 1)
+        for doc in readmes:
+            self.assertEqual(doc.partition("<details>")[0].count(stream), 1)
         for doc in pages:
+            self.assertEqual(doc.partition("<details>")[0].count('href="./stream-receipt.html"'), 1)
             self.assertEqual(doc.count('href="./receipt-dataset.html"'), 1)
             self.assertIn("CSV and JSONL downloads, method and audit notebook", doc)
         for path in ("openrouter-csv", "litellm/migration", "vercel-ai-sdk/streaming"):

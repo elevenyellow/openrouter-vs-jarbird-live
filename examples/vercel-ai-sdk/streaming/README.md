@@ -49,6 +49,8 @@ The demo checks serialization only. It cannot verify enforcement. [OpenRouter do
 
 The [fixtures](./fixtures.mjs) split UTF-8 and SSE events one byte at a time. One sends usage after the stop event. The other sends both together. A separate SSE parser checks for the final `[DONE]` marker because the adapters omit it from raw events. This check expects a consistent response ID and provider on each chunk, one text choice at index zero, one stop, one terminal receipt and a known non-BYOK charge. Tool calls, multiple steps and providers that send rolling usage need their own checks.
 
-Jarbird’s `cost_details.baseline_cost` is the list price for that same response. Missing or inconsistent evidence stops the check. A wrong answer can still carry a charge. Check [the response receipt](https://jarbird.com/docs/#response) and dashboard before retrying an interrupted live call.
+The synthetic Jarbird receipt shows [a list-price response](https://jarbird.com/docs/?utm_source=github&utm_medium=example&utm_campaign=d3ssebill#list-price). Its `usage.cost` and `usage.cost_details.baseline_cost` both equal $0.00007, so the difference is zero. If either amount is missing, the difference is unknown.
+
+Missing or inconsistent evidence stops the check. A wrong answer can still carry a charge. Check the receipt and dashboard before retrying an interrupted live call.
 
 This exercise measures no live model behavior, billing or savings. See the [parent example](../) for a separate, optional billable check.

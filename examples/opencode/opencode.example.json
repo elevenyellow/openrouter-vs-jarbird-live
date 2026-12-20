@@ -1,0 +1,18 @@
+{
+  "provider": {
+    "jarbird": {
+      "name": "Jarbird",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://jarbird.com/api/v1",
+        "apiKey": "{env:JARBIRD_API_KEY}"
+      },
+      "models": {
+        "sonnet": {
+          "id": "anthropic/claude-sonnet-5.5",
+          "name": "Claude Sonnet 5.5 (Jarbird)"
+        }
+      }
+    }
+  }
+}

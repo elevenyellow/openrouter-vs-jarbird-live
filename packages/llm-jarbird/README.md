@@ -12,7 +12,7 @@ llm install ./packages/llm-jarbird
 
 ## Configuration
 
-Set your JarBird API key ([create one at jarbird.com/app/signup](https://jarbird.com/app/signup), `$1` eligible starter credit or `$1` minimum USDC on Base/Polygon/Arbitrum):
+Set your Jarbird API key ([create one at jarbird.com/app/signup](https://jarbird.com/app/signup); prepaid USDC/USDT top-ups, `$1` minimum on Base, Polygon, or Arbitrum, `0%` deposit fee):
 
 ```bash
 llm keys set jarbird

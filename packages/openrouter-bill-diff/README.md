@@ -1,4 +1,6 @@
 # `openrouter-bill-diff` — Live JarBird vs. OpenRouter MCP Server & CLI
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-elevenyellow-openrouter-vs-jarbird-live-ce4c875b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-elevenyellow-openrouter-vs-jarbird-live-ce4c875b)
+
 
 [![JarBird models](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fmodels%3Flimit%3D1000&query=%24.total_count&label=JarBird%20models&suffix=%20SKUs&color=1f6feb)](https://jarbird.com/models/)
 [![JarBird beta markup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.markup_rate&label=JarBird%20beta%20markup&suffix=%25&color=2da44e)](https://jarbird.com/compare/)

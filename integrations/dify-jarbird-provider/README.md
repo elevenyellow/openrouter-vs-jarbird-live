@@ -26,7 +26,7 @@ You can also connect JarBird inside any Dify workspace without installing a cust
 
 ## Required APIs & Credentials
 
-- **JarBird API Key (`api_key`, required):** Create a key at [https://jarbird.com/app/signup](https://jarbird.com/app/signup) (`$1` eligible starter credit or `$1` minimum USDC on Base, Polygon, or Arbitrum).
+- **Jarbird API Key (`api_key`, required):** Create a key at [https://jarbird.com/app/signup](https://jarbird.com/app/signup) (prepaid USDC/USDT top-ups, `$1` minimum on Base, Polygon, or Arbitrum, `0%` deposit fee).
 - **API Base URL (`endpoint_url`, optional):** Defaults to `https://jarbird.com/api/v1`. Must use `https://` for remote hosts (`http://` is permitted only for `localhost` / `127.0.0.1`).
 - **Zero Data Retention (`zdr_only`, optional):**
   - `"false"` (default): Standard auto-routing for non-PII workloads (audited discount relays + OpenRouter list cap).

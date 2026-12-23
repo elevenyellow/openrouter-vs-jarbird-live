@@ -39,11 +39,14 @@ The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit�
 
 </details>
 
-## MCP server, Open WebUI pipe, n8n workflow & CI cookbooks
+## MCP server, GitHub Action, Agent Skill, browser overlay & workflow templates
 
 Drop-in open-source integrations for comparing live public prices, diffing OpenRouter bills, and routing non-PII traffic with an explicit Zero Data Retention (`{"provider": {"zdr": true}}`) split:
 
 - **[`openrouter-bill-diff` MCP Server & CLI](./packages/openrouter-bill-diff/)** — Zero-dependency Node.js (`>=20`) stdio MCP server (`glama.json`, `smithery.yaml`, Cursor / Claude Desktop / Claude Code / Windsurf / Cline / OpenCode configs) and CLI querying live public JarBird feeds (`compare_model_prices`, cache-aware `diff_openrouter_bill` with ZDR split, `check_relay_audit_status`). No API key required.
+- **[OpenRouter vs. JarBird GitHub Action](./actions/openrouter-bill-diff/)** — Zero-API-key Node 20 PR check scanning config/diff model IDs against live JarBird sightings, flagging Gemini 3.8 Flash's Jan 1 doubling, GPT-6.3 Astra's `>272K` context cliff, and OpenRouter top-up fees, with optional `referral-code` (`vars.JARBIRD_REF`) support.
+- **[`jarbird-cost-guard` Pure-Markdown Agent Skill](./skills/jarbird-cost-guard/SKILL.md)** — Zero-binary, zero-telemetry skill (`npx skills add elevenyellow/openrouter-vs-jarbird-live`) teaching Claude Code, Cursor, Cline, Roo Code, OpenCode, Goose, and OpenClaw to audit live spreads, cost cliffs, prompt-cache crossover, and `provider.zdr: true` safety.
+- **[OpenRouter Spread Overlay MV3 Browser Extension](./extensions/openrouter-spread-overlay/)** — Zero-tracking Chrome & Firefox MV3 extension (`<200 LOC`) overlaying live JarBird `0%`-markup rates vs. OpenRouter fee-adjusted pricing inline on `openrouter.ai/models`.
 - **[Open WebUI Pipe Function](./integrations/openwebui/)** — Upload-ready [`jarbird_pipe.py`](./integrations/openwebui/jarbird_pipe.py) with `Valves` for `JARBIRD_API_KEY`, a 1-click `ZDR_ONLY` toggle, automatic chat-model discovery, streaming SSE, and an optional API-reported cost receipt footer.
 - **[n8n Community Workflow Template](./integrations/n8n/)** — Importable [`cost-capped-claude-router.json`](./integrations/n8n/cost-capped-claude-router.json) for B2B ticket/lead triage on Claude Sonnet with automatic PII-to-ZDR routing and post-response cost threshold alerting.
 - **[DeepEval](./integrations/deepeval/), [Promptfoo](./integrations/promptfoo/) & [New API / One API](./integrations/new-api/) Cookbooks** — Tested 1-line `OPENROUTER_BASE_URL=https://jarbird.com/api/v1` CI evaluation configs and dual-lane (non-PII + ZDR) upstream gateway channel templates.

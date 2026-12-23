@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "OpenRouter vs. JarBird Live Spread Overlay",
+  "version": "0.1.0",
+  "description": "Displays JarBird's live 0%-markup relay rates vs. OpenRouter fee-adjusted pricing inline on openrouter.ai/models. Zero tracking, read-only public feed.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://openrouter.ai/*",
+    "https://jarbird.com/api/v1/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://openrouter.ai/models*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "pricing.mjs"
+      ],
+      "matches": [
+        "https://openrouter.ai/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "OpenRouter vs. JarBird Spread Overlay",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "openrouter-spread-overlay@jarbird.com",
+      "strict_min_version": "109.0"
+    }
+  }
+}

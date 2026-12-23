@@ -7,6 +7,9 @@ label:
 description:
   en_US: OpenRouter-compatible, cache-aware LLM API router (0% beta markup, capped at OpenRouter list prices) with optional Zero Data Retention (provider.zdr) routing.
 icon: icon.svg
+privacy: PRIVACY.md
+repo: https://github.com/elevenyellow/openrouter-vs-jarbird-live
+contact: support@jarbird.com
 resource:
   memory: 268435456
   permission:
@@ -17,6 +20,7 @@ plugins:
     - provider/jarbird.yaml
 meta:
   version: 0.0.1
+  minimum_dify_version: "1.0.0"
   arch:
     - amd64
     - arm64

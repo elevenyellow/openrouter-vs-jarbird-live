@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="JarBird">
+  <rect width="64" height="64" rx="14" fill="#1F6FEB"/>
+  <path d="M18 39c4-11 13-19 25-21-2 6-5 11-10 15 4 0 8-1 13-3-4 9-12 15-23 16-2 0-4 0-5-7z" fill="#FFFFFF"/>
+  <circle cx="43" cy="23" r="2.5" fill="#1F6FEB"/>
+</svg>

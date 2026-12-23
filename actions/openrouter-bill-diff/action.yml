@@ -1,0 +1,44 @@
+name: "OpenRouter vs. JarBird Live Bill Diff"
+description: "Zero-API-key PR cost check comparing referenced LLM models against live JarBird sightings, OpenRouter top-up fees, and context-tier cliffs."
+author: "elevenyellow"
+branding:
+  icon: "dollar-sign"
+  color: "green"
+
+inputs:
+  files-changed:
+    description: "Optional whitespace- or newline-separated list of changed files to scan for LLM model IDs. If omitted, scans git diff (HEAD~1..HEAD) or common config files in the workspace."
+    required: false
+    default: ""
+  monthly-tokens-millions:
+    description: "Assumed monthly token volume in millions (80% input / 20% output blended estimate) used to project monthly spend and OpenRouter fee drag."
+    required: false
+    default: "50"
+  openrouter-fee-pct:
+    description: "OpenRouter top-up fee percentage to model (5.5 Standard card, 8.0 Business, 5.0 Crypto)."
+    required: false
+    default: "5.5"
+  referral-code:
+    description: "Optional JarBird referral code (^[a-z0-9]{8,16}$, e.g. from vars.JARBIRD_REF) to link CTA to https://jarbird.com/?ref=<code> so maintainers earn 10% API-credit referrals."
+    required: false
+    default: ""
+  sightings-url:
+    description: "Optional override for JarBird public sightings feed."
+    required: false
+    default: "https://jarbird.com/api/v1/sightings"
+  models-url:
+    description: "Optional override for JarBird public models feed."
+    required: false
+    default: "https://jarbird.com/api/v1/models?limit=1000"
+
+outputs:
+  bill-diff-markdown:
+    description: "Rendered Markdown bill-diff report suitable for PR comments."
+  models-detected:
+    description: "Comma-separated list of model IDs detected in the scanned files."
+  warnings-count:
+    description: "Number of pricing-cliff or fee-drag warnings triggered."
+
+runs:
+  using: "node20"
+  main: "index.mjs"

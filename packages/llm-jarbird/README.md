@@ -28,10 +28,11 @@ List registered models (auto-discovered from `https://jarbird.com/api/v1/models?
 llm models -q jarbird
 ```
 
-Run a non-PII prompt on Claude Sonnet 5.5 or GPT-6.3 Astra:
+Run a non-PII prompt on **Claude Sonnet 5.6** (`jarbird-sonnet`), **Claude Opus 5.6** (`jarbird-opus`), or GPT-6.3 Astra (5.5 aliases `jarbird-sonnet-5.5` and `jarbird-opus-5.5` also remain registered):
 
 ```bash
 llm -m jarbird-sonnet "Explain HTTP 429 Retry-After handling in 3 bullets"
+llm -m jarbird-opus "Audit this SQL query plan for lock contention"
 llm -m jarbird/openai/gpt-6.3-astra "Compare JSONL vs Parquet for 10M event logs"
 ```
 

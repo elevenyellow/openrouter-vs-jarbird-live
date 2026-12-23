@@ -4,7 +4,7 @@
 [![JarBird beta markup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.markup_rate&label=JarBird%20beta%20markup&suffix=%25&color=2da44e)](https://jarbird.com/compare/)
 [![Sightings feed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.prices_as_of&label=Sightings%20feed&color=0969da)](https://jarbird.com/compare/)
 
-[Jarbird](https://jarbird.com/) is an OpenRouter-compatible, cache-aware LLM API router (`base_url: "https://jarbird.com/api/v1"`) that routes eligible Claude and GPT text requests to audited lower-cost relays at `0%` beta markup, capped at [OpenRouter list prices](https://jarbird.com/compare/). Accounts start with `$1` eligible starter credit and `$1` minimum USDC deposits on Base, Polygon, or Arbitrum, with verifiable receipts in [`receipts.json`](https://jarbird.com/evidence/receipts.json).
+[Jarbird](https://jarbird.com/) is an OpenRouter-compatible, cache-aware LLM API router (`base_url: "https://jarbird.com/api/v1"`) that routes eligible Claude (including newly launched **Claude Opus 5.6 & Sonnet 5.6**, Dec 21, 2026) and GPT text requests to audited lower-cost relays at `0%` beta markup, capped at [OpenRouter list prices](https://jarbird.com/compare/). Accounts start with `$1` eligible starter credit and `$1` minimum USDC deposits on Base, Polygon, or Arbitrum, with verifiable receipts in [`receipts.json`](https://jarbird.com/evidence/receipts.json).
 
 [Open the cost calculator](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator) · [Download the developer kit and checksum](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20)
 
@@ -55,7 +55,7 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 
 ## Guides, pricing hubs & verifiable receipts
 
-- **Pricing & model hubs:** [Live OpenRouter vs. Jarbird comparator](https://jarbird.com/compare/) · [Claude API pricing breakdown](https://jarbird.com/pricing/claude-api/) · [OpenAI API pricing breakdown](https://jarbird.com/pricing/openai-api/) · [Prompt caching break-even calculator](https://jarbird.com/pricing/prompt-caching/) · [Full model catalog](https://jarbird.com/models/)
+- **Pricing & model hubs:** [Live OpenRouter vs. Jarbird comparator](https://jarbird.com/compare/) · [Claude API pricing breakdown](https://jarbird.com/pricing/claude-api/) · [Claude Opus 5.6 model docs](https://jarbird.com/docs/models/anthropic/claude-opus-5.6/) · [Claude Sonnet 5.6 model docs](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.6/) · [OpenAI API pricing breakdown](https://jarbird.com/pricing/openai-api/) · [Prompt caching break-even calculator](https://jarbird.com/pricing/prompt-caching/) · [Full model catalog](https://jarbird.com/models/)
 - **Integration guides:** [OpenRouter migration checklist](https://jarbird.com/docs/openrouter-migration/) · [Coding agents guide (Claude Code, Cursor, Cline, OpenCode)](https://jarbird.com/docs/guides/coding-agents/) · [OpenAI SDK & LiteLLM guide](https://jarbird.com/docs/guides/openai-sdk-litellm/)
 - **Safety, agent discovery & proof receipts:** [Relay safety & ZDR limits](https://jarbird.com/safety/) · [Agent Skills discovery index (`/.well-known/agent-skills/index.json`)](https://jarbird.com/.well-known/agent-skills/index.json) · [Verifiable receipts JSON](https://jarbird.com/evidence/receipts.json) · [Verifiable receipts CSV](https://jarbird.com/evidence/receipts.csv)
 
@@ -91,7 +91,7 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 Use a local checkout to [compare a specific input, cache-read and output mix](./cli/) or run a saved estimate. The estimate omits funding fees and uses one route for the whole workload. Review code before running it.
 
 ```sh
-./verify.sh --model anthropic/claude-sonnet-5.5 --save rates.json
+./verify.sh --model anthropic/claude-sonnet-5.6 --save rates.json
 ./verify.sh --replay rates.json --input 2000 --cached 1800 --output 500 --calls 1000
 ```
 

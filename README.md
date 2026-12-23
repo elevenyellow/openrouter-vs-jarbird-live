@@ -45,7 +45,7 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 
 - **[`openrouter-bill-diff` MCP Server & CLI](./packages/openrouter-bill-diff/)** — Zero-dependency Node.js (`>=20`) stdio MCP server (`glama.json`, `smithery.yaml`, Cursor / Claude Desktop / Claude Code / Windsurf / Cline / OpenCode configs) and CLI querying live public JarBird feeds (`compare_model_prices`, cache-aware `diff_openrouter_bill` with ZDR split, `check_relay_audit_status`). No API key required.
 - **[OpenRouter vs. JarBird GitHub Action](./actions/openrouter-bill-diff/)** — Zero-API-key Node 20 PR check scanning config/diff model IDs against live JarBird sightings, flagging Gemini 3.8 Flash's Jan 1 doubling, GPT-6.3 Astra's `>272K` context cliff, and OpenRouter top-up fees, with optional `referral-code` (`vars.JARBIRD_REF`) support.
-- **[`jarbird-cost-guard` Pure-Markdown Agent Skill](./skills/jarbird-cost-guard/SKILL.md)** — Zero-binary, zero-telemetry skill (`npx skills add elevenyellow/openrouter-vs-jarbird-live`) teaching Claude Code, Cursor, Cline, Roo Code, OpenCode, Goose, and OpenClaw to audit live spreads, cost cliffs, prompt-cache crossover, and `provider.zdr: true` safety.
+- **[`jarbird-cost-guard` Pure-Markdown Agent Skill](./skills/jarbird-cost-guard/SKILL.md)** — Zero-binary, zero-telemetry skill (`npx skills add elevenyellow/openrouter-vs-jarbird-live`, also published in [`/.well-known/agent-skills/index.json`](https://jarbird.com/.well-known/agent-skills/index.json)) teaching Claude Code, Cursor, Cline, Roo Code, OpenCode, Goose, and OpenClaw to audit live spreads, cost cliffs, prompt-cache crossover, and `provider.zdr: true` safety.
 - **[OpenRouter Spread Overlay MV3 Browser Extension](./extensions/openrouter-spread-overlay/)** — Zero-tracking Chrome & Firefox MV3 extension (`<200 LOC`) overlaying live JarBird `0%`-markup rates vs. OpenRouter fee-adjusted pricing inline on `openrouter.ai/models`.
 - **[`llm-jarbird` CLI Plugin](./packages/llm-jarbird/)** — Plugin for Simon Willison's [`llm`](https://llm.datasette.io/) CLI (`api_base: https://jarbird.com/api/v1`, auto-discovered chat models + offline flagship defaults, `-o zdr true` for `provider.zdr: true`).
 - **[Dify Model Provider Plugin Scaffold](./integrations/dify-jarbird-provider/)** — Spec-compliant `langgenius/dify-plugins` provider & flagship model YAML scaffold with `zdr_only` toggle and OpenAI-compatible setup guide.
@@ -57,7 +57,7 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 
 - **Pricing & model hubs:** [Live OpenRouter vs. Jarbird comparator](https://jarbird.com/compare/) · [Claude API pricing breakdown](https://jarbird.com/pricing/claude-api/) · [OpenAI API pricing breakdown](https://jarbird.com/pricing/openai-api/) · [Prompt caching break-even calculator](https://jarbird.com/pricing/prompt-caching/) · [Full model catalog](https://jarbird.com/models/)
 - **Integration guides:** [OpenRouter migration checklist](https://jarbird.com/docs/openrouter-migration/) · [Coding agents guide (Claude Code, Cursor, Cline, OpenCode)](https://jarbird.com/docs/guides/coding-agents/) · [OpenAI SDK & LiteLLM guide](https://jarbird.com/docs/guides/openai-sdk-litellm/)
-- **Safety & proof receipts:** [Relay safety & ZDR limits](https://jarbird.com/safety/) · [Verifiable receipts JSON](https://jarbird.com/evidence/receipts.json) · [Verifiable receipts CSV](https://jarbird.com/evidence/receipts.csv)
+- **Safety, agent discovery & proof receipts:** [Relay safety & ZDR limits](https://jarbird.com/safety/) · [Agent Skills discovery index (`/.well-known/agent-skills/index.json`)](https://jarbird.com/.well-known/agent-skills/index.json) · [Verifiable receipts JSON](https://jarbird.com/evidence/receipts.json) · [Verifiable receipts CSV](https://jarbird.com/evidence/receipts.csv)
 
 ## When OpenRouter costs less / when not to use Jarbird
 
@@ -195,7 +195,7 @@ Paid tests require explicit opt-in. With both keys configured, `./verify.sh --ru
 
 ## Offset your API bill (10% developer referrals)
 
-Embedding [`openrouter-bill-diff`](./packages/openrouter-bill-diff/), publishing benchmarks, or sharing a migration guide? Grab a self-serve `?ref=` link at [jarbird.com/app/referrals](https://jarbird.com/app/referrals) to earn `10%` in JarBird API credits on referred paid relay spend (capped at `$25` per referral over `90` days; `0%` beta markup).
+Embedding [`openrouter-bill-diff`](./packages/openrouter-bill-diff/), publishing benchmarks, or sharing a migration guide? Read the full program terms at [jarbird.com/partners/](https://jarbird.com/partners/) or grab a self-serve `?ref=` link at [jarbird.com/app/referrals](https://jarbird.com/app/referrals) to earn `10%` in JarBird API credits on referred paid relay spend (capped at `$25` per referral over `90` days; `0%` beta markup).
 
 ## Official Jarbird profiles
 

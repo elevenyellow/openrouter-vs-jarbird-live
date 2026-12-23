@@ -1,0 +1,43 @@
+description: Non-PII CI eval via JarBird (1-line OPENROUTER_BASE_URL swap + ZDR lane)
+sharing: false
+
+providers:
+  # Non-PII / synthetic CI lane: uses OPENROUTER_BASE_URL=https://jarbird.com/api/v1
+  - id: openrouter:anthropic/claude-sonnet-5.5
+    label: JarBird Spot (non-PII CI)
+    config:
+      apiBaseUrl: "{{env.OPENROUTER_BASE_URL}}"
+      apiKeyEnvar: JARBIRD_API_KEY
+      temperature: 0
+      max_tokens: 128
+      maxRetries: 0
+
+  # Sensitive fixture lane: forces Zero Data Retention routes (list price, off discount relays)
+  - id: openrouter:anthropic/claude-sonnet-5.5
+    label: JarBird ZDR (sensitive fixtures)
+    config:
+      apiBaseUrl: "{{env.OPENROUTER_BASE_URL}}"
+      apiKeyEnvar: JARBIRD_API_KEY
+      temperature: 0
+      max_tokens: 128
+      maxRetries: 0
+      provider:
+        zdr: true
+
+prompts:
+  - "Classify the HTTP status code {{code}} as one word: informational, success, redirect, client_error, or server_error. Reply with only that single snake_case label."
+
+tests:
+  - description: Synthetic public HTTP 404 classification
+    vars:
+      code: "404"
+    assert:
+      - type: equals
+        value: client_error
+
+  - description: Synthetic public HTTP 503 classification
+    vars:
+      code: "503"
+    assert:
+      - type: equals
+        value: server_error

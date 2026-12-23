@@ -92,21 +92,21 @@ claude mcp add openrouter-bill-diff -- npx -y openrouter-bill-diff-mcp
 node bin/cli.mjs compare
 
 # Compare one model (shows list-only status honestly if no discount route exists)
-node bin/cli.mjs compare anthropic/claude-sonnet-5.5
+node bin/cli.mjs compare anthropic/claude-sonnet-5.6
 node bin/cli.mjs compare anthropic/claude-opus-5.6
 
 # Diff an OpenRouter activity CSV with a 25% ZDR traffic split
 node bin/cli.mjs diff --csv ../../examples/openrouter-csv/example.csv --zdr-share 0.25
 
 # Diff inline JSON usage items
-node bin/cli.mjs diff --items '[{"model":"anthropic/claude-sonnet-5.5","prompt_tokens":20000,"cached_tokens":15000,"completion_tokens":800}]'
+node bin/cli.mjs diff --items '[{"model":"anthropic/claude-sonnet-5.6","prompt_tokens":20000,"cached_tokens":15000,"completion_tokens":800}]'
 
 # Check relay audit status & last audit timestamps
 node bin/cli.mjs audit
-node bin/cli.mjs audit anthropic/claude-sonnet-5.5
+node bin/cli.mjs audit anthropic/claude-opus-5.6
 
 # Add --json to any command for machine-readable output
-node bin/cli.mjs compare anthropic/claude-sonnet-5.5 --json
+node bin/cli.mjs compare anthropic/claude-sonnet-5.6 --json
 ```
 
 ---

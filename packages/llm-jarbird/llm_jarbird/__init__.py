@@ -57,10 +57,10 @@ CACHE_TTL_SECONDS = 3600
 
 # Verified live JarBird chat model IDs + virtual routing slug used as offline fallback.
 DEFAULT_MODELS: list[tuple[str, tuple[str, ...]]] = [
-    ("anthropic/claude-sonnet-5.5", ("jarbird-sonnet", "jb-sonnet")),
-    ("anthropic/claude-opus-5.5", ("jarbird-opus", "jb-opus")),
-    ("anthropic/claude-sonnet-5.6", ("jarbird-sonnet-5.6",)),
-    ("anthropic/claude-opus-5.6", ("jarbird-opus-5.6",)),
+    ("anthropic/claude-sonnet-5.6", ("jarbird-sonnet", "jb-sonnet", "jarbird-sonnet-5.6")),
+    ("anthropic/claude-opus-5.6", ("jarbird-opus", "jb-opus", "jarbird-opus-5.6")),
+    ("anthropic/claude-sonnet-5.5", ("jarbird-sonnet-5.5",)),
+    ("anthropic/claude-opus-5.5", ("jarbird-opus-5.5",)),
     ("openai/gpt-6.3-astra", ("jarbird-gpt-6.3", "jb-astra")),
     ("openai/gpt-6.1-sol", ("jarbird-gpt-6.1", "jb-sol")),
     ("jarbird/abliterated", ("jarbird-abliterated",)),

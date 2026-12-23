@@ -116,3 +116,12 @@ npm test
 # Live smoke test against https://jarbird.com/api/v1/sightings and /api/v1/models
 npm run test:live
 ```
+
+---
+
+## Browse & Inspect on Glama
+
+This server includes a [`glama.json`](./glama.json) manifest for the [Glama MCP Server Directory](https://glama.ai/mcp/servers). Once indexed on Glama, developers can:
+
+- browse the server's tool schemas (`compare_model_prices`, `diff_openrouter_bill`, `check_relay_audit_status`) and inspect its quality score on [Glama MCP Servers](https://glama.ai/mcp/servers)
+- test the server's tools interactively using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before installing locally

@@ -1,0 +1,27 @@
+version: 0.1.0
+type: plugin
+author: elevenyellow
+name: jarbird
+label:
+  en_US: JarBird
+description:
+  en_US: OpenRouter-compatible, cache-aware LLM API router (0% beta markup, capped at OpenRouter list prices) with optional Zero Data Retention (provider.zdr) routing.
+icon: icon.svg
+resource:
+  memory: 268435456
+  permission:
+    model:
+      enabled: false
+plugins:
+  models:
+    - provider/jarbird.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+created_at: 2026-12-23T07:20:00.000000+00:00

@@ -1,0 +1,77 @@
+provider: jarbird
+label:
+  en_US: JarBird
+description:
+  en_US: OpenRouter-compatible, cache-aware LLM API router for Claude and GPT text models at 0% beta markup, capped at OpenRouter list prices. Pass provider.zdr for Zero Data Retention routes.
+icon_small:
+  en_US: icon.svg
+icon_large:
+  en_US: icon.svg
+background: "#EEF4FF"
+help:
+  title:
+    en_US: Get your JarBird API key (jarbird.com/app/signup)
+  url:
+    en_US: https://jarbird.com/app/signup
+supported_model_types:
+  - llm
+configurate_methods:
+  - predefined-model
+  - customizable-model
+provider_credential_schema:
+  credential_form_schemas:
+    - variable: api_key
+      label:
+        en_US: JarBird API Key
+      type: secret-input
+      required: true
+      placeholder:
+        en_US: Enter your JarBird API key (jb_...)
+    - variable: endpoint_url
+      label:
+        en_US: API Base URL
+      type: text-input
+      required: false
+      default: https://jarbird.com/api/v1
+      placeholder:
+        en_US: https://jarbird.com/api/v1
+    - variable: zdr_only
+      label:
+        en_US: Zero Data Retention (provider.zdr)
+      type: select
+      required: false
+      default: "false"
+      options:
+        - value: "false"
+          label:
+            en_US: Standard auto-routing (non-PII workloads; discount relays + list cap)
+        - value: "true"
+          label:
+            en_US: ZDR only (provider.zdr = true; list price, off discount relays)
+model_credential_schema:
+  model:
+    label:
+      en_US: Model Name
+    placeholder:
+      en_US: e.g. anthropic/claude-sonnet-5.5
+  credential_form_schemas:
+    - variable: api_key
+      label:
+        en_US: JarBird API Key
+      type: secret-input
+      required: true
+      placeholder:
+        en_US: Enter your JarBird API key
+    - variable: endpoint_url
+      label:
+        en_US: API Base URL
+      type: text-input
+      required: false
+      default: https://jarbird.com/api/v1
+      placeholder:
+        en_US: https://jarbird.com/api/v1
+extra:
+  python:
+    provider_source: provider/jarbird.py
+    model_sources:
+      - models/llm/llm.py

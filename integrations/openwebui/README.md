@@ -28,3 +28,7 @@ Ordinary discount relays can see and may log prompts and completions. Do not sen
 ```bash
 python3 -m unittest discover -s integrations/openwebui -p 'test_*.py'
 ```
+
+## Open WebUI Hub Publishing Metadata
+
+[`jarbird_pipe.py`](./jarbird_pipe.py) ships with ready-to-publish Open WebUI Hub frontmatter (`title: JarBird Meta-Router Pipe`, `author: elevenyellow`, `funding_url: https://jarbird.com/app/referrals`, `license: MIT`, zero extra pip `requirements`) for 1-click upload at [openwebui.com/functions](https://openwebui.com/functions).

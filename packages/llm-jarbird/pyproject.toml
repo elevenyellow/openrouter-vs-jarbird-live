@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-jarbird"
+version = "0.1.0"
+description = "Simon Willison's llm CLI plugin for JarBird — OpenRouter-compatible, cache-aware LLM API router with 0% beta markup and ZDR toggle."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "llm>=0.20",
+]
+keywords = ["llm", "llm-plugin", "openrouter", "jarbird", "anthropic", "openai"]
+authors = [
+    { name = "elevenyellow" },
+]
+
+[project.urls]
+Homepage = "https://jarbird.com/"
+Documentation = "https://jarbird.com/docs/"
+Repository = "https://github.com/elevenyellow/openrouter-vs-jarbird-live"
+Issues = "https://github.com/elevenyellow/openrouter-vs-jarbird-live/issues"
+
+[project.entry-points.llm]
+jarbird = "llm_jarbird"
+
+[tool.setuptools.packages.find]
+include = ["llm_jarbird*"]

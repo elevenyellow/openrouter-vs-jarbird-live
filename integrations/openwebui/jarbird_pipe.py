@@ -2,7 +2,7 @@
 title: JarBird Meta-Router Pipe
 author: elevenyellow
 author_url: https://github.com/elevenyellow/openrouter-vs-jarbird-live
-funding_url: https://jarbird.com/
+funding_url: https://jarbird.com/app/referrals
 version: 0.1.0
 license: MIT
 description: Route Open WebUI chats through JarBird (OpenRouter-compatible, cache-aware meta-router) with automatic model discovery, ZDR-only toggle (provider.zdr: true), streaming SSE, and optional per-message cost receipt footer.

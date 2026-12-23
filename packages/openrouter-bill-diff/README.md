@@ -1,6 +1,10 @@
 # `openrouter-bill-diff` — Live JarBird vs. OpenRouter MCP Server & CLI
 
-Zero-dependency Node.js (`>=20`) MCP server and CLI that reads public, keyless JarBird feeds (`GET https://jarbird.com/api/v1/sightings` and `GET https://jarbird.com/api/v1/models?limit=1000`) to:
+[![JarBird models](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fmodels%3Flimit%3D1000&query=%24.total_count&label=JarBird%20models&suffix=%20SKUs&color=1f6feb)](https://jarbird.com/models/)
+[![JarBird beta markup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.markup_rate&label=JarBird%20beta%20markup&suffix=%25&color=2da44e)](https://jarbird.com/compare/)
+[![Sightings feed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.prices_as_of&label=Sightings%20feed&color=0969da)](https://jarbird.com/compare/)
+
+Zero-dependency Node.js (`>=20`) MCP server and CLI that reads public, keyless JarBird feeds (`GET https://jarbird.com/api/v1/sightings` and `GET https://jarbird.com/api/v1/models?limit=1000`) to compare [live OpenRouter vs. JarBird rates](https://jarbird.com/compare/), estimate [prompt-caching bill diffs](https://jarbird.com/pricing/prompt-caching/), and verify relay audits alongside [published proof receipts](https://jarbird.com/evidence/receipts.json):
 
 1. **`compare_model_prices`** — Compare live JarBird admitted relay spot rates against OpenRouter list prices **and** OpenRouter's 5.5% credit reload fee, explicitly highlighting which models currently have **no below-list relay route** (for example, newly released models routed at list price).
 2. **`diff_openrouter_bill`** — Parse an OpenRouter activity CSV or JSON token-usage array (`prompt_tokens`, `cached_tokens`, `cache_write_tokens`, `completion_tokens`) and produce an exact, cache-aware itemized receipt comparing OpenRouter list (+ optional 5.5% fee) against JarBird spot rates with an optional **ZDR split** (`zdr_share` or per-row `zdr: true`).

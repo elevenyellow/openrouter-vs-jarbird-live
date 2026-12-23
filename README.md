@@ -1,5 +1,11 @@
 # OpenRouter vs. Jarbird — Developer examples and API cost calculator
 
+[![JarBird models](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fmodels%3Flimit%3D1000&query=%24.total_count&label=JarBird%20models&suffix=%20SKUs&color=1f6feb)](https://jarbird.com/models/)
+[![JarBird beta markup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.markup_rate&label=JarBird%20beta%20markup&suffix=%25&color=2da44e)](https://jarbird.com/compare/)
+[![Sightings feed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.prices_as_of&label=Sightings%20feed&color=0969da)](https://jarbird.com/compare/)
+
+[Jarbird](https://jarbird.com/) is an OpenRouter-compatible, cache-aware LLM API router (`base_url: "https://jarbird.com/api/v1"`) that routes eligible Claude and GPT text requests to audited lower-cost relays at `0%` beta markup, capped at [OpenRouter list prices](https://jarbird.com/compare/). Accounts start with `$1` eligible starter credit and `$1` minimum USDC deposits on Base, Polygon, or Arbitrum, with verifiable receipts in [`receipts.json`](https://jarbird.com/evidence/receipts.json).
+
 [Open the cost calculator](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator) · [Download the developer kit and checksum](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20)
 
 The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit’s `calculator.html` has its own dated rates. Neither needs an API key. If no lower-priced route qualifies, a request can cost the full OpenRouter list price.
@@ -41,6 +47,18 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 - **[Open WebUI Pipe Function](./integrations/openwebui/)** — Upload-ready [`jarbird_pipe.py`](./integrations/openwebui/jarbird_pipe.py) with `Valves` for `JARBIRD_API_KEY`, a 1-click `ZDR_ONLY` toggle, automatic chat-model discovery, streaming SSE, and an optional API-reported cost receipt footer.
 - **[n8n Community Workflow Template](./integrations/n8n/)** — Importable [`cost-capped-claude-router.json`](./integrations/n8n/cost-capped-claude-router.json) for B2B ticket/lead triage on Claude Sonnet with automatic PII-to-ZDR routing and post-response cost threshold alerting.
 - **[DeepEval](./integrations/deepeval/), [Promptfoo](./integrations/promptfoo/) & [New API / One API](./integrations/new-api/) Cookbooks** — Tested 1-line `OPENROUTER_BASE_URL=https://jarbird.com/api/v1` CI evaluation configs and dual-lane (non-PII + ZDR) upstream gateway channel templates.
+
+## Guides, pricing hubs & verifiable receipts
+
+- **Pricing & model hubs:** [Live OpenRouter vs. Jarbird comparator](https://jarbird.com/compare/) · [Claude API pricing breakdown](https://jarbird.com/pricing/claude-api/) · [Prompt caching break-even calculator](https://jarbird.com/pricing/prompt-caching/) · [Full model catalog](https://jarbird.com/models/)
+- **Integration guides:** [OpenRouter migration checklist](https://jarbird.com/docs/openrouter-migration/) · [Coding agents guide (Claude Code, Cursor, Cline, OpenCode)](https://jarbird.com/docs/guides/coding-agents/) · [OpenAI SDK & LiteLLM guide](https://jarbird.com/docs/guides/openai-sdk-litellm/)
+- **Safety & proof receipts:** [Relay safety & ZDR limits](https://jarbird.com/safety/) · [Verifiable receipts JSON](https://jarbird.com/evidence/receipts.json) · [Verifiable receipts CSV](https://jarbird.com/evidence/receipts.csv)
+
+## When OpenRouter costs less / when not to use Jarbird
+
+- **Warm single-upstream prompt caches:** If your workload already achieves high cache-read hit rates on a pinned upstream, routing to a lower-priced relay with a cold cache or lower hit rate can cost more until prefix reuse catches up — check the exact crossover in the [prompt-caching guide](https://jarbird.com/pricing/prompt-caching/).
+- **BYOK, self-hosting, or Anthropic Messages API:** Jarbird serves synchronous OpenAI-compatible Chat Completions (`/api/v1/chat/completions`) and does not serve Anthropic `/v1/messages`, BYOK provider keys, or self-hosted routing — use OpenRouter directly, direct vendor APIs, or a self-hosted proxy when you require those interfaces.
+- **Private PII, secrets, or compliance-bound prompts:** Ordinary discount relays can observe and may log prompts and completions. Pass `{"provider": {"zdr": true}}` (priced at OpenRouter list, off discount relays) or stay on direct enterprise contracts; review full routing limits at [jarbird.com/safety/](https://jarbird.com/safety/).
 
 [![Watch an earlier 13s flagship snapshot — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
 
@@ -169,3 +187,7 @@ Paid tests require explicit opt-in. With both keys configured, `./verify.sh --ru
 - **Earlier article:** [GPT-6.3 Astra & Claude Fable 5.2 Spot-Relay Teardown (telegra.ph)](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)
 - **Safety & Privacy Limits:** [jarbird.com/safety](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
 - **Self-Serve Signup:** [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
+
+## Official Jarbird profiles
+
+[Hashnode (`@jarbird`)](https://hashnode.com/@jarbird) · [Bluesky (`@jarbird.com`)](https://bsky.app/profile/jarbird.com) · [Mastodon (`@jarbird_api`)](https://mastodon.social/@jarbird_api) · [Nostr (`jarbird@jarbird.com`)](https://njump.me/npub1djpqnqunhcejd9h3cvc065k64jg80nwmtz9u0v5r04rpj772wtgqcjj4ka) · [n8n Community (`@jarbird`)](https://community.n8n.io/u/jarbird)

@@ -50,7 +50,7 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 
 ## Guides, pricing hubs & verifiable receipts
 
-- **Pricing & model hubs:** [Live OpenRouter vs. Jarbird comparator](https://jarbird.com/compare/) · [Claude API pricing breakdown](https://jarbird.com/pricing/claude-api/) · [Prompt caching break-even calculator](https://jarbird.com/pricing/prompt-caching/) · [Full model catalog](https://jarbird.com/models/)
+- **Pricing & model hubs:** [Live OpenRouter vs. Jarbird comparator](https://jarbird.com/compare/) · [Claude API pricing breakdown](https://jarbird.com/pricing/claude-api/) · [OpenAI API pricing breakdown](https://jarbird.com/pricing/openai-api/) · [Prompt caching break-even calculator](https://jarbird.com/pricing/prompt-caching/) · [Full model catalog](https://jarbird.com/models/)
 - **Integration guides:** [OpenRouter migration checklist](https://jarbird.com/docs/openrouter-migration/) · [Coding agents guide (Claude Code, Cursor, Cline, OpenCode)](https://jarbird.com/docs/guides/coding-agents/) · [OpenAI SDK & LiteLLM guide](https://jarbird.com/docs/guides/openai-sdk-litellm/)
 - **Safety & proof receipts:** [Relay safety & ZDR limits](https://jarbird.com/safety/) · [Verifiable receipts JSON](https://jarbird.com/evidence/receipts.json) · [Verifiable receipts CSV](https://jarbird.com/evidence/receipts.csv)
 
@@ -187,6 +187,10 @@ Paid tests require explicit opt-in. With both keys configured, `./verify.sh --ru
 - **Earlier article:** [GPT-6.3 Astra & Claude Fable 5.2 Spot-Relay Teardown (telegra.ph)](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)
 - **Safety & Privacy Limits:** [jarbird.com/safety](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
 - **Self-Serve Signup:** [jarbird.com/app/signup](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)
+
+## Offset your API bill (10% developer referrals)
+
+Embedding [`openrouter-bill-diff`](./packages/openrouter-bill-diff/), publishing benchmarks, or sharing a migration guide? Grab a self-serve `?ref=` link at [jarbird.com/app/referrals](https://jarbird.com/app/referrals) to earn `10%` in JarBird API credits on referred paid relay spend (capped at `$25` per referral over `90` days; `0%` beta markup).
 
 ## Official Jarbird profiles
 

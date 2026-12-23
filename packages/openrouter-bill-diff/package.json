@@ -1,0 +1,54 @@
+{
+  "name": "openrouter-bill-diff",
+  "version": "0.1.0",
+  "description": "Live JarBird vs OpenRouter price comparator, cache-aware OpenRouter bill-diff calculator, and relay audit checker (MCP server + CLI, zero dependencies).",
+  "type": "module",
+  "license": "MIT",
+  "author": "elevenyellow",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "openrouter-bill-diff": "./bin/cli.mjs",
+    "openrouter-bill-diff-mcp": "./bin/mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "glama.json",
+    "smithery.yaml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node ./bin/mcp.mjs",
+    "cli": "node ./bin/cli.mjs",
+    "test": "node --test test/pricing.test.mjs test/mcp-server.test.mjs test/cli.test.mjs",
+    "test:live": "RUN_LIVE_TESTS=1 node --test test/live.test.mjs",
+    "test:all": "RUN_LIVE_TESTS=1 node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elevenyellow/openrouter-vs-jarbird-live.git",
+    "directory": "packages/openrouter-bill-diff"
+  },
+  "homepage": "https://github.com/elevenyellow/openrouter-vs-jarbird-live/tree/main/packages/openrouter-bill-diff",
+  "bugs": {
+    "url": "https://github.com/elevenyellow/openrouter-vs-jarbird-live/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "openrouter",
+    "jarbird",
+    "llm-pricing",
+    "prompt-caching",
+    "cost-calculator",
+    "claude",
+    "openai",
+    "zdr"
+  ]
+}

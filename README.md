@@ -33,6 +33,15 @@ The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit�
 
 </details>
 
+## MCP server, Open WebUI pipe, n8n workflow & CI cookbooks
+
+Drop-in open-source integrations for comparing live public prices, diffing OpenRouter bills, and routing non-PII traffic with an explicit Zero Data Retention (`{"provider": {"zdr": true}}`) split:
+
+- **[`openrouter-bill-diff` MCP Server & CLI](./packages/openrouter-bill-diff/)** — Zero-dependency Node.js (`>=20`) stdio MCP server (`glama.json`, `smithery.yaml`, Cursor / Claude Desktop / Claude Code / Windsurf / Cline / OpenCode configs) and CLI querying live public JarBird feeds (`compare_model_prices`, cache-aware `diff_openrouter_bill` with ZDR split, `check_relay_audit_status`). No API key required.
+- **[Open WebUI Pipe Function](./integrations/openwebui/)** — Upload-ready [`jarbird_pipe.py`](./integrations/openwebui/jarbird_pipe.py) with `Valves` for `JARBIRD_API_KEY`, a 1-click `ZDR_ONLY` toggle, automatic chat-model discovery, streaming SSE, and an optional API-reported cost receipt footer.
+- **[n8n Community Workflow Template](./integrations/n8n/)** — Importable [`cost-capped-claude-router.json`](./integrations/n8n/cost-capped-claude-router.json) for B2B ticket/lead triage on Claude Sonnet with automatic PII-to-ZDR routing and post-response cost threshold alerting.
+- **[DeepEval](./integrations/deepeval/), [Promptfoo](./integrations/promptfoo/) & [New API / One API](./integrations/new-api/) Cookbooks** — Tested 1-line `OPENROUTER_BASE_URL=https://jarbird.com/api/v1` CI evaluation configs and dual-lane (non-PII + ZDR) upstream gateway channel templates.
+
 [![Watch an earlier 13s flagship snapshot — GPT-6.3 Astra, GPT-6.2 Astra, Claude Fable 5.2 & Opus 5.5](./assets/wave9_poster_splitflap.png)](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video)
 
 [Watch the earlier 13-second price comparison](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#flagships-video) · [Read the December 18 comparison of GPT-6.3 Astra and Claude Fable 5.2](https://telegra.ph/Why-You-Are-Still-Paying-840-for-GPT-63-Astra-and-Claude-Fable-52-Live-Spot-Relay-Teardown-12-18)

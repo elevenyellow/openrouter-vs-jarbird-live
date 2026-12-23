@@ -1,0 +1,24 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      sightingsUrl:
+        type: string
+        default: "https://jarbird.com/api/v1/sightings"
+        description: "Optional override for the public JarBird sightings feed URL."
+      modelsUrl:
+        type: string
+        default: "https://jarbird.com/api/v1/models?limit=1000"
+        description: "Optional override for the public JarBird models catalogue URL."
+    additionalProperties: false
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["bin/mcp.mjs"],
+      env: {
+        ...(config.sightingsUrl ? { JARBIRD_SIGHTINGS_URL: config.sightingsUrl } : {}),
+        ...(config.modelsUrl ? { JARBIRD_MODELS_URL: config.modelsUrl } : {}),
+      },
+    })

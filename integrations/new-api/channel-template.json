@@ -1,0 +1,32 @@
+{
+  "schema": "new-api-channel-cookbook/v1",
+  "note": "Reference dual-channel setup for New API / One API. Replace REPLACE_WITH_JARBIRD_API_KEY via UI or secrets manager; never commit real keys.",
+  "channels": [
+    {
+      "name": "jarbird-spot-non-pii",
+      "type": 1,
+      "base_url": "https://jarbird.com/api/v1",
+      "chat_completions_endpoint": "https://jarbird.com/api/v1/chat/completions",
+      "key": "REPLACE_WITH_JARBIRD_API_KEY",
+      "group": "non-pii",
+      "models": "anthropic/claude-sonnet-5.5,anthropic/claude-opus-5.5,openai/gpt-6.3-astra,openai/gpt-6.2-sol",
+      "priority": 10,
+      "weight": 1,
+      "param_override": null,
+      "privacy_lane": "discount_relay"
+    },
+    {
+      "name": "jarbird-zdr-sensitive",
+      "type": 1,
+      "base_url": "https://jarbird.com/api/v1",
+      "chat_completions_endpoint": "https://jarbird.com/api/v1/chat/completions",
+      "key": "REPLACE_WITH_JARBIRD_API_KEY",
+      "group": "zdr",
+      "models": "anthropic/claude-sonnet-5.5,anthropic/claude-opus-5.5,anthropic/claude-sonnet-5.6,anthropic/claude-opus-5.6,openai/gpt-6.3-astra",
+      "priority": 10,
+      "weight": 1,
+      "param_override": "{\"provider\":{\"zdr\":true}}",
+      "privacy_lane": "zdr_list"
+    }
+  ]
+}

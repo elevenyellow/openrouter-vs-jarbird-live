@@ -53,7 +53,7 @@ model_credential_schema:
     label:
       en_US: Model Name
     placeholder:
-      en_US: e.g. anthropic/claude-sonnet-5.5
+      en_US: e.g. anthropic/claude-sonnet-5.6
   credential_form_schemas:
     - variable: api_key
       label:

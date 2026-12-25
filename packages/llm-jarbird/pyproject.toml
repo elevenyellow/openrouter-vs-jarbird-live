@@ -5,9 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "llm-jarbird"
 version = "0.1.0"
-description = "Simon Willison's llm CLI plugin for JarBird — OpenRouter-compatible, cache-aware LLM API router with 0% beta markup and ZDR toggle."
+description = "Simon Willison's llm CLI plugin for Jarbird — OpenRouter-compatible, cache-aware LLM API router with 0% beta markup and ZDR toggle."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = [
     "llm>=0.20",

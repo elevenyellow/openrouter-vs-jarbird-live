@@ -1,0 +1,62 @@
+{
+  "name": "jarbird-live-spreads",
+  "displayName": "Jarbird Live Spreads",
+  "description": "Zero-API-key status bar & QuickPick comparing live OpenRouter list and :batch prices against Jarbird admitted relay spot rates for Claude, GPT, and Gemini models.",
+  "version": "0.1.0",
+  "publisher": "elevenyellow",
+  "license": "MIT",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elevenyellow/openrouter-vs-jarbird-live"
+  },
+  "homepage": "https://jarbird.com/compare/",
+  "bugs": {
+    "url": "https://github.com/elevenyellow/openrouter-vs-jarbird-live/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "jarbird",
+    "openrouter",
+    "llm",
+    "claude",
+    "openai",
+    "pricing",
+    "cursor",
+    "windsurf",
+    "zdr"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "jarbird.showLiveSpreads",
+        "title": "Jarbird: Show Live OpenRouter Spreads"
+      },
+      {
+        "command": "jarbird.copyBaseUrl",
+        "title": "Jarbird: Copy OpenAI-Compatible Base URL"
+      },
+      {
+        "command": "jarbird.openPricing",
+        "title": "Jarbird: Open Pricing & Evidence"
+      },
+      {
+        "command": "jarbird.refreshSpreads",
+        "title": "Jarbird: Refresh Live Sightings"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test.mjs"
+  }
+}

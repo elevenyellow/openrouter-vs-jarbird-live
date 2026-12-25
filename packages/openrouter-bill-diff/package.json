@@ -1,7 +1,8 @@
 {
   "name": "openrouter-bill-diff",
   "version": "0.1.0",
-  "description": "Live JarBird vs OpenRouter price comparator, cache-aware OpenRouter bill-diff calculator, and relay audit checker (MCP server + CLI, zero dependencies).",
+  "mcpName": "io.github.elevenyellow/openrouter-bill-diff",
+  "description": "Live Jarbird vs OpenRouter price comparator, cache-aware OpenRouter bill-diff calculator, and relay audit checker (MCP server + CLI, zero dependencies).",
   "type": "module",
   "license": "MIT",
   "author": "elevenyellow",
@@ -19,6 +20,7 @@
     "bin/",
     "src/",
     "glama.json",
+    "server.json",
     "smithery.yaml",
     "README.md",
     "LICENSE"

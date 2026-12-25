@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "OpenRouter vs. Jarbird Live Relay Spread Benchmark, Receipt Audit CLI & Developer Toolkit"
+message: "If you reference this benchmark dataset, receipt-audit toolkit, or live spread comparator in research, evaluations, or engineering write-ups, please cite it using these metadata."
+type: software
+authors:
+  - name: "ElevenYellow (Jarbird)"
+    website: "https://jarbird.com/"
+repository-code: "https://github.com/elevenyellow/openrouter-vs-jarbird-live"
+url: "https://jarbird.com/compare/"
+abstract: "Open-source benchmark dataset, verifiable receipt-audit CLIs, zero-dependency MCP server, GitHub Action, Agent Skill, browser spread overlay, and framework integrations comparing live OpenRouter list and :batch pricing against Jarbird cache-aware spot relay rates with explicit Zero Data Retention (provider.zdr: true) routing."
+keywords:
+  - llm-routing
+  - openrouter
+  - jarbird
+  - prompt-caching
+  - llm-pricing
+  - mcp-server
+  - cost-benchmark
+  - zero-data-retention
+license: MIT
+version: "0.2.0"
+date-released: "2026-12-25"

@@ -1,0 +1,19 @@
+{
+  "name": "jarbird-openrouter-agent-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Drop-in Jarbird routing example for @openrouter/agent & @openrouter/sdk with provider.zdr split and fee-adjusted bill diff.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test.mjs",
+    "demo": "node jarbird-adapter.mjs"
+  },
+  "dependencies": {
+    "@openrouter/agent": "^1.3.2",
+    "@openrouter/sdk": "^1.5.85",
+    "zod": "^4.0.0"
+  }
+}

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenRouter vs. Jarbird — Live Spreads, Real-Time vs. Batch &amp; Bill-Diff Calculator</title>
+  <meta name="description" content="Zero-backend live price comparator and bill-diff calculator for OpenRouter vs. Jarbird: real-time Claude Opus 5.6 &amp; Sonnet 5.6 vs. OpenRouter list and 24h :batch, prompt-cache break-even slider, 5.5%-8% top-up fee drag, and ZDR routing split." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2e;
+      --surface-2: #18233d;
+      --border: #253355;
+      --text: #e8eefc;
+      --muted: #9eb0d4;
+      --accent: #4f9cff;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 18px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 12px; font-size: 1.25rem; letter-spacing: -0.01em; }
+    h3 { margin: 0 0 8px; font-size: 1rem; }
+    .sub { color: var(--muted); max-width: 760px; margin: 0; font-size: 0.95rem; }
+    .status-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.8rem;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      font-family: var(--mono);
+    }
+    .pill.live { border-color: rgba(52,211,153,0.45); color: var(--green); }
+    .pill.snap { border-color: rgba(251,191,36,0.45); color: var(--amber); }
+    button {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; font-size: 0.84rem; cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #1d4ed8; border-color: #2563eb; color: #fff; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    .card-kicker { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+    .big-num { font-size: 1.7rem; font-weight: 700; font-family: var(--mono); margin: 4px 0; }
+    .good { color: var(--green); }
+    .warn { color: var(--amber); }
+    .bad { color: var(--red); }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .mono { font-family: var(--mono); }
+    .row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.88rem; }
+    .row:last-child { border-bottom: 0; }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 4px; }
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+      font-family: var(--mono); font-size: 0.88rem;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .control { margin-bottom: 12px; }
+    .control-head { display: flex; justify-content: space-between; align-items: baseline; }
+    .table-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .table-tools input[type="text"] { max-width: 280px; }
+    .table-tools select { max-width: 240px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    tr:hover td { background: rgba(79,156,255,0.06); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-family: var(--mono); }
+    .badge.spot { background: rgba(52,211,153,0.14); color: var(--green); }
+    .badge.list { background: rgba(158,176,212,0.14); color: var(--muted); }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; color: var(--accent); font-size: 0.88rem; }
+    .notice {
+      background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.3);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.86rem; color: var(--text);
+      margin-top: 16px;
+    }
+    footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.84rem; }
+    footer ul { padding-left: 18px; margin: 8px 0; }
+    footer li { margin-bottom: 5px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>OpenRouter vs. Jarbird — Live Spreads &amp; Bill-Diff</h1>
+        <p class="sub">
+          Zero-backend, keyless comparator contrasting live <a href="https://jarbird.com/compare/">Jarbird</a> admitted relay spot rates against OpenRouter list prices, OpenRouter 24h <code>:batch</code> pricing, top-up fee drag (5.5%–8%), prompt-cache break-even, and Zero Data Retention (<code>provider.zdr: true</code>) splits.
+        </p>
+      </div>
+      <div class="status-bar">
+        <span id="feed-pill" class="pill snap">Loading feed…</span>
+        <span id="models-pill" class="pill">—</span>
+        <button id="refresh-btn" class="primary" type="button">Refresh Live Feed</button>
+      </div>
+    </header>
+
+    <section class="grid-3" id="hero-cards" aria-label="Flagship Real-Time vs Batch Highlights"></section>
+
+    <h2>Interactive Bill-Diff, Prompt-Cache Break-Even &amp; ZDR Split</h2>
+    <section class="grid-2">
+      <div class="card">
+        <h3>Workload &amp; Routing Controls</h3>
+        <div class="control">
+          <label for="model-select">Synchronous Chat Model</label>
+          <select id="model-select"></select>
+        </div>
+        <div class="grid-2">
+          <div class="control">
+            <label for="in-mtok">Monthly Input (MTok)</label>
+            <input id="in-mtok" type="number" min="0" step="1" value="25" />
+          </div>
+          <div class="control">
+            <label for="out-mtok">Monthly Output (MTok)</label>
+            <input id="out-mtok" type="number" min="0" step="1" value="5" />
+          </div>
+        </div>
+        <div class="control">
+          <div class="control-head">
+            <label for="or-cache-hit">OpenRouter Warm Cache Hit Rate</label>
+            <span id="or-cache-hit-val" class="mono">70%</span>
+          </div>
+          <input id="or-cache-hit" type="range" min="0" max="95" step="1" value="70" />
+        </div>
+        <div class="control">
+          <div class="control-head">
+            <label for="jb-cache-hit">Jarbird Relay Achieved Cache Hit Rate</label>
+            <span id="jb-cache-hit-val" class="mono">50%</span>
+          </div>
+          <input id="jb-cache-hit" type="range" min="0" max="95" step="1" value="50" />
+        </div>
+        <div class="control">
+          <label for="or-fee">OpenRouter Top-Up Fee vs. Jarbird 0% USDC/USDT Deposit Fee</label>
+          <select id="or-fee">
+            <option value="5.5" selected>5.5% — OpenRouter Standard Card (+$0.80)</option>
+            <option value="8.0">8.0% — OpenRouter Business</option>
+            <option value="5.0">5.0% — OpenRouter Crypto</option>
+            <option value="0">0.0% — Pure List Price Only</option>
+          </select>
+        </div>
+        <div class="control">
+          <div class="control-head">
+            <label for="zdr-share">ZDR Lane Split (<code>provider.zdr: true</code>, list price)</label>
+            <span id="zdr-share-val" class="mono">20%</span>
+          </div>
+          <input id="zdr-share" type="range" min="0" max="100" step="5" value="20" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Estimated Monthly Receipt</h3>
+        <div id="receipt-summary"></div>
+        <div id="cache-breakeven-box" class="notice"></div>
+      </div>
+    </section>
+
+    <h2>All Synchronous Chat Models — Real-Time Spot vs. List &amp; 24h <code>:batch</code></h2>
+    <div class="table-tools">
+      <input id="search-input" type="text" placeholder="Filter models (e.g. opus, sonnet, gpt-6)…" />
+      <select id="sort-select">
+        <option value="discount_list">Sort: Biggest Discount vs. List</option>
+        <option value="discount_batch">Sort: Biggest Discount vs. :batch</option>
+        <option value="jb_in_asc">Sort: Lowest Jarbird Input $/MTok</option>
+        <option value="id_asc">Sort: Model ID (A–Z)</option>
+      </select>
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+        <input id="discounted-only" type="checkbox" /> Discounted routes only
+      </label>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model ID</th>
+            <th class="num">OR List (in/out)</th>
+            <th class="num">OR :batch (in/out)</th>
+            <th class="num">Jarbird Spot (in/out)</th>
+            <th class="num">vs. List</th>
+            <th class="num">vs. :batch</th>
+            <th>Best Bird / Status</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboard-body"></tbody>
+      </table>
+    </div>
+
+    <details>
+      <summary>Load a fresh local <code>/api/v1/sightings</code> JSON snapshot (no backend or CORS proxy needed)</summary>
+      <div class="card" style="margin-top:8px;">
+        <p class="muted" style="margin-top:0;">
+          Run <code>curl -sS https://jarbird.com/api/v1/sightings</code> locally and paste the JSON below to refresh every table and calculator figure immediately:
+        </p>
+        <textarea id="paste-json" rows="4" placeholder='{"data":{"prices_as_of":"...","markup_rate":0,"models":[...]}}'></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+          <button id="apply-json-btn" type="button">Apply Pasted JSON</button>
+          <span id="paste-status" class="muted"></span>
+        </div>
+      </div>
+    </details>
+
+    <footer>
+      <strong>Engineering Disclosures &amp; Links</strong>
+      <ul>
+        <li><strong>Prepaid funding:</strong> Jarbird accounts fund with prepaid USDC/USDT top-ups (<code>$1</code> minimum on Base, Polygon, or Arbitrum, <code>0%</code> deposit fee). There is no free starter credit.</li>
+        <li><strong>Pricing cap &amp; markup:</strong> <code>0%</code> beta markup, capped at OpenRouter list prices. Models with no below-list admitted relay route are billed at list price.</li>
+        <li><strong>Failover boundary:</strong> Automatic relay failover runs <strong>before streaming starts</strong>.</li>
+        <li><strong>Relay privacy &amp; ZDR:</strong> Ordinary discount relays can observe and may log prompts and completions. Pass <code>{"provider": {"zdr": true}}</code> for private/PII workloads (<a href="https://jarbird.com/safety/">jarbird.com/safety/</a>).</li>
+        <li><strong>API scope:</strong> OpenAI-compatible <code>POST https://jarbird.com/api/v1/chat/completions</code> (does not serve Anthropic <code>/v1/messages</code> or <code>/api/v1/responses</code>).</li>
+      </ul>
+      <p>
+        <a href="https://jarbird.com/compare/">Live Comparator</a> ·
+        <a href="https://jarbird.com/pricing/claude-api/">Claude API Pricing</a> ·
+        <a href="https://jarbird.com/pricing/openai-api/">OpenAI API Pricing</a> ·
+        <a href="https://jarbird.com/pricing/prompt-caching/">Prompt Caching Guide</a> ·
+        <a href="https://jarbird.com/safety/">Safety &amp; ZDR</a> ·
+        <a href="https://github.com/elevenyellow/openrouter-vs-jarbird-live">GitHub Source (MIT)</a>
+      </p>
+    </footer>
+  </div>
+
+  <script id="embedded-sightings" type="application/json">{"data":{"prices_as_of":"2026-12-25T01:13:48Z","markup_rate":"0","birds":[{"name":"finch","status":"banned","last_audit_at":"2026-11-04T07:31:24Z"},{"name":"kestrel","status":"admitted","last_audit_at":"2026-12-08T04:16:53Z"},{"name":"linnet","status":"admitted","last_audit_at":"2026-12-22T13:10:00Z"},{"name":"martin","status":"admitted","last_audit_at":"2026-12-22T13:07:20Z"},{"name":"pipit","status":"admitted","last_audit_at":null},{"name":"plover","status":"banned","last_audit_at":"2026-12-01T20:41:14Z"},{"name":"robin","status":"admitted","last_audit_at":"2026-12-19T16:17:33Z"},{"name":"siskin","status":"quarantined","last_audit_at":"2026-12-02T03:41:51Z"},{"name":"swift","status":"banned","last_audit_at":"2026-12-01T05:51:33Z"},{"name":"tern","status":"admitted","last_audit_at":"2026-12-01T06:19:50Z"},{"name":"wren","status":"banned","last_audit_at":"2026-11-06T14:39:14Z"}],"models":[{"id":"openai/gpt-6.2-cyber","name":"OpenAI: GPT-6.2 Cyber","list_pricing":{"prompt":"0.00004","completion":"0.0002","input_cache_read":"0.000002","input_cache_write":"0.00005","overrides":[{"min_prompt_tokens":272000,"prompt":"0.00008","completion":"0.0003","input_cache_read":"0.000004","input_cache_write":"0.0001"}]},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.00004","completion":"0.0002","input_cache_read":"0.000002","input_cache_write":"0.00005"}}]},{"id":"anthropic/claude-opus-5.6","name":"Anthropic: Claude Opus 5.6","list_pricing":{"prompt":"0.000004","completion":"0.00002","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.000005","input_cache_write_1h":"0.000008"},"birds":[{"name":"pipit","status":"admitted","pricing":{"prompt":"0.00000132","completion":"0.0000066","input_cache_read":"0.000000066","input_cache_write":"0.00000165"}}]},{"id":"anthropic/claude-opus-5.6:batch","name":"Anthropic: Claude Opus 5.6 (batch)","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","input_cache_write_1h":"0.000004"},"birds":[]},{"id":"anthropic/claude-sonnet-5.6","name":"Anthropic: Claude Sonnet 5.6","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","input_cache_write_1h":"0.000004"},"birds":[{"name":"pipit","status":"admitted","pricing":{"prompt":"0.00000066","completion":"0.0000033","input_cache_read":"0.000000033","input_cache_write":"0.000000825"}}]},{"id":"anthropic/claude-sonnet-5.6:batch","name":"Anthropic: Claude Sonnet 5.6 (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","input_cache_write_1h":"0.000002"},"birds":[]},{"id":"openai/gpt-6.3-astra","name":"OpenAI: GPT-6.3 Astra","list_pricing":{"prompt":"0.000008","completion":"0.00004","web_search":"0.01","input_cache_read":"0.0000004","input_cache_write":"0.00001","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000016","completion":"0.00006","input_cache_read":"0.0000008","input_cache_write":"0.00002"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000008","completion":"0.00004","input_cache_read":"0.0000004","input_cache_write":"0.00001"}}]},{"id":"openai/gpt-6.3-astra:batch","name":"OpenAI: GPT-6.3 Astra (batch)","list_pricing":{"prompt":"0.000004","completion":"0.00002","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.000005","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000008","completion":"0.00003","input_cache_read":"0.0000004","input_cache_write":"0.00001"}]},"birds":[]},{"id":"openai/gpt-6.2-astra-pro","name":"OpenAI: GPT-6.2 Astra Pro","list_pricing":{"prompt":"0.000008","completion":"0.00004","web_search":"0.01","input_cache_read":"0.0000004","input_cache_write":"0.00001","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000016","completion":"0.00006","input_cache_read":"0.0000008","input_cache_write":"0.00002"}]},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.000008","completion":"0.00004","input_cache_read":"0.0000004","input_cache_write":"0.00001"}}]},{"id":"openai/gpt-6.2-astra-pro:batch","name":"OpenAI: GPT-6.2 Astra Pro (batch)","list_pricing":{"prompt":"0.000004","completion":"0.00002","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.000005","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000008","completion":"0.00003","input_cache_read":"0.0000004","input_cache_write":"0.00001"}]},"birds":[]},{"id":"openai/gpt-6.2-astra","name":"OpenAI: GPT-6.2 Astra","list_pricing":{"prompt":"0.000008","completion":"0.00004","web_search":"0.01","input_cache_read":"0.0000004","input_cache_write":"0.00001","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000016","completion":"0.00006","input_cache_read":"0.0000008","input_cache_write":"0.00002"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000010909239534325355803897","completion":"0.0000054546197671626779019484","input_cache_read":"0.0000000545451067694913891917","input_cache_write":"0.0000013636549417906694754871"}}]},{"id":"openai/gpt-6.2-astra:batch","name":"OpenAI: GPT-6.2 Astra (batch)","list_pricing":{"prompt":"0.000004","completion":"0.00002","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.000005","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000008","completion":"0.00003","input_cache_read":"0.0000004","input_cache_write":"0.00001"}]},"birds":[]},{"id":"openai/gpt-6.2-sol-pro","name":"OpenAI: GPT-6.2 Sol Pro","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000015","input_cache_read":"0.0000002","input_cache_write":"0.000005"}]},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.000002","completion":"0.00001","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}}]},{"id":"openai/gpt-6.2-sol-pro:batch","name":"OpenAI: GPT-6.2 Sol Pro (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"openai/gpt-6.2-sol","name":"OpenAI: GPT-6.2 Sol","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000015","input_cache_read":"0.0000002","input_cache_write":"0.000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.00000056","completion":"0.0000028","input_cache_read":"0.0000000280002001443898812714","input_cache_write":"0.0000007000010007219494063574"}}]},{"id":"openai/gpt-6.2-sol:batch","name":"OpenAI: GPT-6.2 Sol (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"anthropic/claude-fable-5.2","name":"Anthropic: Claude Fable 5.2","list_pricing":{"prompt":"0.000008","completion":"0.00004","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.00001","input_cache_write_1h":"0.000016"},"birds":[{"name":"martin","status":"admitted","pricing":{"prompt":"0.0000012095483884279659682888","completion":"0.0000060477419421398298414442","input_cache_read":"0.0000000302387097106991492072","input_cache_write":"0.0000015119354855349574603611"}}]},{"id":"anthropic/claude-fable-5.2:batch","name":"Anthropic: Claude Fable 5.2 (batch)","list_pricing":{"prompt":"0.000004","completion":"0.00002","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.000005","input_cache_write_1h":"0.000008"},"birds":[]},{"id":"anthropic/claude-mythos-5.2","name":"Anthropic: Claude Mythos 5.2","list_pricing":{"prompt":"0.000008","completion":"0.00004","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.00001","input_cache_write_1h":"0.000016"},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.000008","completion":"0.00004","input_cache_read":"0.0000002","input_cache_write":"0.00001"}}]},{"id":"openai/gpt-5.6-cyber","name":"OpenAI: GPT-5.6 Cyber","list_pricing":{"prompt":"0.0000125","completion":"0.000075","web_search":"0.01","input_cache_read":"0.00000125","input_cache_write":"0.000015625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000025","completion":"0.0001125","input_cache_read":"0.0000025","input_cache_write":"0.00003125"}]},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.0000125","completion":"0.000075","input_cache_read":"0.00000125","input_cache_write":"0.000015625"}}]},{"id":"anthropic/claude-mythos-5","name":"Anthropic: Claude Mythos 5","list_pricing":{"prompt":"0.00001","completion":"0.00005","web_search":"0.01","input_cache_read":"0.000001","input_cache_write":"0.0000125","input_cache_write_1h":"0.00002"},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.00001","completion":"0.00005","input_cache_read":"0.000001","input_cache_write":"0.0000125"}}]},{"id":"anthropic/claude-mythos-5.1","name":"Anthropic: Claude Mythos 5.1","list_pricing":{"prompt":"0.00001","completion":"0.00005","web_search":"0.01","input_cache_read":"0.00000025","input_cache_write":"0.0000125","input_cache_write_1h":"0.00002"},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.00001","completion":"0.00005","input_cache_read":"0.00000025","input_cache_write":"0.0000125"}}]},{"id":"openai/gpt-6.1-terra-pro","name":"OpenAI: GPT-6.1 Terra Pro","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000001","completion":"0.000005","input_cache_read":"0.00000005","input_cache_write":"0.00000125"}}]},{"id":"openai/gpt-6.1-terra-pro:batch","name":"OpenAI: GPT-6.1 Terra Pro (batch)","list_pricing":{"prompt":"0.0000005","completion":"0.0000025","web_search":"0.01","input_cache_read":"0.000000025","input_cache_write":"0.000000625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000001","completion":"0.00000375","input_cache_read":"0.00000005","input_cache_write":"0.00000125"}]},"birds":[]},{"id":"openai/gpt-6.1-terra","name":"OpenAI: GPT-6.1 Terra","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000002716","completion":"0.000001358","input_cache_read":"0.00000001358","input_cache_write":"0.0000003395"}}]},{"id":"openai/gpt-6.1-terra:batch","name":"OpenAI: GPT-6.1 Terra (batch)","list_pricing":{"prompt":"0.0000005","completion":"0.0000025","web_search":"0.01","input_cache_read":"0.000000025","input_cache_write":"0.000000625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000001","completion":"0.00000375","input_cache_read":"0.00000005","input_cache_write":"0.00000125"}]},"birds":[]},{"id":"anthropic/claude-haiku-5.5","name":"Anthropic: Claude Haiku 5.5","list_pricing":{"prompt":"0.0000001","completion":"0.0000005","web_search":"0.01","input_cache_read":"0.00000001","input_cache_write":"0.000000125","input_cache_write_1h":"0.0000002","overrides":[{"min_prompt_tokens":100000,"prompt":"0.0000005","completion":"0.0000025","input_cache_read":"0.00000005","input_cache_write":"0.000000625","input_cache_write_1h":"0.000001"}]},"birds":[{"name":"robin","status":"admitted","pricing":{"prompt":"0.0000000232612669609574121792","completion":"0.0000001163063348047870608958","input_cache_read":"0.0000000023261266960957412179","input_cache_write":"0.000000029076583701196765224"}}]},{"id":"anthropic/claude-haiku-5.5:batch","name":"Anthropic: Claude Haiku 5.5 (batch)","list_pricing":{"prompt":"0.00000005","completion":"0.00000025","web_search":"0.01","input_cache_read":"0.000000005","input_cache_write":"0.0000000625","input_cache_write_1h":"0.0000001","overrides":[{"min_prompt_tokens":100000,"prompt":"0.00000025","completion":"0.00000125","input_cache_read":"0.000000025","input_cache_write":"0.0000003125","input_cache_write_1h":"0.0000005"}]},"birds":[]},{"id":"openai/gpt-6.1-sol-pro","name":"OpenAI: GPT-6.1 Sol Pro","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000015","input_cache_read":"0.0000002","input_cache_write":"0.000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000002","completion":"0.00001","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}}]},{"id":"openai/gpt-6.1-sol-pro:batch","name":"OpenAI: GPT-6.1 Sol Pro (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"openai/gpt-6.1-sol","name":"OpenAI: GPT-6.1 Sol","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000015","input_cache_read":"0.0000002","input_cache_write":"0.000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000003496878436432879256449","completion":"0.0000017484392182164396282247","input_cache_read":"0.0000000174845173397688327091","input_cache_write":"0.0000004371104303421320891906"}}]},{"id":"openai/gpt-6.1-sol:batch","name":"OpenAI: GPT-6.1 Sol (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000001","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"anthropic/claude-sonnet-5.5","name":"Anthropic: Claude Sonnet 5.5","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","input_cache_write_1h":"0.000004"},"birds":[{"name":"robin","status":"admitted","pricing":{"prompt":"0.0000004652253392191482435833","completion":"0.0000023261266960957412179167","input_cache_read":"0.0000000465225339219148243583","input_cache_write":"0.0000005815316740239353044792"}}]},{"id":"anthropic/claude-sonnet-5.5:batch","name":"Anthropic: Claude Sonnet 5.5 (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.00000005","input_cache_write":"0.00000125","input_cache_write_1h":"0.000002"},"birds":[]},{"id":"openai/gpt-6-luna-pro","name":"OpenAI: GPT-6 Luna Pro","list_pricing":{"prompt":"0.0000001","completion":"0.0000005","web_search":"0.01","input_cache_read":"0.00000001","input_cache_write":"0.000000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000002","completion":"0.00000075","input_cache_read":"0.00000002","input_cache_write":"0.00000025"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000001","completion":"0.0000005","input_cache_read":"0.00000001","input_cache_write":"0.000000125"}}]},{"id":"openai/gpt-6-luna-pro:batch","name":"OpenAI: GPT-6 Luna Pro (batch)","list_pricing":{"prompt":"0.00000005","completion":"0.00000025","web_search":"0.01","input_cache_read":"0.000000005","input_cache_write":"0.0000000625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000001","completion":"0.000000375","input_cache_read":"0.00000001","input_cache_write":"0.000000125"}]},"birds":[]},{"id":"openai/gpt-6-luna","name":"OpenAI: GPT-6 Luna","list_pricing":{"prompt":"0.0000001","completion":"0.0000005","web_search":"0.01","input_cache_read":"0.00000001","input_cache_write":"0.000000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000002","completion":"0.00000075","input_cache_read":"0.00000002","input_cache_write":"0.00000025"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000000324979384317205204957","completion":"0.0000001624896921586026024783","input_cache_read":"0.0000000032497938431720520496","input_cache_write":"0.0000000406224230396506506196"}}]},{"id":"openai/gpt-6-luna:batch","name":"OpenAI: GPT-6 Luna (batch)","list_pricing":{"prompt":"0.00000005","completion":"0.00000025","web_search":"0.01","input_cache_read":"0.000000005","input_cache_write":"0.0000000625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000001","completion":"0.000000375","input_cache_read":"0.00000001","input_cache_write":"0.000000125"}]},"birds":[]},{"id":"openai/gpt-6-sol-pro","name":"OpenAI: GPT-6 Sol Pro","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000015","input_cache_read":"0.0000004","input_cache_write":"0.000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000002","completion":"0.00001","input_cache_read":"0.0000002","input_cache_write":"0.0000025"}}]},{"id":"openai/gpt-6-sol-pro:batch","name":"OpenAI: GPT-6 Sol Pro (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000002","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"openai/gpt-6-sol","name":"OpenAI: GPT-6 Sol","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000015","input_cache_read":"0.0000004","input_cache_write":"0.000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000005104","completion":"0.000002552","input_cache_read":"0.0000000510408464485314847676","input_cache_write":"0.000000638002116121328711919"}}]},{"id":"openai/gpt-6-sol:batch","name":"OpenAI: GPT-6 Sol (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.0000075","input_cache_read":"0.0000002","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"anthropic/claude-opus-5.5","name":"Anthropic: Claude Opus 5.5","list_pricing":{"prompt":"0.000004","completion":"0.00002","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.000005","input_cache_write_1h":"0.000008"},"birds":[{"name":"martin","status":"admitted","pricing":{"prompt":"0.0000006047741942139829841444","completion":"0.0000030238709710699149207221","input_cache_read":"0.0000000302387097106991492072","input_cache_write":"0.0000007559677427674787301805"}}]},{"id":"anthropic/claude-opus-5.5:batch","name":"Anthropic: Claude Opus 5.5 (batch)","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.0000025","input_cache_write_1h":"0.000004"},"birds":[]},{"id":"openai/gpt-6-astra","name":"OpenAI: GPT-6 Astra","list_pricing":{"prompt":"0.00001","completion":"0.00005","web_search":"0.01","input_cache_read":"0.000001","input_cache_write":"0.0000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.00002","completion":"0.000075","input_cache_read":"0.000002","input_cache_write":"0.000025"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000002734","completion":"0.00001367","input_cache_read":"0.0000002734","input_cache_write":"0.0000034175"}}]},{"id":"openai/gpt-6-astra:batch","name":"OpenAI: GPT-6 Astra (batch)","list_pricing":{"prompt":"0.000005","completion":"0.000025","web_search":"0.01","input_cache_read":"0.0000005","input_cache_write":"0.00000625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.00001","completion":"0.0000375","input_cache_read":"0.000001","input_cache_write":"0.0000125"}]},"birds":[]},{"id":"openai/gpt-6-astra-pro","name":"OpenAI: GPT-6 Astra Pro","list_pricing":{"prompt":"0.00001","completion":"0.00005","web_search":"0.01","input_cache_read":"0.000001","input_cache_write":"0.0000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.00002","completion":"0.000075","input_cache_read":"0.000002","input_cache_write":"0.000025"}]},"birds":[{"name":"linnet","status":"admitted","pricing":{"prompt":"0.00001","completion":"0.00005","input_cache_read":"0.000001","input_cache_write":"0.0000125"}}]},{"id":"openai/gpt-6-astra-pro:batch","name":"OpenAI: GPT-6 Astra Pro (batch)","list_pricing":{"prompt":"0.000005","completion":"0.000025","web_search":"0.01","input_cache_read":"0.0000005","input_cache_write":"0.00000625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.00001","completion":"0.0000375","input_cache_read":"0.000001","input_cache_write":"0.0000125"}]},"birds":[]},{"id":"anthropic/claude-fable-5.1","name":"Anthropic: Claude Fable 5.1","list_pricing":{"prompt":"0.00001","completion":"0.00005","web_search":"0.01","input_cache_read":"0.00000025","input_cache_write":"0.0000125","input_cache_write_1h":"0.00002"},"birds":[{"name":"martin","status":"admitted","pricing":{"prompt":"0.0000015119354855349574603611","completion":"0.0000075596774276747873018053","input_cache_read":"0.000000037798387138373936509","input_cache_write":"0.0000018899193569186968254513"}}]},{"id":"anthropic/claude-fable-5.1:batch","name":"Anthropic: Claude Fable 5.1 (batch)","list_pricing":{"prompt":"0.000005","completion":"0.000025","web_search":"0.01","input_cache_read":"0.000000125","input_cache_write":"0.00000625","input_cache_write_1h":"0.00001"},"birds":[]},{"id":"anthropic/claude-opus-5","name":"Anthropic: Claude Opus 5","list_pricing":{"prompt":"0.000005","completion":"0.000025","web_search":"0.01","input_cache_read":"0.0000005","input_cache_write":"0.00000625","input_cache_write_1h":"0.00001"},"birds":[{"name":"robin","status":"admitted","pricing":{"prompt":"0.0000011630633480478706089584","completion":"0.0000116306334804787060895834","input_cache_read":"0.0000001163063348047870608958","input_cache_write":"0.0000014538291850598382611979"}}]},{"id":"anthropic/claude-opus-5:batch","name":"Anthropic: Claude Opus 5 (batch)","list_pricing":{"prompt":"0.0000025","completion":"0.0000125","web_search":"0.01","input_cache_read":"0.00000025","input_cache_write":"0.000003125","input_cache_write_1h":"0.000005"},"birds":[]},{"id":"openai/gpt-5.6-luna-pro","name":"OpenAI: GPT-5.6 Luna Pro","list_pricing":{"prompt":"0.0000002","completion":"0.0000012","web_search":"0.01","input_cache_read":"0.00000002","input_cache_write":"0.00000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000004","completion":"0.0000018","input_cache_read":"0.00000004","input_cache_write":"0.0000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000002","completion":"0.0000012","input_cache_read":"0.00000002","input_cache_write":"0.00000025"}}]},{"id":"openai/gpt-5.6-luna-pro:batch","name":"OpenAI: GPT-5.6 Luna Pro (batch)","list_pricing":{"prompt":"0.0000001","completion":"0.0000006","web_search":"0.01","input_cache_read":"0.00000001","input_cache_write":"0.000000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000002","completion":"0.0000009","input_cache_read":"0.00000002","input_cache_write":"0.00000025"}]},"birds":[]},{"id":"openai/gpt-5.6-luna","name":"OpenAI: GPT-5.6 Luna","list_pricing":{"prompt":"0.0000002","completion":"0.0000012","web_search":"0.01","input_cache_read":"0.00000002","input_cache_write":"0.00000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000004","completion":"0.0000018","input_cache_read":"0.00000004","input_cache_write":"0.0000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.0000000549037025310425397495","completion":"0.0000003294222151862552384973","input_cache_read":"0.000000005490370253104253975","input_cache_write":"0.0000000686296281638031746869"}}]},{"id":"openai/gpt-5.6-luna:batch","name":"OpenAI: GPT-5.6 Luna (batch)","list_pricing":{"prompt":"0.0000001","completion":"0.0000006","web_search":"0.01","input_cache_read":"0.00000001","input_cache_write":"0.000000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.0000002","completion":"0.0000009","input_cache_read":"0.00000002","input_cache_write":"0.00000025"}]},"birds":[]},{"id":"openai/gpt-5.6-terra-pro","name":"OpenAI: GPT-5.6 Terra Pro","list_pricing":{"prompt":"0.000002","completion":"0.000012","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000018","input_cache_read":"0.0000004","input_cache_write":"0.000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000002","completion":"0.000012","input_cache_read":"0.0000002","input_cache_write":"0.0000025"}}]},{"id":"openai/gpt-5.6-terra-pro:batch","name":"OpenAI: GPT-5.6 Terra Pro (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000006","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.000009","input_cache_read":"0.0000002","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"openai/gpt-5.6-terra","name":"OpenAI: GPT-5.6 Terra","list_pricing":{"prompt":"0.000002","completion":"0.000012","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.0000025","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000004","completion":"0.000018","input_cache_read":"0.0000004","input_cache_write":"0.000005"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000000582","completion":"0.000003492","input_cache_read":"0.0000000582","input_cache_write":"0.0000007275"}}]},{"id":"openai/gpt-5.6-terra:batch","name":"OpenAI: GPT-5.6 Terra (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000006","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.00000125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000002","completion":"0.000009","input_cache_read":"0.0000002","input_cache_write":"0.0000025"}]},"birds":[]},{"id":"openai/gpt-5.6-sol-pro","name":"OpenAI: GPT-5.6 Sol Pro","list_pricing":{"prompt":"0.000005","completion":"0.00003","web_search":"0.01","input_cache_read":"0.0000005","input_cache_write":"0.00000625","overrides":[{"min_prompt_tokens":272000,"prompt":"0.00001","completion":"0.000045","input_cache_read":"0.000001","input_cache_write":"0.0000125"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000005","completion":"0.00003","input_cache_read":"0.0000005","input_cache_write":"0.00000625"}}]},{"id":"openai/gpt-5.6-sol-pro:batch","name":"OpenAI: GPT-5.6 Sol Pro (batch)","list_pricing":{"prompt":"0.0000025","completion":"0.000015","web_search":"0.01","input_cache_read":"0.00000025","input_cache_write":"0.000003125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000005","completion":"0.0000225","input_cache_read":"0.0000005","input_cache_write":"0.00000625"}]},"birds":[]},{"id":"openai/gpt-5.6-sol","name":"OpenAI: GPT-5.6 Sol","list_pricing":{"prompt":"0.0000055","completion":"0.000033","web_search":"0.01","input_cache_read":"0.00000055","input_cache_write":"0.000006875","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000011","completion":"0.0000495","input_cache_read":"0.0000011","input_cache_write":"0.00001375"}]},"birds":[{"name":"kestrel","status":"admitted","pricing":{"prompt":"0.000001184","completion":"0.000007104","input_cache_read":"0.0000001184","input_cache_write":"0.00000148"}}]},{"id":"openai/gpt-5.6-sol:batch","name":"OpenAI: GPT-5.6 Sol (batch)","list_pricing":{"prompt":"0.0000025","completion":"0.000015","web_search":"0.01","input_cache_read":"0.00000025","input_cache_write":"0.000003125","overrides":[{"min_prompt_tokens":272000,"prompt":"0.000005","completion":"0.0000225","input_cache_read":"0.0000005","input_cache_write":"0.00000625"}]},"birds":[]},{"id":"anthropic/claude-sonnet-5","name":"Anthropic: Claude Sonnet 5","list_pricing":{"prompt":"0.000002","completion":"0.00001","web_search":"0.01","input_cache_read":"0.0000002","input_cache_write":"0.0000025","input_cache_write_1h":"0.000004"},"birds":[{"name":"robin","status":"admitted","pricing":{"prompt":"0.0000004652253392191482435833","completion":"0.0000023261266960957412179167","input_cache_read":"0.0000000465225339219148243583","input_cache_write":"0.0000005815316740239353044792"}}]},{"id":"anthropic/claude-sonnet-5:batch","name":"Anthropic: Claude Sonnet 5 (batch)","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.00000125","input_cache_write_1h":"0.000002"},"birds":[]},{"id":"anthropic/claude-fable-5","name":"Anthropic: Claude Fable 5","list_pricing":{"prompt":"0.00001","completion":"0.00005","web_search":"0.01","input_cache_read":"0.000001","input_cache_write":"0.0000125","input_cache_write_1h":"0.00002"},"birds":[{"name":"martin","status":"admitted","pricing":{"prompt":"0.0000015119354855349574603611","completion":"0.0000075596774276747873018053","input_cache_read":"0.0000001511935485534957460361","input_cache_write":"0.0000018899193569186968254513"}}]},{"id":"anthropic/claude-fable-5:batch","name":"Anthropic: Claude Fable 5 (batch)","list_pricing":{"prompt":"0.000005","completion":"0.000025","web_search":"0.01","input_cache_read":"0.0000005","input_cache_write":"0.00000625","input_cache_write_1h":"0.00001"},"birds":[]},{"id":"anthropic/claude-opus-4.8","name":"Anthropic: Claude Opus 4.8","list_pricing":{"prompt":"0.000005","completion":"0.000025","web_search":"0.01","input_cache_read":"0.0000005","input_cache_write":"0.00000625","input_cache_write_1h":"0.00001"},"birds":[{"name":"martin","status":"admitted","pricing":{"prompt":"0.0000007559677427674787301805","completion":"0.0000037798387138373936509026","input_cache_read":"0.0000000755967742767478730181","input_cache_write":"0.0000009449596784593484127257"}}]},{"id":"anthropic/claude-opus-4.8:batch","name":"Anthropic: Claude Opus 4.8 (batch)","list_pricing":{"prompt":"0.0000025","completion":"0.0000125","web_search":"0.01","input_cache_read":"0.00000025","input_cache_write":"0.000003125","input_cache_write_1h":"0.000005"},"birds":[]},{"id":"anthropic/claude-haiku-4.5","name":"Anthropic: Claude Haiku 4.5","list_pricing":{"prompt":"0.000001","completion":"0.000005","web_search":"0.01","input_cache_read":"0.0000001","input_cache_write":"0.00000125","input_cache_write_1h":"0.000002"},"birds":[{"name":"pipit","status":"admitted","pricing":{"prompt":"0.0000006","completion":"0.000003","input_cache_read":"0.00000006","input_cache_write":"0.00000075"}}]}]}}</script>
+  <script>
+    (function () {
+      const SIGHTINGS_URL = "https://jarbird.com/api/v1/sightings";
+      const MODELS_URL = "https://jarbird.com/api/v1/models?limit=1000";
+
+      let currentRows = [];
+      let currentMeta = { prices_as_of: "", markup_rate: 0, totalModels: 0, source: "snapshot" };
+
+      function toPerMillion(val) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n * 1e6 : 0;
+      }
+
+      function fmtRate(v) {
+        if (!Number.isFinite(v) || v <= 0) return "—";
+        if (v < 0.1) return "$" + v.toFixed(3);
+        if (v < 1) return "$" + v.toFixed(3);
+        return "$" + v.toFixed(2);
+      }
+
+      function fmtUsd(v) {
+        if (!Number.isFinite(v)) return "—";
+        const sign = v < 0 ? "-" : "";
+        return sign + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtPct(v) {
+        if (!Number.isFinite(v)) return "—";
+        const sign = v > 0 ? "-" : v < 0 ? "+" : "";
+        return sign + Math.abs(v).toFixed(1) + "%";
+      }
+
+      function parseSightings(payload) {
+        const data = payload && payload.data ? payload.data : payload;
+        if (!data || !Array.isArray(data.models)) {
+          throw new Error("Missing data.models array");
+        }
+        const batchByBase = new Map();
+        for (const m of data.models) {
+          if (typeof m.id === "string" && m.id.endsWith(":batch") && m.list_pricing) {
+            batchByBase.set(m.id.slice(0, -6), m.list_pricing);
+          }
+        }
+        const rows = [];
+        for (const m of data.models) {
+          if (typeof m.id !== "string" || m.id.endsWith(":batch")) continue;
+          const lp = m.list_pricing || {};
+          const listIn = toPerMillion(lp.prompt);
+          const listOut = toPerMillion(lp.completion);
+          const listCacheRead = toPerMillion(lp.input_cache_read || lp.prompt);
+          const batchLp = batchByBase.get(m.id) || null;
+          const batchIn = batchLp ? toPerMillion(batchLp.prompt) : null;
+          const batchOut = batchLp ? toPerMillion(batchLp.completion) : null;
+
+          const admitted = Array.isArray(m.birds)
+            ? m.birds.filter((b) => b && b.status === "admitted" && b.pricing && Number(b.pricing.prompt) > 0)
+            : [];
+          let bestBird = null;
+          for (const b of admitted) {
+            if (!bestBird || Number(b.pricing.prompt) < Number(bestBird.pricing.prompt)) {
+              bestBird = b;
+            }
+          }
+          const rawSpotIn = bestBird ? toPerMillion(bestBird.pricing.prompt) : listIn;
+          const rawSpotOut = bestBird ? toPerMillion(bestBird.pricing.completion) : listOut;
+          const rawSpotCacheRead = bestBird
+            ? toPerMillion(bestBird.pricing.input_cache_read || bestBird.pricing.prompt)
+            : listCacheRead;
+
+          // Capped at OpenRouter list price (0% beta markup)
+          const jbIn = listIn > 0 ? Math.min(rawSpotIn, listIn) : rawSpotIn;
+          const jbOut = listOut > 0 ? Math.min(rawSpotOut, listOut) : rawSpotOut;
+          const jbCacheRead = listCacheRead > 0 ? Math.min(rawSpotCacheRead, listCacheRead) : rawSpotCacheRead;
+          const hasDiscount = Boolean(bestBird && listIn > 0 && jbIn < listIn - 1e-9);
+          const discVsList = listIn > 0 ? ((listIn - jbIn) / listIn) * 100 : 0;
+          const discVsBatch = batchIn && batchIn > 0 ? ((batchIn - jbIn) / batchIn) * 100 : null;
+
+          rows.push({
+            id: m.id,
+            name: m.name || m.id,
+            listIn,
+            listOut,
+            listCacheRead,
+            batchIn,
+            batchOut,
+            jbIn,
+            jbOut,
+            jbCacheRead,
+            bestBird: hasDiscount ? bestBird.name : null,
+            hasDiscount,
+            discVsList,
+            discVsBatch,
+          });
+        }
+        return {
+          prices_as_of: String(data.prices_as_of || ""),
+          markup_rate: Number(data.markup_rate || 0),
+          totalModels: data.models.length,
+          rows,
+        };
+      }
+
+      function computeBillDiff(row, cfg) {
+        const inM = Math.max(0, Number(cfg.inMTok) || 0);
+        const outM = Math.max(0, Number(cfg.outMTok) || 0);
+        const orHit = Math.min(0.95, Math.max(0, Number(cfg.orHitPct) / 100));
+        const jbHit = Math.min(0.95, Math.max(0, Number(cfg.jbHitPct) / 100));
+        const feeMult = 1 + Math.max(0, Number(cfg.orFeePct) || 0) / 100;
+        const zdrShare = Math.min(1, Math.max(0, Number(cfg.zdrSharePct) / 100));
+        const spotShare = 1 - zdrShare;
+
+        const orListCost =
+          inM * ((1 - orHit) * row.listIn + orHit * row.listCacheRead) +
+          outM * row.listOut;
+        const orEffectiveCost = orListCost * feeMult;
+
+        const jbSpotCost =
+          inM * ((1 - jbHit) * row.jbIn + jbHit * row.jbCacheRead) +
+          outM * row.jbOut;
+        const jbZdrCost = orListCost; // ZDR lane priced at OpenRouter list (0% USDC deposit fee)
+        const jbBlendedCost = jbSpotCost * spotShare + jbZdrCost * zdrShare;
+
+        const batchCost =
+          row.batchIn && row.batchOut
+            ? (inM * ((1 - orHit) * row.batchIn + orHit * (row.listCacheRead * 0.5)) + outM * row.batchOut) * feeMult
+            : null;
+
+        // Break-even relay cache hit rate h* where spot lane cost <= OpenRouter effective cost
+        // inM * (jbIn - h * (jbIn - jbCacheRead)) + outM * jbOut <= orEffectiveCost
+        let breakEvenHit = null;
+        if (inM > 0) {
+          const coldSpot = inM * row.jbIn + outM * row.jbOut;
+          const perHitSave = inM * (row.jbIn - row.jbCacheRead);
+          if (coldSpot <= orEffectiveCost) {
+            breakEvenHit = 0; // Beats warm OpenRouter even at 0% relay cache hits!
+          } else if (perHitSave > 0) {
+            breakEvenHit = (coldSpot - orEffectiveCost) / perHitSave;
+          } else {
+            breakEvenHit = 1.01;
+          }
+        }
+
+        const savings = orEffectiveCost - jbBlendedCost;
+        const savingsPct = orEffectiveCost > 0 ? (savings / orEffectiveCost) * 100 : 0;
+
+        return {
+          orListCost,
+          orEffectiveCost,
+          jbSpotCost,
+          jbZdrCost,
+          jbBlendedCost,
+          batchCost,
+          savings,
+          savingsPct,
+          breakEvenHit,
+        };
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (k === "className") node.className = v;
+            else node.setAttribute(k, v);
+          }
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function renderHero() {
+        const container = document.getElementById("hero-cards");
+        container.textContent = "";
+        const targets = [
+          { id: "anthropic/claude-opus-5.6", kicker: "Real-Time Opus 5.6 vs. List & 24h :batch" },
+          { id: "anthropic/claude-sonnet-5.6", kicker: "Real-Time Sonnet 5.6 vs. List & 24h :batch" },
+        ];
+        for (const t of targets) {
+          const row = currentRows.find((r) => r.id === t.id);
+          const card = el("div", { className: "card" });
+          card.appendChild(el("div", { className: "card-kicker" }, t.kicker));
+          if (!row) {
+            card.appendChild(el("div", { className: "muted" }, "Model not present in current snapshot."));
+          } else {
+            const big = el(
+              "div",
+              { className: "big-num " + (row.hasDiscount ? "good" : "") },
+              fmtRate(row.jbIn) + " / " + fmtRate(row.jbOut)
+            );
+            card.appendChild(big);
+            const r1 = el("div", { className: "row" });
+            r1.appendChild(el("span", { className: "muted" }, "OpenRouter Real-Time List"));
+            r1.appendChild(el("span", { className: "mono" }, fmtRate(row.listIn) + " / " + fmtRate(row.listOut) + " (" + fmtPct(row.discVsList) + ")"));
+            card.appendChild(r1);
+
+            const r2 = el("div", { className: "row" });
+            r2.appendChild(el("span", { className: "muted" }, "OpenRouter 24h :batch"));
+            const batchTxt =
+              row.batchIn && row.batchOut
+                ? fmtRate(row.batchIn) + " / " + fmtRate(row.batchOut) + (row.discVsBatch !== null ? " (" + fmtPct(row.discVsBatch) + " cheaper real-time)" : "")
+                : "No :batch SKU";
+            r2.appendChild(el("span", { className: "mono " + (row.discVsBatch > 0 ? "good" : "") }, batchTxt));
+            card.appendChild(r2);
+
+            const r3 = el("div", { className: "row" });
+            r3.appendChild(el("span", { className: "muted" }, "Best Admitted Bird"));
+            r3.appendChild(el("span", { className: "mono" }, row.bestBird ? row.bestBird + " (admitted)" : "List-capped (0% markup)"));
+            card.appendChild(r3);
+          }
+          container.appendChild(card);
+        }
+
+        // Card 3: Feed summary & Fee Drag
+        const discountedCount = currentRows.filter((r) => r.hasDiscount).length;
+        const topSpread = [...currentRows].sort((a, b) => b.discVsList - a.discVsList)[0];
+        const summaryCard = el("div", { className: "card" });
+        summaryCard.appendChild(el("div", { className: "card-kicker" }, "Fee Drag & Admitted Relay Coverage"));
+        summaryCard.appendChild(
+          el("div", { className: "big-num good" }, discountedCount + " / " + currentRows.length + " discounted")
+        );
+        const s1 = el("div", { className: "row" });
+        s1.appendChild(el("span", { className: "muted" }, "Top Live Spot Spread"));
+        s1.appendChild(
+          el("span", { className: "mono good" }, topSpread ? topSpread.id + " (" + fmtPct(topSpread.discVsList) + ")" : "—")
+        );
+        summaryCard.appendChild(s1);
+        const s2 = el("div", { className: "row" });
+        s2.appendChild(el("span", { className: "muted" }, "Jarbird Deposit / Markup"));
+        s2.appendChild(el("span", { className: "mono good" }, "0% USDC/USDT fee · " + currentMeta.markup_rate + "% beta markup"));
+        summaryCard.appendChild(s2);
+        const s3 = el("div", { className: "row" });
+        s3.appendChild(el("span", { className: "muted" }, "OpenRouter Credit Reload Fee"));
+        s3.appendChild(el("span", { className: "mono warn" }, "5.5% Card / 8.0% Business / 5.0% Crypto"));
+        summaryCard.appendChild(s3);
+        container.appendChild(summaryCard);
+      }
+
+      function populateModelSelect() {
+        const sel = document.getElementById("model-select");
+        const prev = sel.value || "anthropic/claude-opus-5.6";
+        sel.textContent = "";
+        const sorted = [...currentRows].sort((a, b) => {
+          if (a.id === "anthropic/claude-opus-5.6") return -1;
+          if (b.id === "anthropic/claude-opus-5.6") return 1;
+          if (a.id === "anthropic/claude-sonnet-5.6") return -1;
+          if (b.id === "anthropic/claude-sonnet-5.6") return 1;
+          return b.discVsList - a.discVsList || a.id.localeCompare(b.id);
+        });
+        for (const r of sorted) {
+          const suffix = r.hasDiscount ? " (" + fmtPct(r.discVsList) + " via " + r.bestBird + ")" : " (list-capped)";
+          sel.appendChild(el("option", { value: r.id }, r.id + suffix));
+        }
+        if (sorted.some((r) => r.id === prev)) sel.value = prev;
+      }
+
+      function renderReceipt() {
+        const modelId = document.getElementById("model-select").value;
+        const row = currentRows.find((r) => r.id === modelId) || currentRows[0];
+        if (!row) return;
+
+        const orHitPct = Number(document.getElementById("or-cache-hit").value);
+        const jbHitPct = Number(document.getElementById("jb-cache-hit").value);
+        const zdrSharePct = Number(document.getElementById("zdr-share").value);
+        const orFeePct = Number(document.getElementById("or-fee").value);
+
+        document.getElementById("or-cache-hit-val").textContent = orHitPct + "%";
+        document.getElementById("jb-cache-hit-val").textContent = jbHitPct + "%";
+        document.getElementById("zdr-share-val").textContent = zdrSharePct + "%";
+
+        const res = computeBillDiff(row, {
+          inMTok: document.getElementById("in-mtok").value,
+          outMTok: document.getElementById("out-mtok").value,
+          orHitPct,
+          jbHitPct,
+          orFeePct,
+          zdrSharePct,
+        });
+
+        const box = document.getElementById("receipt-summary");
+        box.textContent = "";
+
+        const headline = el(
+          "div",
+          { className: "big-num " + (res.savings >= 0 ? "good" : "bad") },
+          (res.savings >= 0 ? "Save " : "Extra ") + fmtUsd(Math.abs(res.savings)) + "/mo (" + fmtPct(res.savingsPct) + ")"
+        );
+        box.appendChild(headline);
+
+        const items = [
+          ["OpenRouter Effective Bill (incl. " + orFeePct + "% fee)", fmtUsd(res.orEffectiveCost)],
+          ["OpenRouter Pure List Bill", fmtUsd(res.orListCost)],
+          ["Jarbird Blended Bill (" + (100 - zdrSharePct) + "% spot + " + zdrSharePct + "% ZDR)", fmtUsd(res.jbBlendedCost)],
+          ["Jarbird 100% Spot Lane Estimate", fmtUsd(res.jbSpotCost)],
+          ["Jarbird 100% ZDR Lane (list price, 0% deposit fee)", fmtUsd(res.jbZdrCost)],
+        ];
+        if (res.batchCost !== null) {
+          items.push(["OpenRouter 24h :batch Effective Bill", fmtUsd(res.batchCost)]);
+        }
+        for (const [k, v] of items) {
+          const r = el("div", { className: "row" });
+          r.appendChild(el("span", { className: "muted" }, k));
+          r.appendChild(el("span", { className: "mono" }, v));
+          box.appendChild(r);
+        }
+
+        const be = document.getElementById("cache-breakeven-box");
+        be.textContent = "";
+        if (!row.hasDiscount) {
+          be.textContent =
+            "Honest list-cap note: " +
+            row.id +
+            " currently has no below-list admitted relay route, so Jarbird caps billing at OpenRouter list price (0% beta markup). Any savings shown come from avoiding OpenRouter's " +
+            orFeePct +
+            "% top-up fee vs. Jarbird's 0% USDC/USDT deposit fee; if your OpenRouter cache hit rate (" +
+            orHitPct +
+            "%) exceeds Jarbird's (" +
+            jbHitPct +
+            "%), staying on OpenRouter costs less.";
+        } else if (res.breakEvenHit !== null && res.breakEvenHit <= 0) {
+          be.textContent =
+            "Prompt-cache break-even: At current " +
+            row.bestBird +
+            " spot rates (" +
+            fmtRate(row.jbIn) +
+            "/" +
+            fmtRate(row.jbOut) +
+            "), Jarbird's spot lane beats OpenRouter's " +
+            orHitPct +
+            "% warm cache even at 0% relay cache hits.";
+        } else if (res.breakEvenHit !== null && res.breakEvenHit <= 1) {
+          const pct = (res.breakEvenHit * 100).toFixed(1);
+          const status =
+            jbHitPct >= res.breakEvenHit * 100
+              ? "Your modeled relay hit rate (" + jbHitPct + "%) clears break-even."
+              : "Warning: your modeled relay hit rate (" + jbHitPct + "%) is below break-even — a warm pinned OpenRouter cache currently costs less.";
+          be.textContent =
+            "Prompt-cache break-even: Against OpenRouter's " +
+            orHitPct +
+            "% warm cache, Jarbird's spot lane needs at least " +
+            pct +
+            "% relay cache hits to beat OpenRouter. " +
+            status;
+        } else {
+          be.textContent =
+            "Prompt-cache break-even: Under these settings, OpenRouter's warm single-upstream cache costs less than switching to a cold relay.";
+        }
+      }
+
+      function renderTable() {
+        const q = (document.getElementById("search-input").value || "").trim().toLowerCase();
+        const sortBy = document.getElementById("sort-select").value;
+        const discountedOnly = document.getElementById("discounted-only").checked;
+
+        let rows = currentRows.filter((r) => {
+          if (discountedOnly && !r.hasDiscount) return false;
+          if (q && !r.id.toLowerCase().includes(q) && !r.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        rows.sort((a, b) => {
+          if (sortBy === "discount_batch") {
+            const av = a.discVsBatch === null ? -999 : a.discVsBatch;
+            const bv = b.discVsBatch === null ? -999 : b.discVsBatch;
+            return bv - av || b.discVsList - a.discVsList;
+          }
+          if (sortBy === "jb_in_asc") return a.jbIn - b.jbIn || a.id.localeCompare(b.id);
+          if (sortBy === "id_asc") return a.id.localeCompare(b.id);
+          return b.discVsList - a.discVsList || a.id.localeCompare(b.id);
+        });
+
+        const tbody = document.getElementById("leaderboard-body");
+        tbody.textContent = "";
+        for (const r of rows) {
+          const tr = el("tr");
+          const tdId = el("td", { className: "mono" });
+          tdId.appendChild(
+            el("a", { href: "https://jarbird.com/docs/models/" + r.id + "/", target: "_blank", rel: "noopener" }, r.id)
+          );
+          tr.appendChild(tdId);
+          tr.appendChild(el("td", { className: "num" }, fmtRate(r.listIn) + " / " + fmtRate(r.listOut)));
+          tr.appendChild(
+            el("td", { className: "num" }, r.batchIn && r.batchOut ? fmtRate(r.batchIn) + " / " + fmtRate(r.batchOut) : "—")
+          );
+          tr.appendChild(el("td", { className: "num " + (r.hasDiscount ? "good" : "") }, fmtRate(r.jbIn) + " / " + fmtRate(r.jbOut)));
+          tr.appendChild(el("td", { className: "num " + (r.hasDiscount ? "good" : "muted") }, r.hasDiscount ? fmtPct(r.discVsList) : "0.0%"));
+          tr.appendChild(
+            el(
+              "td",
+              { className: "num " + (r.discVsBatch !== null && r.discVsBatch > 0 ? "good" : "muted") },
+              r.discVsBatch !== null ? fmtPct(r.discVsBatch) : "—"
+            )
+          );
+          const tdStatus = el("td");
+          tdStatus.appendChild(
+            el("span", { className: "badge " + (r.hasDiscount ? "spot" : "list") }, r.hasDiscount ? r.bestBird + " · admitted" : "list-capped")
+          );
+          tr.appendChild(tdStatus);
+          tbody.appendChild(tr);
+        }
+      }
+
+      function applyDataset(parsed, sourceLabel, isLive) {
+        currentRows = parsed.rows;
+        currentMeta = { ...parsed, source: sourceLabel };
+        const pill = document.getElementById("feed-pill");
+        pill.className = "pill " + (isLive ? "live" : "snap");
+        pill.textContent = (isLive ? "LIVE: " : "SNAPSHOT: ") + (parsed.prices_as_of || "loaded");
+        document.getElementById("models-pill").textContent = parsed.totalModels + " catalog SKUs";
+        renderHero();
+        populateModelSelect();
+        renderReceipt();
+        renderTable();
+      }
+
+      function loadEmbeddedSnapshot() {
+        const raw = document.getElementById("embedded-sightings").textContent;
+        const parsed = parseSightings(JSON.parse(raw));
+        applyDataset(parsed, "snapshot", false);
+      }
+
+      async function tryFetchLive() {
+        const pill = document.getElementById("feed-pill");
+        pill.textContent = "Fetching live sightings…";
+        try {
+          const [sRes, mRes] = await Promise.all([
+            fetch(SIGHTINGS_URL, { headers: { Accept: "application/json" } }),
+            fetch(MODELS_URL, { headers: { Accept: "application/json" } }).catch(() => null),
+          ]);
+          if (!sRes.ok) throw new Error("HTTP " + sRes.status);
+          const sJson = await sRes.json();
+          const parsed = parseSightings(sJson);
+          if (mRes && mRes.ok) {
+            const mJson = await mRes.json();
+            if (typeof mJson.total_count === "number") parsed.totalModels = mJson.total_count;
+          }
+          applyDataset(parsed, "live", true);
+        } catch (_err) {
+          loadEmbeddedSnapshot();
+        }
+      }
+
+      for (const id of ["model-select", "in-mtok", "out-mtok", "or-cache-hit", "jb-cache-hit", "or-fee", "zdr-share"]) {
+        document.getElementById(id).addEventListener("input", renderReceipt);
+        document.getElementById(id).addEventListener("change", renderReceipt);
+      }
+      for (const id of ["search-input", "sort-select", "discounted-only"]) {
+        document.getElementById(id).addEventListener("input", renderTable);
+        document.getElementById(id).addEventListener("change", renderTable);
+      }
+      document.getElementById("refresh-btn").addEventListener("click", tryFetchLive);
+      document.getElementById("apply-json-btn").addEventListener("click", () => {
+        const status = document.getElementById("paste-status");
+        try {
+          const parsed = parseSightings(JSON.parse(document.getElementById("paste-json").value));
+          applyDataset(parsed, "pasted", true);
+          status.textContent = "Loaded " + parsed.rows.length + " synchronous models (" + parsed.prices_as_of + ").";
+        } catch (err) {
+          status.textContent = "Invalid sightings JSON: " + err.message;
+        }
+      });
+
+      // Render embedded snapshot immediately, then upgrade seamlessly to live fetch if permitted
+      loadEmbeddedSnapshot();
+      tryFetchLive();
+    })();
+  </script>
+</body>
+</html>

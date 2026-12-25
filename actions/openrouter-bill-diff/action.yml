@@ -1,5 +1,5 @@
-name: "OpenRouter vs. JarBird Live Bill Diff"
-description: "Zero-API-key PR cost check comparing referenced LLM models against live JarBird sightings, OpenRouter top-up fees, and context-tier cliffs."
+name: "OpenRouter vs. Jarbird Live Bill Diff"
+description: "Zero-API-key PR cost check comparing referenced LLM models against live Jarbird sightings, OpenRouter top-up fees, and context-tier cliffs."
 author: "elevenyellow"
 branding:
   icon: "dollar-sign"
@@ -19,15 +19,15 @@ inputs:
     required: false
     default: "5.5"
   referral-code:
-    description: "Optional JarBird referral code (^[a-z0-9]{8,16}$, e.g. from vars.JARBIRD_REF) to link CTA to https://jarbird.com/?ref=<code> so maintainers earn 10% API-credit referrals."
+    description: "Optional Jarbird referral code (^[a-z0-9]{8,16}$, e.g. from vars.JARBIRD_REF) to link CTA to https://jarbird.com/?ref=<code> so maintainers earn 10% API-credit referrals."
     required: false
     default: ""
   sightings-url:
-    description: "Optional override for JarBird public sightings feed."
+    description: "Optional override for Jarbird public sightings feed."
     required: false
     default: "https://jarbird.com/api/v1/sightings"
   models-url:
-    description: "Optional override for JarBird public models feed."
+    description: "Optional override for Jarbird public models feed."
     required: false
     default: "https://jarbird.com/api/v1/models?limit=1000"
 

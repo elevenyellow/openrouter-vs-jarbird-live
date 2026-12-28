@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live LLM API Price &amp; Cache-Spread Monitor — OpenRouter vs. Jarbird</title>
+  <meta name="description" content="Zero-backend live comparison of OpenRouter list pricing vs. Jarbird admitted relay spot rates for Claude 5.6 and GPT-6 models, with interactive prompt-cache hit slider." />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #131b31;
+      --surface-2: #192340;
+      --border: #27355d;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 18px 56px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+    h1 { margin: 0 0 6px; font-size: 1.65rem; letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); max-width: 680px; font-size: 0.95rem; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block; padding: 9px 15px; border-radius: 8px; font-weight: 600;
+      font-size: 0.9rem; text-decoration: none; border: 1px solid var(--border);
+      color: var(--text); background: var(--surface-2);
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:hover { opacity: 0.92; }
+    .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      padding: 12px 16px; border-radius: 10px; background: var(--surface);
+      border: 1px solid var(--border); margin-bottom: 20px; font-size: 0.88rem; color: var(--muted);
+    }
+    .meta-bar strong { color: var(--text); font-family: var(--mono); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+    .kpi-val.green { color: var(--green); }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; color: var(--muted); }
+    select, input[type="range"] { width: 100%; }
+    select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 0.9rem;
+    }
+    .val-tag { font-family: var(--mono); color: var(--text); font-weight: 600; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--muted); cursor: pointer; font-size: 0.84rem; font-weight: 600;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; cursor: pointer; user-select: none; }
+    th:hover { color: var(--text); }
+    td.mono { font-family: var(--mono); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-family: var(--mono);
+      font-size: 0.8rem; font-weight: 700;
+    }
+    .badge.save { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+    .badge.cap { background: rgba(154, 167, 199, 0.15); color: var(--muted); }
+    .notice {
+      margin-top: 20px; padding: 14px 16px; border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--muted); font-size: 0.85rem;
+    }
+    .notice strong { color: var(--text); }
+    a { color: #7cb3ff; }
+    .err { color: #fca5a5; padding: 16px; font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Live LLM API Price &amp; Cache-Spread Monitor</h1>
+        <p class="sub">
+          Real-time OpenRouter list prices vs. Jarbird admitted relay spot rates for Anthropic Claude 5.6 / 5.5 and OpenAI GPT-6.3 / 6.1. Fetches keyless public JSON directly in your browser.
+        </p>
+      </div>
+      <div class="ctas">
+        <a class="btn" href="https://jarbird.com/calculator/" target="_blank" rel="noopener">Full Calculator</a>
+        <a class="btn primary" href="https://jarbird.com/app/signup?utm_source=huggingface&amp;utm_medium=space&amp;utm_campaign=live_spreads" target="_blank" rel="noopener">Start with Jarbird</a>
+      </div>
+    </header>
+
+    <div class="meta-bar" id="metaBar">
+      <span>Status: <strong id="feedStatus">Loading live sightings…</strong></span>
+      <span>Snapshot: <strong id="feedTs">—</strong></span>
+      <span>Beta Markup: <strong id="feedMarkup">—</strong></span>
+      <span>Synchronous Models: <strong id="feedCount">—</strong></span>
+      <button class="pill" id="refreshBtn" type="button">Refresh Live Feed</button>
+    </div>
+
+    <section class="card" style="margin-bottom: 22px;">
+      <h2>Interactive Monthly Spend &amp; Prompt-Cache Slider</h2>
+      <div class="controls">
+        <label class="field">
+          Model
+          <select id="calcModel"></select>
+        </label>
+        <label class="field">
+          <span>Monthly Input Tokens: <span class="val-tag" id="inLabel">50M</span></span>
+          <input id="inSlider" type="range" min="5" max="500" step="5" value="50" />
+        </label>
+        <label class="field">
+          <span>Monthly Output Tokens: <span class="val-tag" id="outLabel">10M</span></span>
+          <input id="outSlider" type="range" min="1" max="100" step="1" value="10" />
+        </label>
+        <label class="field">
+          <span>Prompt-Cache Hit Rate: <span class="val-tag" id="cacheLabel">60%</span></span>
+          <input id="cacheSlider" type="range" min="0" max="95" step="5" value="60" />
+        </label>
+      </div>
+      <div class="grid" style="margin-bottom: 0;">
+        <div class="card" style="background: var(--surface-2);">
+          <div class="kpi-label">OpenRouter List (Token Cost)</div>
+          <div class="kpi-val" id="kpiOr">—</div>
+        </div>
+        <div class="card" style="background: var(--surface-2);">
+          <div class="kpi-label">Jarbird Live (Matched Cache Hit)</div>
+          <div class="kpi-val green" id="kpiJb">—</div>
+        </div>
+        <div class="card" style="background: var(--surface-2);">
+          <div class="kpi-label">Jarbird Cold Relay (0% Hit)</div>
+          <div class="kpi-val" id="kpiJbCold">—</div>
+        </div>
+        <div class="card" style="background: var(--surface-2);">
+          <div class="kpi-label">Estimated Monthly Savings</div>
+          <div class="kpi-val green" id="kpiSave">—</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="pills" id="vendorFilters">
+        <button class="pill active" data-vendor="all" type="button">All Models</button>
+        <button class="pill" data-vendor="anthropic" type="button">Anthropic (Claude)</button>
+        <button class="pill" data-vendor="openai" type="button">OpenAI (GPT)</button>
+        <button class="pill" data-vendor="discounted" type="button">Discounted Only</button>
+      </div>
+      <span style="font-size: 0.84rem; color: var(--muted);">Click any column header to sort · USD per 1M tokens</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="id">Model ID</th>
+            <th data-sort="listIn">OpenRouter List (In / Out)</th>
+            <th data-sort="jbIn">Jarbird Live (In / Out)</th>
+            <th data-sort="discountPct">Savings vs. List</th>
+            <th data-sort="jbCacheRead">Cache Read (JB / OR)</th>
+            <th data-sort="bestBird">Admitted Route</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="6" style="color: var(--muted);">Fetching live prices from https://jarbird.com/api/v1/sightings…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="notice">
+      <strong>Privacy, Endpoint &amp; Funding Facts:</strong>
+      Ordinary discount relays can observe and may log prompts and responses. For sensitive or PII requests, pass
+      <code>{"provider": {"zdr": true}}</code> to pin traffic to OpenRouter Zero Data Retention only (billed at OpenRouter list price; see
+      <a href="https://jarbird.com/safety/" target="_blank" rel="noopener">jarbird.com/safety/</a>).
+      Jarbird serves synchronous OpenAI-compatible <code>POST /api/v1/chat/completions</code> only (not native <code>/v1/messages</code> or <code>/v1/responses</code>),
+      with automatic relay failover up to 3 attempts before streaming starts and <code>0%</code> beta markup capped at OpenRouter list.
+      New accounts can claim a <code>$1</code> free starter credit within 7 days of signup (subject to review and daily pool cap) and fund with prepaid USDC
+      (<code>$1</code> min on Polygon, Base, or Arbitrum; <code>$10</code> min on Ethereum; <code>0%</code> deposit fee).
+    </div>
+  </div>
+
+  <script>
+    const SIGHTINGS_URL = "https://jarbird.com/api/v1/sightings";
+    let allRows = [];
+    let currentFilter = "all";
+    let sortKey = "discountPct";
+    let sortDir = -1;
+
+    function toPerM(v) {
+      if (v === null || v === undefined || v === "") return null;
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 ? n * 1e6 : null;
+    }
+
+    function fmtUsd(v) {
+      if (v === null || !Number.isFinite(v)) return "—";
+      if (v >= 1) return "$" + v.toFixed(2);
+      if (v >= 0.01) return "$" + v.toFixed(3);
+      return "$" + v.toFixed(4);
+    }
+
+    function fmtMoney(v) {
+      if (!Number.isFinite(v)) return "—";
+      return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function parseSightings(payload) {
+      const data = payload && payload.data ? payload.data : payload;
+      const markupRate = Number(data.markup_rate || 0);
+      const mult = 1 + (Number.isFinite(markupRate) ? markupRate : 0);
+      const rows = [];
+      for (const m of data.models || []) {
+        if (!m || !m.id || m.id.endsWith(":batch") || !m.list_pricing) continue;
+        const listIn = toPerM(m.list_pricing.prompt);
+        const listOut = toPerM(m.list_pricing.completion);
+        if (listIn === null || listOut === null) continue;
+        const listCr = toPerM(m.list_pricing.input_cache_read);
+        let bestBird = null;
+        let jbIn = listIn * mult;
+        let jbOut = listOut * mult;
+        let jbCr = listCr !== null ? listCr * mult : null;
+        let bestScore = jbIn + jbOut;
+
+        for (const b of m.birds || []) {
+          if (!b || b.status !== "admitted" || !b.pricing) continue;
+          const bIn = toPerM(b.pricing.prompt);
+          const bOut = toPerM(b.pricing.completion);
+          if (bIn === null || bOut === null) continue;
+          const score = (bIn + bOut) * mult;
+          if (score < bestScore - 1e-9) {
+            bestScore = score;
+            bestBird = b.name;
+            jbIn = bIn * mult;
+            jbOut = bOut * mult;
+            const bCr = toPerM(b.pricing.input_cache_read);
+            jbCr = bCr !== null ? bCr * mult : null;
+          }
+        }
+        const denom = listIn + listOut;
+        const discountPct = denom > 0 && bestBird ? Math.max(0, (1 - (jbIn + jbOut) / denom) * 100) : 0;
+        const vendor = m.id.split("/")[0] || "other";
+        rows.push({
+          id: m.id,
+          vendor,
+          listIn,
+          listOut,
+          listCacheRead: listCr,
+          jbIn,
+          jbOut,
+          jbCacheRead: jbCr,
+          bestBird,
+          discountPct,
+        });
+      }
+      return {
+        pricesAsOf: data.prices_as_of || "unknown",
+        markupRatePct: (markupRate * 100).toFixed(0) + "%",
+        rows,
+      };
+    }
+
+    function populateCalcSelect() {
+      const sel = document.getElementById("calcModel");
+      sel.textContent = "";
+      const priority = [
+        "anthropic/claude-opus-5.6",
+        "anthropic/claude-sonnet-5.6",
+        "openai/gpt-6.3-astra",
+        "openai/gpt-6.1-sol",
+        "anthropic/claude-opus-5.5",
+        "anthropic/claude-sonnet-5.5",
+      ];
+      const ordered = [...allRows].sort((a, b) => {
+        const pa = priority.indexOf(a.id);
+        const pb = priority.indexOf(b.id);
+        if (pa !== -1 || pb !== -1) return (pa === -1 ? 999 : pa) - (pb === -1 ? 999 : pb);
+        return b.discountPct - a.discountPct;
+      });
+      for (const r of ordered) {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.discountPct > 0.05 ? `${r.id} (-${r.discountPct.toFixed(1)}%)` : `${r.id} (list cap)`;
+        sel.appendChild(opt);
+      }
+    }
+
+    function updateCalculator() {
+      const id = document.getElementById("calcModel").value;
+      const inM = Number(document.getElementById("inSlider").value);
+      const outM = Number(document.getElementById("outSlider").value);
+      const hit = Number(document.getElementById("cacheSlider").value) / 100;
+
+      document.getElementById("inLabel").textContent = inM + "M";
+      document.getElementById("outLabel").textContent = outM + "M";
+      document.getElementById("cacheLabel").textContent = Math.round(hit * 100) + "%";
+
+      const row = allRows.find((r) => r.id === id);
+      if (!row) return;
+
+      const orCr = row.listCacheRead !== null ? row.listCacheRead : row.listIn;
+      const jbCr = row.jbCacheRead !== null ? row.jbCacheRead : row.jbIn;
+
+      const orCost = inM * ((1 - hit) * row.listIn + hit * orCr) + outM * row.listOut;
+      const jbMatched = Math.min(orCost, inM * ((1 - hit) * row.jbIn + hit * jbCr) + outM * row.jbOut);
+      const jbCold = Math.min(inM * row.listIn + outM * row.listOut, inM * row.jbIn + outM * row.jbOut);
+      const save = Math.max(0, orCost - jbMatched);
+      const savePct = orCost > 0 ? (save / orCost) * 100 : 0;
+
+      document.getElementById("kpiOr").textContent = fmtMoney(orCost);
+      document.getElementById("kpiJb").textContent = fmtMoney(jbMatched);
+      document.getElementById("kpiJbCold").textContent = fmtMoney(jbCold);
+      document.getElementById("kpiSave").textContent = `${fmtMoney(save)} (-${savePct.toFixed(1)}%)`;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      tbody.textContent = "";
+      let rows = allRows.filter((r) => {
+        if (currentFilter === "discounted") return r.discountPct > 0.05;
+        if (currentFilter === "anthropic" || currentFilter === "openai") return r.vendor === currentFilter;
+        return true;
+      });
+      rows.sort((a, b) => {
+        const av = a[sortKey];
+        const bv = b[sortKey];
+        if (typeof av === "string" || typeof bv === "string") {
+          return String(av || "").localeCompare(String(bv || "")) * sortDir;
+        }
+        return ((av ?? -1) - (bv ?? -1)) * sortDir;
+      });
+
+      if (rows.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.textContent = "No models matched the active filter.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      for (const r of rows) {
+        const tr = document.createElement("tr");
+
+        const tdId = document.createElement("td");
+        tdId.className = "mono";
+        const link = document.createElement("a");
+        link.href = `https://jarbird.com/docs/models/${r.id}/`;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = r.id;
+        tdId.appendChild(link);
+        tr.appendChild(tdId);
+
+        const tdOr = document.createElement("td");
+        tdOr.className = "mono";
+        tdOr.textContent = `${fmtUsd(r.listIn)} / ${fmtUsd(r.listOut)}`;
+        tr.appendChild(tdOr);
+
+        const tdJb = document.createElement("td");
+        tdJb.className = "mono";
+        tdJb.textContent = `${fmtUsd(r.jbIn)} / ${fmtUsd(r.jbOut)}`;
+        tr.appendChild(tdJb);
+
+        const tdDisc = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = r.discountPct > 0.05 ? "badge save" : "badge cap";
+        badge.textContent = r.discountPct > 0.05 ? `-${r.discountPct.toFixed(1)}%` : "0.0% cap";
+        tdDisc.appendChild(badge);
+        tr.appendChild(tdDisc);
+
+        const tdCr = document.createElement("td");
+        tdCr.className = "mono";
+        tdCr.textContent = `${fmtUsd(r.jbCacheRead)} / ${fmtUsd(r.listCacheRead)}`;
+        tr.appendChild(tdCr);
+
+        const tdBird = document.createElement("td");
+        tdBird.className = "mono";
+        tdBird.textContent = r.bestBird ? r.bestBird : "list cap";
+        tr.appendChild(tdBird);
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function loadLive() {
+      document.getElementById("feedStatus").textContent = "Fetching…";
+      try {
+        const res = await fetch(SIGHTINGS_URL, { headers: { Accept: "application/json" } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const parsed = parseSightings(await res.json());
+        allRows = parsed.rows;
+        document.getElementById("feedStatus").textContent = "Live (HTTP 200)";
+        document.getElementById("feedTs").textContent = parsed.pricesAsOf;
+        document.getElementById("feedMarkup").textContent = parsed.markupRatePct;
+        document.getElementById("feedCount").textContent = String(allRows.length);
+        populateCalcSelect();
+        updateCalculator();
+        renderTable();
+      } catch (err) {
+        document.getElementById("feedStatus").textContent = "Fetch failed";
+        const tbody = document.getElementById("tableBody");
+        tbody.textContent = "";
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6;
+        td.className = "err";
+        td.textContent = `Unable to load live sightings (${err.message}). Visit https://jarbird.com/compare/ directly.`;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("vendorFilters").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-vendor]");
+      if (!btn) return;
+      currentFilter = btn.dataset.vendor;
+      for (const b of document.querySelectorAll("#vendorFilters button")) {
+        b.classList.toggle("active", b === btn);
+      }
+      renderTable();
+    });
+
+    document.querySelector("thead").addEventListener("click", (ev) => {
+      const th = ev.target.closest("th[data-sort]");
+      if (!th) return;
+      const key = th.dataset.sort;
+      if (sortKey === key) sortDir *= -1;
+      else { sortKey = key; sortDir = key === "id" || key === "bestBird" ? 1 : -1; }
+      renderTable();
+    });
+
+    for (const id of ["calcModel", "inSlider", "outSlider", "cacheSlider"]) {
+      document.getElementById(id).addEventListener("input", updateCalculator);
+    }
+    document.getElementById("refreshBtn").addEventListener("click", loadLive);
+
+    loadLive();
+  </script>
+</body>
+</html>

@@ -8,6 +8,21 @@
 
 [Open the cost calculator](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator) · [Download the developer kit and checksum](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20)
 
+<!-- LIVE-SPREADS-START -->
+### Live Flagship Spreads (`2026-12-28T01:27:55Z`, `0%` beta markup)
+
+| Model | OpenRouter List (In / Out) | Jarbird Live (In / Out) | Savings | Cache Read (JB / OR) |
+| --- | --- | --- | --- | --- |
+| [`anthropic/claude-opus-5.6`](https://jarbird.com/docs/models/anthropic/claude-opus-5.6/) | $4.00 / $20.00 | **$1.57 / $7.85** | **-60.8%** | $0.078 / $0.200 |
+| [`anthropic/claude-sonnet-5.6`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.6/) | $2.00 / $10.00 | **$0.785 / $3.92** | **-60.8%** | $0.039 / $0.100 |
+| [`anthropic/claude-opus-5.5`](https://jarbird.com/docs/models/anthropic/claude-opus-5.5/) | $4.00 / $20.00 | **$1.92 / $9.61** | **-52.0%** | $0.096 / $0.200 |
+| [`anthropic/claude-sonnet-5.5`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.5/) | $2.00 / $10.00 | **$0.968 / $4.84** | **-51.6%** | $0.048 / $0.100 |
+| [`openai/gpt-6.3-astra`](https://jarbird.com/docs/models/openai/gpt-6.3-astra/) | $8.00 / $40.00 | **$2.33 / $11.64** | **-70.9%** | $0.116 / $0.400 |
+| [`openai/gpt-6.1-sol`](https://jarbird.com/docs/models/openai/gpt-6.1-sol/) | $2.00 / $10.00 | **$0.313 / $1.57** | **-84.3%** | $0.016 / $0.100 |
+
+_Auto-updated daily at 13:05 UTC from [`GET https://jarbird.com/api/v1/sightings`](https://jarbird.com/api/v1/sightings). Full table in [`LIVE-PRICES.md`](./LIVE-PRICES.md). Ordinary relays may observe prompts; pass `{"provider": {"zdr": true}}` to pin sensitive traffic to OpenRouter ZDR ([safety](https://jarbird.com/safety/))._
+<!-- LIVE-SPREADS-END -->
+
 The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit’s `calculator.html` has its own dated rates. Neither needs an API key. If no lower-priced route qualifies, a request can cost the full OpenRouter list price.
 
 > **[Compare selected rates](https://jarbird.com/compare/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Create a Jarbird account](https://jarbird.com/app/signup?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [Safety & relay privacy](https://jarbird.com/safety/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships) · [API docs](https://jarbird.com/docs/?utm_source=github&utm_medium=readme&utm_campaign=wave12_flagships)**
@@ -43,7 +58,9 @@ The browser calculator uses the `2026-12-20T00:09:48Z` price snapshot. The kit�
 
 Drop-in open-source integrations for comparing live public prices, diffing OpenRouter bills, and routing non-PII traffic with an explicit Zero Data Retention (`{"provider": {"zdr": true}}`) split:
 
-- **[OpenRouter vs. Jarbird Live Spreads & Bill-Diff Web App](./spaces/openrouter-live-spreads/)** ([Open live on GitHub Pages](https://elevenyellow.github.io/openrouter-vs-jarbird-live/live-spreads.html)) — Single-file zero-backend calculator & HuggingFace Static Space (`sdk: static`) comparing real-time Claude Opus 5.6 / Sonnet 5.6 spot rates against OpenRouter list and 24h `:batch` pricing, with a prompt-cache break-even slider, 5.5%–8% top-up fee drag vs. 0% USDC/USDT deposits, and ZDR split.
+- **[OpenRouter vs. Jarbird Live Spreads & Bill-Diff Web App](./spaces/openrouter-live-spreads/)** ([Open live on GitHub Pages](https://elevenyellow.github.io/openrouter-vs-jarbird-live/live-spreads.html)) & **[Hugging Face Static Space Monitor](./integrations/huggingface-space/)** — Zero-backend static calculators (`sdk: static`) comparing live OpenRouter list prices against Jarbird admitted relay spot rates with an interactive monthly spend & prompt-cache hit slider.
+- **[Daily Live Price Tracker (`LIVE-PRICES.md`)](./LIVE-PRICES.md)** — Auto-updated daily at `13:05 UTC` via [`.github/workflows/update-live-spreads.yml`](./.github/workflows/update-live-spreads.yml) with [`data/live-spreads.json`](./data/live-spreads.json) powering embeddable Shields.io badges.
+- **[Japanese Engineering Guides (`content/zenn-articles/`)](./content/zenn-articles/)** — Ready-to-sync Zenn / Qiita deep-dives on Claude 5.6 prompt-cache break-even math and AI coding-agent cost optimization with `provider.zdr: true` separation.
 - **Homebrew CLI (`jarbird-audit`)** — Install the zero-API-key cost-audit CLI directly from [`elevenyellow/homebrew-tap`](https://github.com/elevenyellow/homebrew-tap): `brew install elevenyellow/tap/jarbird-audit`
 - **[`@openrouter/agent` Drop-In Example](./examples/openrouter-agent/)** — Tested TypeScript/Node integration showing the 1-line `serverURL: "https://jarbird.com/api/v1"` (`client.chat.send`) swap for `@openrouter/agent` / `@openrouter/sdk`, dual-lane `provider: { zdr: true }` routing, and an explicit `/api/v1/responses` compatibility disclosure.
 - **[`openrouter-bill-diff` MCP Server & CLI](./packages/openrouter-bill-diff/)** — Zero-dependency Node.js (`>=20`) stdio MCP server (`server.json`, `glama.json`, `smithery.yaml`, Cursor / Claude Desktop / Claude Code / Windsurf / Cline / OpenCode configs) and CLI querying live public Jarbird feeds (`compare_model_prices`, cache-aware `diff_openrouter_bill` with ZDR split, `check_relay_audit_status`). No API key required.
@@ -57,6 +74,20 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 - **[Open WebUI Pipe Function](./integrations/openwebui/)** — Upload-ready [`jarbird_pipe.py`](./integrations/openwebui/jarbird_pipe.py) with `Valves` for `JARBIRD_API_KEY`, a 1-click `ZDR_ONLY` toggle, automatic chat-model discovery, streaming SSE, and an optional API-reported cost receipt footer.
 - **[n8n Community Workflow Template](./integrations/n8n/)** — Importable [`cost-capped-claude-router.json`](./integrations/n8n/cost-capped-claude-router.json) for B2B ticket/lead triage on Claude Sonnet with automatic PII-to-ZDR routing and post-response cost threshold alerting.
 - **[DeepEval](./integrations/deepeval/), [Promptfoo](./integrations/promptfoo/) & [New API / One API](./integrations/new-api/) Cookbooks** — Tested 1-line `OPENROUTER_BASE_URL=https://jarbird.com/api/v1` CI evaluation configs and dual-lane (non-PII + ZDR) upstream gateway channel templates.
+
+<details>
+<summary>Embeddable live Shields.io savings badges (copy-paste Markdown)</summary>
+
+Track live OpenRouter vs. Jarbird spreads in any README using [`shields.io/badge/dynamic/json`](https://shields.io/badges/dynamic-json-badge) backed by [`GET https://jarbird.com/api/v1/sightings`](https://jarbird.com/api/v1/sightings) and daily-updated [`data/live-spreads.json`](./data/live-spreads.json):
+
+```markdown
+[![Claude Opus 5.6 spread](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Felevenyellow%2Fopenrouter-vs-jarbird-live%2Fmain%2Fdata%2Flive-spreads.json&query=%24.badges.claude_opus_5_6&label=Claude%20Opus%205.6%20via%20Jarbird&color=10b981)](https://jarbird.com/compare/)
+[![Claude Sonnet 5.6 spread](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Felevenyellow%2Fopenrouter-vs-jarbird-live%2Fmain%2Fdata%2Flive-spreads.json&query=%24.badges.claude_sonnet_5_6&label=Claude%20Sonnet%205.6%20via%20Jarbird&color=10b981)](https://jarbird.com/compare/)
+[![GPT-6.3 Astra spread](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Felevenyellow%2Fopenrouter-vs-jarbird-live%2Fmain%2Fdata%2Flive-spreads.json&query=%24.badges.gpt_6_3_astra&label=GPT-6.3%20Astra%20via%20Jarbird&color=10b981)](https://jarbird.com/compare/)
+[![Jarbird sightings updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.prices_as_of&label=Jarbird%20sightings&color=0969da)](https://jarbird.com/compare/)
+```
+
+</details>
 
 ## Guides, pricing hubs & verifiable receipts
 

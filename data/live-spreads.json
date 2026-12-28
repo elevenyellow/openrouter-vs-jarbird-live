@@ -1,5 +1,5 @@
 {
-  "prices_as_of": "2026-12-28T01:27:55Z",
+  "prices_as_of": "2026-12-28T13:10:20Z",
   "markup_rate_pct": "0%",
   "source": "https://jarbird.com/api/v1/sightings",
   "badges": {
@@ -40,10 +40,10 @@
       "listIn": 4,
       "listOut": 20,
       "listCacheRead": 0.19999999999999998,
-      "jarbirdIn": 1.9216518566390597,
-      "jarbirdOut": 9.608259283195299,
-      "jarbirdCacheRead": 0.09608291320088135,
-      "discountPct": 52
+      "jarbirdIn": 1.7194519777509474,
+      "jarbirdOut": 8.597259888754737,
+      "jarbirdCacheRead": 0.08597317647795152,
+      "discountPct": 57
     },
     {
       "id": "anthropic/claude-sonnet-5.5",
@@ -52,10 +52,10 @@
       "listIn": 2,
       "listOut": 10,
       "listCacheRead": 0.09999999999999999,
-      "jarbirdIn": 0.9675587366815844,
-      "jarbirdOut": 4.837793683407923,
-      "jarbirdCacheRead": 0.04837803666494316,
-      "discountPct": 51.6
+      "jarbirdIn": 0.9283980528897453,
+      "jarbirdOut": 4.641990264448727,
+      "jarbirdCacheRead": 0.04641999548447824,
+      "discountPct": 53.6
     },
     {
       "id": "openai/gpt-6.3-astra",
@@ -66,7 +66,7 @@
       "listCacheRead": 0.39999999999999997,
       "jarbirdIn": 2.328,
       "jarbirdOut": 11.64,
-      "jarbirdCacheRead": 0.11640040891988707,
+      "jarbirdCacheRead": 0.11639986732941172,
       "discountPct": 70.9
     },
     {
@@ -76,9 +76,9 @@
       "listIn": 2,
       "listOut": 10,
       "listCacheRead": 0.09999999999999999,
-      "jarbirdIn": 0.3133336836714842,
-      "jarbirdOut": 1.5666684183574209,
-      "jarbirdCacheRead": 0.01566700891085577,
+      "jarbirdIn": 0.3131748901149944,
+      "jarbirdOut": 1.565874450574972,
+      "jarbirdCacheRead": 0.01565897503905909,
       "discountPct": 84.3
     },
     {
@@ -88,10 +88,10 @@
       "listIn": 0.09999999999999999,
       "listOut": 0.5,
       "listCacheRead": 0.01,
-      "jarbirdIn": 0.03807816469315724,
-      "jarbirdOut": 0.1903908234657862,
-      "jarbirdCacheRead": 0.0038078164693157238,
-      "discountPct": 61.9
+      "jarbirdIn": 0.005941205485187302,
+      "jarbirdOut": 0.029706027425936515,
+      "jarbirdCacheRead": 0.0005941205485187302,
+      "discountPct": 94.1
     }
   ]
 }

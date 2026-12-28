@@ -1,0 +1,43 @@
+name: Update Live Spreads
+
+on:
+  schedule:
+    - cron: "5 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-live-spreads
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run live spread updater
+        run: node scripts/update_live_spreads.mjs
+
+      - name: Verify updater unit tests
+        run: node --test scripts/test_update_live_spreads.mjs
+
+      - name: Commit updated spreads if changed
+        run: |
+          if git diff --quiet LIVE-PRICES.md data/live-spreads.json README.md; then
+            echo "No spread changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LIVE-PRICES.md data/live-spreads.json README.md
+          git commit -m "chore(prices): update daily live OpenRouter vs. Jarbird spreads"
+          git push

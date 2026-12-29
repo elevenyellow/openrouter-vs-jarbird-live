@@ -61,6 +61,7 @@ class DifyMarketplaceComplianceTests(unittest.TestCase):
             "privacy: PRIVACY.md",
             "repo: https://github.com/elevenyellow/openrouter-vs-jarbird-live",
             "contact: support@jarbird.com",
+            "tags:\n  - agent\n  - other",
             "provider/jarbird.yaml",
             "language: python",
             'version: "3.12"',

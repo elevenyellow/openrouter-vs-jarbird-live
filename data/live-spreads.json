@@ -1,12 +1,12 @@
 {
-  "prices_as_of": "2026-12-30T12:58:25Z",
+  "prices_as_of": "2026-12-31T13:07:42Z",
   "markup_rate_pct": "0%",
   "source": "https://jarbird.com/api/v1/sightings",
   "badges": {
     "claude_opus_5_6": "-56.3% ($1.75/$8.75 vs $4.00/$20.00)",
     "claude_sonnet_5_6": "-56.3% ($0.875/$4.37 vs $2.00/$10.00)",
-    "gpt_6_3_astra": "-28.9% ($5.69/$28.45 vs $8.00/$40.00)",
-    "gpt_6_1_sol": "-53.0% ($0.940/$4.70 vs $2.00/$10.00)"
+    "gpt_6_3_astra": "list cap ($8.00/$40.00)",
+    "gpt_6_1_sol": "list cap ($2.00/$10.00)"
   },
   "models": [
     {
@@ -48,50 +48,50 @@
     {
       "id": "anthropic/claude-sonnet-5.5",
       "name": "Anthropic: Claude Sonnet 5.5",
-      "bestBird": "kestrel",
+      "bestBird": "linnet",
       "listIn": 2,
       "listOut": 10,
       "listCacheRead": 0.09999999999999999,
-      "jarbirdIn": 1.2059297013304426,
-      "jarbirdOut": 6.029648506652213,
-      "jarbirdCacheRead": 0.060296485066522125,
-      "discountPct": 39.7
+      "jarbirdIn": 1.2979999999999998,
+      "jarbirdOut": 6.489999999999999,
+      "jarbirdCacheRead": 0.0649,
+      "discountPct": 35.1
     },
     {
       "id": "openai/gpt-6.3-astra",
       "name": "OpenAI: GPT-6.3 Astra",
-      "bestBird": "kestrel",
+      "bestBird": null,
       "listIn": 8,
       "listOut": 40,
       "listCacheRead": 0.39999999999999997,
-      "jarbirdIn": 5.689956558548116,
-      "jarbirdOut": 28.449782792740578,
-      "jarbirdCacheRead": 0.2844998036204865,
-      "discountPct": 28.9
+      "jarbirdIn": 8,
+      "jarbirdOut": 40,
+      "jarbirdCacheRead": 0.39999999999999997,
+      "discountPct": 0
     },
     {
       "id": "openai/gpt-6.1-sol",
       "name": "OpenAI: GPT-6.1 Sol",
-      "bestBird": "kestrel",
+      "bestBird": null,
       "listIn": 2,
       "listOut": 10,
       "listCacheRead": 0.09999999999999999,
-      "jarbirdIn": 0.9397446758934591,
-      "jarbirdOut": 4.698723379467295,
-      "jarbirdCacheRead": 0.04698723379467295,
-      "discountPct": 53
+      "jarbirdIn": 2,
+      "jarbirdOut": 10,
+      "jarbirdCacheRead": 0.09999999999999999,
+      "discountPct": 0
     },
     {
       "id": "openai/gpt-6-luna",
       "name": "OpenAI: GPT-6 Luna",
-      "bestBird": "linnet",
+      "bestBird": null,
       "listIn": 0.09999999999999999,
       "listOut": 0.5,
       "listCacheRead": 0.01,
-      "jarbirdIn": 0.0649,
-      "jarbirdOut": 0.32449999999999996,
-      "jarbirdCacheRead": 0.00649,
-      "discountPct": 35.1
+      "jarbirdIn": 0.09999999999999999,
+      "jarbirdOut": 0.5,
+      "jarbirdCacheRead": 0.01,
+      "discountPct": 0
     }
   ]
 }

@@ -1,9 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
-  "name": "openrouter-bill-diff",
-  "description": "Zero-dependency live LLM API pricing & OpenRouter bill-diff MCP server backed by Jarbird's keyless public /api/v1/sightings and /api/v1/models feeds (compare_model_prices, diff_openrouter_bill with cache & ZDR split, check_relay_audit_status).",
-  "directory": "packages/openrouter-bill-diff",
   "maintainers": [
-    "elevenyellow"
+    "elevenyellow",
+    "jarbird-router-ops"
   ]
 }

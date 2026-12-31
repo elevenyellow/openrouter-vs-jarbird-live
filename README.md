@@ -8,6 +8,13 @@
 
 [Open the cost calculator](https://elevenyellow.github.io/openrouter-vs-jarbird-live/#receipt-generator) · [Download the developer kit and checksum](https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/tag/developer-kit-2026-12-20)
 
+```bash
+# Audit your actual last 30 days of local Claude Code usage (100% local, zero telemetry, no API key)
+npx openrouter-bill-diff --claude-code
+# Or preview a realistic 30-day heavy Claude Code savings receipt immediately:
+npx openrouter-bill-diff --claude-code --demo
+```
+
 <!-- LIVE-SPREADS-START -->
 ### Live Flagship Spreads (`2026-12-30T12:58:25Z`, `0%` beta markup)
 
@@ -63,7 +70,7 @@ Drop-in open-source integrations for comparing live public prices, diffing OpenR
 - **[Japanese Engineering Guides (`content/zenn-articles/`)](./content/zenn-articles/)** — Ready-to-sync Zenn / Qiita deep-dives on Claude 5.6 prompt-cache break-even math and AI coding-agent cost optimization with `provider.zdr: true` separation.
 - **Homebrew CLI (`jarbird-audit`)** — Install the zero-API-key cost-audit CLI directly from [`elevenyellow/homebrew-tap`](https://github.com/elevenyellow/homebrew-tap): `brew install elevenyellow/tap/jarbird-audit`
 - **[`@openrouter/agent` Drop-In Example](./examples/openrouter-agent/)** — Tested TypeScript/Node integration showing the 1-line `serverURL: "https://jarbird.com/api/v1"` (`client.chat.send`) swap for `@openrouter/agent` / `@openrouter/sdk`, dual-lane `provider: { zdr: true }` routing, and an explicit `/api/v1/responses` compatibility disclosure.
-- **[`openrouter-bill-diff` MCP Server & CLI](./packages/openrouter-bill-diff/)** — Zero-dependency Node.js (`>=20`) stdio MCP server (`server.json`, `glama.json`, `smithery.yaml`, Cursor / Claude Desktop / Claude Code / Windsurf / Cline / OpenCode configs) and CLI querying live public Jarbird feeds (`compare_model_prices`, cache-aware `diff_openrouter_bill` with ZDR split, `check_relay_audit_status`). No API key required.
+- **[`openrouter-bill-diff` MCP Server & CLI (`v0.2.0`)](./packages/openrouter-bill-diff/)** — Zero-dependency Node.js (`>=20`) CLI & Official MCP Registry server (`io.github.elevenyellow/openrouter-bill-diff`, Glama `Dockerfile`, `readOnlyHint` annotations) with 1-command local Claude Code / Codex bill audit (`npx openrouter-bill-diff --claude-code` / `audit_claude_code_bill`), `compare_model_prices`, cache-aware `diff_openrouter_bill`, and `check_relay_audit_status`. No API key required.
 - **[OpenRouter vs. Jarbird GitHub Action](./actions/openrouter-bill-diff/)** ([Standalone Marketplace repo](https://github.com/elevenyellow/openrouter-bill-diff-action): `uses: elevenyellow/openrouter-bill-diff-action@v1`) — Zero-API-key Node 20 PR check scanning config/diff model IDs against live Jarbird sightings, flagging Gemini 3.8 Flash's Jan 1 doubling, GPT-6.3 Astra's `>272K` context cliff, and OpenRouter top-up fees, with optional `referral-code` (`vars.JARBIRD_REF`) support.
 - **[`jarbird-cost-guard` Pure-Markdown Agent Skill](./skills/jarbird-cost-guard/SKILL.md)** — Zero-binary, zero-telemetry skill (`npx skills add elevenyellow/openrouter-vs-jarbird-live`, also published in [`/.well-known/agent-skills/index.json`](https://jarbird.com/.well-known/agent-skills/index.json)) teaching Claude Code, Cursor, Cline, Roo Code, OpenCode, Goose, and OpenClaw to audit live spreads, cost cliffs, prompt-cache crossover, and `provider.zdr: true` safety.
 - **[OpenRouter Spread Overlay MV3 Browser Extension](./extensions/openrouter-spread-overlay/)** — Zero-tracking Chrome & Firefox MV3 extension (`<200 LOC`) overlaying live Jarbird `0%`-markup rates vs. OpenRouter fee-adjusted pricing inline on `openrouter.ai/models`.

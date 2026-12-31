@@ -8,6 +8,17 @@ export {
   parseCsv,
 } from "./pricing.mjs";
 export {
+  CLAUDE_CODE_SETUP_LINES,
+  LOCAL_AUDIT_DISCLOSURE,
+  normalizeLocalModelId,
+  scanClaudeCodeSessions,
+  scanCodexSessions,
+  buildDemoClaudeCodeScan,
+  auditLocalAgentBill,
+  formatLocalAuditMarkdown,
+  formatLocalAuditTerminal,
+} from "./local-audit.mjs";
+export {
   formatCompareMarkdown,
   formatBillDiffMarkdown,
   formatAuditMarkdown,

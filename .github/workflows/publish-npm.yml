@@ -1,0 +1,41 @@
+name: Publish openrouter-bill-diff to npm (OIDC Trusted Publishing)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 (npm >= 11.5.1 for OIDC Trusted Publishing)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Verify npm version supports OIDC Trusted Publishing
+        run: |
+          npm --version
+          node -e '
+            const { execSync } = require("node:child_process");
+            const ver = execSync("npm --version").toString().trim();
+            const [maj, min, pat] = ver.split(".").map(Number);
+            if (maj < 11 || (maj === 11 && min < 5) || (maj === 11 && min === 5 && pat < 1)) {
+              throw new Error(`npm >= 11.5.1 required for OIDC Trusted Publishing, got ${ver}`);
+            }
+          '
+
+      - name: Run package unit tests
+        working-directory: packages/openrouter-bill-diff
+        run: npm test
+
+      - name: Publish to npm with provenance
+        working-directory: packages/openrouter-bill-diff
+        run: npm publish --provenance --access public

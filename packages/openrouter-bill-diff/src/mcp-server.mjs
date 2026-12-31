@@ -3,6 +3,7 @@
  *   1. compare_model_prices
  *   2. diff_openrouter_bill
  *   3. check_relay_audit_status
+ *   4. audit_claude_code_bill
  */
 
 import readline from "node:readline";
@@ -14,6 +15,11 @@ import {
   OPENROUTER_RELOAD_FEE_RATE,
 } from "./pricing.mjs";
 import {
+  auditLocalAgentBill,
+  formatLocalAuditMarkdown,
+  formatLocalAuditTerminal,
+} from "./local-audit.mjs";
+import {
   formatAuditMarkdown,
   formatBillDiffMarkdown,
   formatCompareMarkdown,
@@ -21,23 +27,31 @@ import {
 
 export const SERVER_INFO = {
   name: "openrouter-bill-diff",
-  version: "0.1.0",
+  version: "0.2.0",
 };
 
 const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
+
+const READ_ONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true,
+};
 
 export const TOOL_DEFINITIONS = [
   {
     name: "compare_model_prices",
     description:
-      "Compare live JarBird admitted relay spot rates against OpenRouter list prices and OpenRouter's 5.5% credit reload fee. Clearly flags models with no below-list relay route and includes relay privacy / ZDR (provider.zdr: true) disclosure.",
+      "Compare live Jarbird admitted relay spot rates against OpenRouter list prices and OpenRouter's 5.5% credit reload fee. Clearly flags models with no below-list relay route and includes relay privacy / ZDR (provider.zdr: true) disclosure.",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
         model: {
           type: "string",
           description:
-            "Optional canonical model ID or substring filter (e.g. 'anthropic/claude-sonnet-5.5', 'anthropic/claude-opus-5.6', 'gpt-6.3'). Omit to list all synchronous chat models.",
+            "Optional canonical model ID or substring filter (e.g. 'anthropic/claude-sonnet-5.6', 'anthropic/claude-opus-5.6', 'gpt-6.3'). Omit to list all synchronous chat models.",
         },
         include_batch: {
           type: "boolean",
@@ -56,7 +70,8 @@ export const TOOL_DEFINITIONS = [
   {
     name: "diff_openrouter_bill",
     description:
-      "Parse an OpenRouter activity CSV or list of token-usage items and compute an itemized, cache-aware bill diff comparing OpenRouter list (+ optional 5.5% reload fee) vs JarBird spot rates with an optional ZDR (Zero Data Retention) split.",
+      "Parse an OpenRouter activity CSV or list of token-usage items and compute an itemized, cache-aware bill diff comparing OpenRouter list (+ optional 5.5% reload fee) vs Jarbird spot rates with an optional ZDR (Zero Data Retention) split.",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
@@ -106,14 +121,68 @@ export const TOOL_DEFINITIONS = [
   {
     name: "check_relay_audit_status",
     description:
-      "Inspect live JarBird relay audit statuses (admitted, quarantined, banned) and last audit timestamps from https://jarbird.com/api/v1/sightings, optionally filtered to a specific model.",
+      "Inspect live Jarbird relay audit statuses (admitted, quarantined, banned) and last audit timestamps from https://jarbird.com/api/v1/sightings, optionally filtered to a specific model.",
+    annotations: READ_ONLY_ANNOTATIONS,
     inputSchema: {
       type: "object",
       properties: {
         model: {
           type: "string",
           description:
-            "Optional canonical model ID or substring (e.g. 'anthropic/claude-sonnet-5.5') to inspect per-model relay route admission and live quotes.",
+            "Optional canonical model ID or substring (e.g. 'anthropic/claude-sonnet-5.6') to inspect per-model relay route admission and live quotes.",
+        },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: "audit_claude_code_bill",
+    description:
+      "100% local, zero-telemetry bill audit of local Claude Code (~/.claude/projects/**/*.jsonl) or Codex (~/.codex/sessions/**/*.jsonl) token usage against live Jarbird vs OpenRouter/Anthropic list rates. Reads only numeric usage counters and model names — never reads or uploads prompt text.",
+    annotations: READ_ONLY_ANNOTATIONS,
+    inputSchema: {
+      type: "object",
+      properties: {
+        source: {
+          type: "string",
+          enum: ["claude-code", "codex"],
+          default: "claude-code",
+          description: "Local session transcript source to audit ('claude-code' or 'codex').",
+        },
+        days: {
+          type: "integer",
+          minimum: 1,
+          maximum: 365,
+          default: 30,
+          description: "Lookback window in days (default 30).",
+        },
+        demo: {
+          type: "boolean",
+          default: false,
+          description: "Use a realistic synthetic 30-day heavy Claude Code fixture instead of scanning local logs.",
+        },
+        zdr_share: {
+          type: "number",
+          minimum: 0,
+          maximum: 1,
+          default: 0,
+          description: "Optional fraction of traffic pinned to OpenRouter Zero Data Retention at list price (0.0 to 1.0).",
+        },
+        reload_fee_rate: {
+          type: "number",
+          minimum: 0,
+          maximum: 1,
+          default: OPENROUTER_RELOAD_FEE_RATE,
+          description: "OpenRouter card reload fee rate for comparison (default 0.055).",
+        },
+        base_dir: {
+          type: "string",
+          description: "Optional custom directory path containing session JSONL files.",
+        },
+        markdown: {
+          type: "boolean",
+          default: true,
+          description: "Format output as Markdown table (default true); set false for terminal receipt.",
         },
       },
       additionalProperties: false,
@@ -163,6 +232,23 @@ export class McpServer {
       });
       return {
         text: formatAuditMarkdown(data),
+        data,
+      };
+    }
+
+    if (name === "audit_claude_code_bill") {
+      const { sightings, models } = await this.client.getFeeds();
+      const data = auditLocalAgentBill(sightings, models, {
+        source: args?.source ?? "claude-code",
+        days: args?.days ?? 30,
+        demo: Boolean(args?.demo),
+        zdr_share: args?.zdr_share ?? 0,
+        reload_fee_rate: args?.reload_fee_rate ?? OPENROUTER_RELOAD_FEE_RATE,
+        baseDir: args?.base_dir,
+      });
+      const useMarkdown = args?.markdown !== false;
+      return {
+        text: useMarkdown ? formatLocalAuditMarkdown(data) : formatLocalAuditTerminal(data),
         data,
       };
     }

@@ -1,24 +1,41 @@
-# `openrouter-bill-diff` — Live JarBird vs. OpenRouter MCP Server & CLI
+# `openrouter-bill-diff` — Live Jarbird vs. OpenRouter MCP Server & Local Bill Auditor
 
-[![JarBird models](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fmodels%3Flimit%3D1000&query=%24.total_count&label=JarBird%20models&suffix=%20SKUs&color=1f6feb)](https://jarbird.com/models/)
-[![JarBird beta markup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.markup_rate&label=JarBird%20beta%20markup&suffix=%25&color=2da44e)](https://jarbird.com/compare/)
+[![Jarbird models](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fmodels%3Flimit%3D1000&query=%24.total_count&label=Jarbird%20models&suffix=%20SKUs&color=1f6feb)](https://jarbird.com/models/)
+[![Jarbird beta markup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.markup_rate&label=Jarbird%20beta%20markup&suffix=%25&color=2da44e)](https://jarbird.com/compare/)
 [![Sightings feed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.prices_as_of&label=Sightings%20feed&color=0969da)](https://jarbird.com/compare/)
 
-Zero-dependency Node.js (`>=20`) MCP server and CLI that reads public, keyless JarBird feeds (`GET https://jarbird.com/api/v1/sightings` and `GET https://jarbird.com/api/v1/models?limit=1000`) to compare [live OpenRouter vs. JarBird rates](https://jarbird.com/compare/) ([Claude API pricing](https://jarbird.com/pricing/claude-api/) · [OpenAI API pricing](https://jarbird.com/pricing/openai-api/)), estimate [prompt-caching bill diffs](https://jarbird.com/pricing/prompt-caching/), and verify relay audits alongside [published proof receipts](https://jarbird.com/evidence/receipts.json):
+## 1-Command Local Claude Code / Codex Savings Audit
 
-1. **`compare_model_prices`** — Compare live JarBird admitted relay spot rates against OpenRouter list prices **and** OpenRouter's 5.5% credit reload fee, explicitly highlighting which models currently have **no below-list relay route** (for example, newly released models routed at list price).
-2. **`diff_openrouter_bill`** — Parse an OpenRouter activity CSV or JSON token-usage array (`prompt_tokens`, `cached_tokens`, `cache_write_tokens`, `completion_tokens`) and produce an exact, cache-aware itemized receipt comparing OpenRouter list (+ optional 5.5% fee) against JarBird spot rates with an optional **ZDR split** (`zdr_share` or per-row `zdr: true`).
-3. **`check_relay_audit_status`** — Inspect live relay audit statuses (`admitted`, `quarantined`, `banned`) and `last_audit_at` timestamps from `/api/v1/sightings`, globally or per model.
+See how much your **actual last 30 days of Claude Code (or Codex) usage** would have cost on [Jarbird](https://jarbird.com/) — 100% local, zero telemetry, zero API keys, zero prompts ever read or uploaded:
 
-> **No API key required.** Reads only public JarBird pricing and audit endpoints. Does not send prompts or invoke paid inference.
+```bash
+# Audit your local ~/.claude/projects/**/*.jsonl token usage (last 30 days)
+npx openrouter-bill-diff --claude-code
+
+# Preview a realistic 30-day heavy developer receipt without local logs
+npx openrouter-bill-diff --claude-code --demo
+
+# Shareable Markdown receipt (for Slack / Discord / GitHub) or 7-day Codex audit
+npx openrouter-bill-diff --claude-code --days 30 --markdown
+npx openrouter-bill-diff --codex --days 30
+```
+
+Zero-dependency Node.js (`>=20`) MCP server (`io.github.elevenyellow/openrouter-bill-diff`) and CLI that reads public, keyless Jarbird feeds (`GET https://jarbird.com/api/v1/sightings` and `GET https://jarbird.com/api/v1/models?limit=1000`) to compare [live OpenRouter vs. Jarbird rates](https://jarbird.com/compare/) ([Claude API pricing](https://jarbird.com/pricing/claude-api/) · [OpenAI API pricing](https://jarbird.com/pricing/openai-api/)), estimate [prompt-caching bill diffs](https://jarbird.com/pricing/prompt-caching/), and verify relay audits alongside [published proof receipts](https://jarbird.com/evidence/receipts.json):
+
+1. **`audit_claude_code_bill`** (`readOnlyHint: true`) — Scan local Claude Code (`~/.claude/projects/**/*.jsonl`) or Codex (`~/.codex/sessions/**/*.jsonl`) token counters (never prompt text) against live Jarbird vs. list rates and return a personal 30-day savings receipt + 2-line `ANTHROPIC_BASE_URL` setup.
+2. **`compare_model_prices`** (`readOnlyHint: true`) — Compare live Jarbird admitted relay spot rates against OpenRouter list prices **and** OpenRouter's 5.5% credit reload fee, explicitly highlighting which models currently have **no below-list relay route**.
+3. **`diff_openrouter_bill`** (`readOnlyHint: true`) — Parse an OpenRouter activity CSV or JSON token-usage array (`prompt_tokens`, `cached_tokens`, `cache_write_tokens`, `completion_tokens`) and produce an exact, cache-aware itemized receipt comparing OpenRouter list (+ optional 5.5% fee) against Jarbird spot rates with an optional **ZDR split** (`zdr_share` or per-row `zdr: true`).
+4. **`check_relay_audit_status`** (`readOnlyHint: true`) — Inspect live relay audit statuses (`admitted`, `quarantined`, `banned`) and `last_audit_at` timestamps from `/api/v1/sightings`, globally or per model.
+
+> **No API key required.** Reads only public Jarbird pricing and audit endpoints. Does not send prompts or invoke paid inference.
 
 ---
 
 ## Privacy & ZDR Disclosure
 
 - Ordinary discount relays can observe and may log prompts and completions. **Do not send private PII, production secrets, or confidential code to discount relays.**
-- Pass `{"provider": {"zdr": true}}` on JarBird requests to route sensitive workloads via Zero Data Retention routes at list price (off discount relays).
-- Spot relay availability and rates fluctuate; if no below-list admitted route qualifies for a model, JarBird caps billing at OpenRouter list price (`0%` beta markup).
+- Pass header `X-Jarbird-ZDR: true` (on `https://jarbird.com/anthropic`) or `{"provider": {"zdr": true}}` (on `https://jarbird.com/api/v1`) to pin sensitive requests to OpenRouter Zero Data Retention at list price (off discount relays).
+- Spot relay availability and rates fluctuate; if no below-list admitted route qualifies for a model, Jarbird caps billing at OpenRouter list price (`0%` beta markup, `0%` USDC deposit fee on Base/Polygon/Arbitrum vs. OpenRouter's `5.5%` card fee).
 - Review full safety limits at [jarbird.com/safety](https://jarbird.com/safety/).
 
 ---

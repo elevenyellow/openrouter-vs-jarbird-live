@@ -1,10 +1,16 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { PassThrough } from "node:stream";
 import { McpServer } from "../src/mcp-server.mjs";
 import { createMockClient } from "./fixtures.mjs";
 
-test("MCP server handles initialize, tools/list, all 3 tools/call, and JSON-RPC errors over stdio", async () => {
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const pkgRoot = path.resolve(__dirname, "..");
+
+test("MCP server handles initialize, tools/list with read-only annotations, all 4 tools/call, and JSON-RPC errors over stdio", async () => {
   const server = new McpServer({ client: createMockClient() });
   const input = new PassThrough();
   const output = new PassThrough();
@@ -59,8 +65,19 @@ test("MCP server handles initialize, tools/list, all 3 tools/call, and JSON-RPC 
     method: "tools/call",
     params: { name: "check_relay_audit_status", arguments: { model: "anthropic/claude-sonnet-5.5" } },
   });
-  send({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "nonexistent_tool", arguments: {} } });
+  send({
+    jsonrpc: "2.0",
+    id: 6,
+    method: "tools/call",
+    params: { name: "nonexistent_tool", arguments: {} },
+  });
   send({ jsonrpc: "2.0", id: 7, method: "ping" });
+  send({
+    jsonrpc: "2.0",
+    id: 8,
+    method: "tools/call",
+    params: { name: "audit_claude_code_bill", arguments: { demo: true, days: 30 } },
+  });
 
   input.end();
   await new Promise((resolve) => rl.on("close", resolve));
@@ -71,13 +88,21 @@ test("MCP server handles initialize, tools/list, all 3 tools/call, and JSON-RPC 
 
   assert.equal(byId.get(1).result.protocolVersion, "2025-03-26");
   assert.equal(byId.get(1).result.serverInfo.name, "openrouter-bill-diff");
+  assert.equal(byId.get(1).result.serverInfo.version, "0.2.0");
 
-  const toolNames = byId.get(2).result.tools.map((t) => t.name);
+  const tools = byId.get(2).result.tools;
+  const toolNames = tools.map((t) => t.name);
   assert.deepEqual(toolNames, [
     "compare_model_prices",
     "diff_openrouter_bill",
     "check_relay_audit_status",
+    "audit_claude_code_bill",
   ]);
+  for (const t of tools) {
+    assert.equal(t.annotations?.readOnlyHint, true, `Expected readOnlyHint=true on ${t.name}`);
+    assert.equal(t.annotations?.openWorldHint, true, `Expected openWorldHint=true on ${t.name}`);
+    assert.equal(t.annotations?.destructiveHint, false, `Expected destructiveHint=false on ${t.name}`);
+  }
 
   const compareRes = byId.get(3).result;
   assert.equal(compareRes.isError, false);
@@ -95,4 +120,16 @@ test("MCP server handles initialize, tools/list, all 3 tools/call, and JSON-RPC 
 
   assert.equal(byId.get(6).error.code, -32601);
   assert.deepEqual(byId.get(7).result, {});
+
+  const ccRes = byId.get(8).result;
+  assert.equal(ccRes.isError, false);
+  assert.equal(ccRes.structuredContent.is_demo, true);
+  assert.equal(ccRes.structuredContent.days, 30);
+  assert.match(ccRes.content[0].text, /ANTHROPIC_BASE_URL/);
+
+  // Verify Glama-ready Dockerfiles exist cleanly
+  const pkgDockerfile = fs.readFileSync(path.join(pkgRoot, "Dockerfile"), "utf8");
+  assert.match(pkgDockerfile, /ENTRYPOINT \["node", "bin\/mcp\.mjs"\]/);
+  const repoDockerfile = fs.readFileSync(path.resolve(pkgRoot, "../../Dockerfile"), "utf8");
+  assert.match(repoDockerfile, /ENTRYPOINT \["node", "bin\/mcp\.mjs"\]/);
 });

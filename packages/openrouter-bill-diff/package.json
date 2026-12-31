@@ -1,8 +1,8 @@
 {
   "name": "openrouter-bill-diff",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpName": "io.github.elevenyellow/openrouter-bill-diff",
-  "description": "Live Jarbird vs OpenRouter price comparator, cache-aware OpenRouter bill-diff calculator, and relay audit checker (MCP server + CLI, zero dependencies).",
+  "description": "Live Jarbird vs OpenRouter price comparator, local Claude Code & Codex bill auditor, and cache-aware MCP server (zero dependencies).",
   "type": "module",
   "license": "MIT",
   "author": "elevenyellow",
@@ -19,6 +19,7 @@
   "files": [
     "bin/",
     "src/",
+    "Dockerfile",
     "glama.json",
     "server.json",
     "smithery.yaml",
@@ -28,7 +29,7 @@
   "scripts": {
     "start": "node ./bin/mcp.mjs",
     "cli": "node ./bin/cli.mjs",
-    "test": "node --test test/pricing.test.mjs test/mcp-server.test.mjs test/cli.test.mjs",
+    "test": "node --test test/pricing.test.mjs test/mcp-server.test.mjs test/cli.test.mjs test/local-audit.test.mjs",
     "test:live": "RUN_LIVE_TESTS=1 node --test test/live.test.mjs",
     "test:all": "RUN_LIVE_TESTS=1 node --test test/*.test.mjs"
   },
@@ -50,6 +51,8 @@
     "prompt-caching",
     "cost-calculator",
     "claude",
+    "claude-code",
+    "codex",
     "openai",
     "zdr"
   ]

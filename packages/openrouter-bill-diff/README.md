@@ -3,6 +3,7 @@
 [![Jarbird models](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fmodels%3Flimit%3D1000&query=%24.total_count&label=Jarbird%20models&suffix=%20SKUs&color=1f6feb)](https://jarbird.com/models/)
 [![Jarbird beta markup](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.markup_rate&label=Jarbird%20beta%20markup&suffix=%25&color=2da44e)](https://jarbird.com/compare/)
 [![Sightings feed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.prices_as_of&label=Sightings%20feed&color=0969da)](https://jarbird.com/compare/)
+[![elevenyellow/openrouter-vs-jarbird-live MCP server](https://glama.ai/mcp/servers/elevenyellow/openrouter-vs-jarbird-live/badges/score.svg)](https://glama.ai/mcp/servers/elevenyellow/openrouter-vs-jarbird-live)
 
 ## 1-Command Local Claude Code / Codex Savings Audit
 

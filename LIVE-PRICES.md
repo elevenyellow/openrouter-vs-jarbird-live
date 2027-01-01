@@ -1,18 +1,18 @@
 # Live OpenRouter vs. Jarbird Model Spreads
 
-> **Snapshot:** `2026-12-31T13:07:42Z` · **Beta markup:** `0%` (capped at OpenRouter list) · **Feed:** [`GET https://jarbird.com/api/v1/sightings`](https://jarbird.com/api/v1/sightings)
+> **Snapshot:** `2027-01-01T13:02:24Z` · **Beta markup:** `0%` (capped at OpenRouter list) · **Feed:** [`GET https://jarbird.com/api/v1/sightings`](https://jarbird.com/api/v1/sightings)
 
 Automatically updated daily at `13:05 UTC` from Jarbird's keyless public sightings feed. Rates are USD per 1M tokens (`input / output`) for synchronous Chat Completions (`POST /api/v1/chat/completions`, excluding `:batch` SKUs). Whole-route selection uses the lowest `admitted` relay; if no admitted relay beats list price, billing caps at OpenRouter list.
 
 | Model | OpenRouter List (In / Out) | Jarbird Live (In / Out) | Savings vs. List | Cache Read (JB / OR) | Admitted Route |
 | --- | --- | --- | --- | --- | --- |
-| [`anthropic/claude-opus-5.6`](https://jarbird.com/docs/models/anthropic/claude-opus-5.6/) | $4.00 / $20.00 | **$1.75 / $8.75** | **-56.3%** | $0.087 / $0.200 | `pipit` |
-| [`anthropic/claude-sonnet-5.6`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.6/) | $2.00 / $10.00 | **$0.875 / $4.37** | **-56.3%** | $0.044 / $0.100 | `pipit` |
-| [`anthropic/claude-opus-5.5`](https://jarbird.com/docs/models/anthropic/claude-opus-5.5/) | $4.00 / $20.00 | **$2.23 / $11.13** | **-44.3%** | $0.111 / $0.200 | `pipit` |
-| [`anthropic/claude-sonnet-5.5`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.5/) | $2.00 / $10.00 | **$1.30 / $6.49** | **-35.1%** | $0.065 / $0.100 | `linnet` |
-| [`openai/gpt-6.3-astra`](https://jarbird.com/docs/models/openai/gpt-6.3-astra/) | $8.00 / $40.00 | **$8.00 / $40.00** | **0.0% (list-capped)** | $0.400 / $0.400 | List cap |
-| [`openai/gpt-6.1-sol`](https://jarbird.com/docs/models/openai/gpt-6.1-sol/) | $2.00 / $10.00 | **$2.00 / $10.00** | **0.0% (list-capped)** | $0.100 / $0.100 | List cap |
-| [`openai/gpt-6-luna`](https://jarbird.com/docs/models/openai/gpt-6-luna/) | $0.100 / $0.500 | **$0.100 / $0.500** | **0.0% (list-capped)** | $0.010 / $0.010 | List cap |
+| [`anthropic/claude-opus-5.6`](https://jarbird.com/docs/models/anthropic/claude-opus-5.6/) | $4.00 / $20.00 | **$1.75 / $8.74** | **-56.3%** | $0.087 / $0.200 | `pipit` |
+| [`anthropic/claude-sonnet-5.6`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.6/) | $2.00 / $10.00 | **$0.874 / $4.37** | **-56.3%** | $0.044 / $0.100 | `pipit` |
+| [`anthropic/claude-opus-5.5`](https://jarbird.com/docs/models/anthropic/claude-opus-5.5/) | $4.00 / $20.00 | **$2.13 / $10.63** | **-46.8%** | $0.106 / $0.200 | `kestrel` |
+| [`anthropic/claude-sonnet-5.5`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.5/) | $2.00 / $10.00 | **$1.07 / $5.37** | **-46.3%** | $0.054 / $0.100 | `kestrel` |
+| [`openai/gpt-6.3-astra`](https://jarbird.com/docs/models/openai/gpt-6.3-astra/) | $8.00 / $40.00 | **$4.68 / $23.42** | **-41.5%** | $0.234 / $0.400 | `kestrel` |
+| [`openai/gpt-6.1-sol`](https://jarbird.com/docs/models/openai/gpt-6.1-sol/) | $2.00 / $10.00 | **$0.902 / $4.51** | **-54.9%** | $0.045 / $0.100 | `kestrel` |
+| [`openai/gpt-6-luna`](https://jarbird.com/docs/models/openai/gpt-6-luna/) | $0.100 / $0.500 | **$0.0055 / $0.028** | **-94.5%** | $0.0006 / $0.010 | `kestrel` |
 
 ## Routing, Privacy & Funding Notes
 

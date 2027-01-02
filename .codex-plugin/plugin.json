@@ -1,0 +1,46 @@
+{
+  "name": "jarbird-cost-guard",
+  "version": "0.2.1",
+  "description": "Compare live OpenRouter vs Jarbird model spreads, top-up fees, prompt-cache break-even math, and Zero Data Retention routing rules from Codex, Claude Code, Cursor, or OpenCode.",
+  "author": {
+    "name": "elevenyellow",
+    "url": "https://github.com/elevenyellow"
+  },
+  "homepage": "https://jarbird.com/bill-diff/",
+  "repository": "https://github.com/elevenyellow/openrouter-vs-jarbird-live",
+  "license": "MIT",
+  "keywords": [
+    "jarbird",
+    "openrouter",
+    "llm-pricing",
+    "cost-guard",
+    "prompt-caching",
+    "mcp",
+    "agent-skills",
+    "codex",
+    "claude-code",
+    "zdr"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Jarbird Cost Guard",
+    "shortDescription": "Audit OpenRouter bills, live LLM routing spreads, cache break-even, and ZDR splits",
+    "longDescription": "Jarbird Cost Guard pairs a Markdown Agent Skill with a zero-dependency CLI and stdio MCP server (openrouter-bill-diff). It queries live keyless Jarbird and OpenRouter pricing feeds to audit local Codex and Claude Code session logs, compare per-model spreads and 5.5% top-up fees, calculate prompt-cache hit break-even points, and verify Zero Data Retention (X-Jarbird-ZDR: true) routing splits before changing base URLs.",
+    "developerName": "elevenyellow",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "websiteURL": "https://jarbird.com/bill-diff/",
+    "privacyPolicyURL": "https://jarbird.com/safety/",
+    "termsOfServiceURL": "https://jarbird.com/terms/",
+    "defaultPrompt": [
+      "Audit my local Codex and Claude Code spend against live Jarbird prices",
+      "Compare live OpenRouter vs Jarbird spreads for claude-opus-5.6 and gpt-6.3",
+      "Check prompt-cache break-even and ZDR routing rules for my workload"
+    ],
+    "brandColor": "#0f172a",
+    "screenshots": []
+  }
+}

@@ -5,9 +5,11 @@
 [![Sightings feed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjarbird.com%2Fapi%2Fv1%2Fsightings&query=%24.data.prices_as_of&label=Sightings%20feed&color=0969da)](https://jarbird.com/compare/)
 [![elevenyellow/openrouter-vs-jarbird-live MCP server](https://glama.ai/mcp/servers/elevenyellow/openrouter-vs-jarbird-live/badges/score.svg)](https://glama.ai/mcp/servers/elevenyellow/openrouter-vs-jarbird-live)
 
-## 1-Command Local Claude Code / Codex Savings Audit
+## Browser CSV Autopsy & 1-Command Local Claude Code / Codex Audit
 
-See how much your **actual last 30 days of Claude Code (or Codex) usage** would have cost on [Jarbird](https://jarbird.com/) — 100% local, zero telemetry, zero API keys, zero prompts ever read or uploaded:
+Prefer a zero-install browser check? Drop your OpenRouter Activity CSV (or load a sample 30-day Claude Code workload) in the 100% client-side [Jarbird OpenRouter Bill Autopsy](https://jarbird.com/bill-diff/?utm_source=npm&utm_medium=readme&utm_campaign=bill_diff_crosslink). Zero CSV rows or prompts leave your browser.
+
+Or run the CLI completely offline on your machine to audit your **actual last 30 days of Claude Code or Codex usage** against [Jarbird](https://jarbird.com/) (zero telemetry, zero API keys, zero prompts ever read or uploaded):
 
 ```bash
 # Audit your local ~/.claude/projects/**/*.jsonl token usage (last 30 days)

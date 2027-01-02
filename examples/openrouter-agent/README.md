@@ -30,10 +30,9 @@ const zdr = await client.chat.send({
 
 If your agent uses the `openai` Node SDK instead of `@openrouter/sdk`, the exact 1-line swap is `baseURL: "https://jarbird.com/api/v1"`.
 
-## Endpoint Compatibility Boundary (Important)
+## Endpoint Compatibility
 
-- **Supported (`POST /api/v1/chat/completions`):** `client.chat.send(...)` in `@openrouter/agent` / `@openrouter/sdk`, streaming SSE, tool calling, structured outputs, and `provider: { zdr: true }`.
-- **Not currently served (`POST /api/v1/responses` → `HTTP 404`):** `@openrouter/agent`'s beta `callModel()` helper targets OpenRouter's OpenResponses `/api/v1/responses` endpoint, which Jarbird does not serve. Route agent turns through `client.chat.send(...)` (or the OpenAI Chat Completions SDK) when targeting Jarbird.
+- **Supported (`POST /api/v1/chat/completions`, `POST /api/v1/responses`, and `POST /anthropic/v1/messages`):** `client.chat.send(...)`, OpenAI Responses API, native Anthropic Messages for Claude Code, streaming SSE, tool calling, structured outputs, and `provider: { zdr: true }`.
 
 ## Pricing, Fees & Reliability Disclosures
 

@@ -45,3 +45,47 @@ Look for `JARBIRD_OK` and check dashboard activity for the successful request an
 On December 20, 2026 the example passed the [configuration schema](https://opencode.ai/config.json) and matched the public catalog. With [OpenCode v2.6.5](https://github.com/anomalyco/opencode/releases/tag/v2.6.5) on macOS arm64 the discovery command printed the alias. We did not test authenticated access, live inference or billing.
 
 For a deeper check before spending, run `python3 check.py` here with OpenCode v2 on your PATH. The test uses a temporary home, a dummy key and a copy of the configuration pointed at a local server. The fixture expects one local request with the correct path, authorization header, model ID and `max_completion_tokens: 2048`, followed by a streamed reply. Live requests and other versions can behave differently. OpenCode itself may fetch catalog metadata.
+
+## Track live balance and spend in `opencode-quota`
+
+If you use [`slkiser/opencode-quota`](https://github.com/slkiser/opencode-quota), add Jarbird to `providers.custom` in `opencode-quota/settings.jsonc` using Jarbird's `GET https://jarbird.com/api/v1/credits` endpoint (`json-v1` format):
+
+```jsonc
+{
+  "providers": {
+    "custom": [
+      {
+        "id": "jarbird-credits",
+        "providerId": "jarbird",
+        "label": "Jarbird",
+        "mode": "remote-api",
+        "url": "https://jarbird.com/api/v1/credits",
+        "format": "json-v1",
+        "apiKeyEnv": "JARBIRD_API_KEY",
+        "adapter": {
+          "mappings": [
+            {
+              "resultType": "balance",
+              "name": "Balance",
+              "label": "Balance:",
+              "unit": "USD",
+              "unitPosition": "suffix",
+              "metric": { "type": "value", "valueType": "balance", "value": { "path": ["data", "balance"] } }
+            },
+            {
+              "resultType": "spend",
+              "name": "Spend",
+              "label": "Spend:",
+              "unit": "USD",
+              "unitPosition": "suffix",
+              "metric": { "type": "value", "valueType": "spend", "value": { "path": ["data", "total_usage"] } }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
+Then enable `Jarbird` in `/quota_settings` -> **Providers**. Keep your key only in the `JARBIRD_API_KEY` environment variable, never inside `settings.jsonc`.

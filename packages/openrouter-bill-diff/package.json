@@ -10,8 +10,8 @@
     "node": ">=20.0.0"
   },
   "bin": {
-    "openrouter-bill-diff": "./bin/cli.mjs",
-    "openrouter-bill-diff-mcp": "./bin/mcp.mjs"
+    "openrouter-bill-diff": "bin/cli.mjs",
+    "openrouter-bill-diff-mcp": "bin/mcp.mjs"
   },
   "exports": {
     ".": "./src/index.mjs"

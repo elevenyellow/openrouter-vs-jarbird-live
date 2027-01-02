@@ -373,7 +373,7 @@ test("CLI --claude-code handles empty dir, --demo, --days, --markdown, and --jso
       stdout: cMock.stream,
     });
     assert.equal(codeMock, 0);
-    assert.match(cMock.text(), /0\.2\.0/);
+    assert.match(cMock.text(), /0\.2\.1/);
   } finally {
     fs.rmSync(emptyDir, { recursive: true, force: true });
   }

@@ -6,6 +6,7 @@
  */
 
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 import { FeedClient } from "../src/api.mjs";
 import {
   checkRelayAuditStatus,
@@ -25,7 +26,7 @@ import {
 } from "../src/format.mjs";
 import { McpServer } from "../src/mcp-server.mjs";
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 
 const BOOLEAN_FLAGS = new Set([
   "json",
@@ -219,7 +220,16 @@ export async function runCli(argv = process.argv.slice(2), options = {}) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+function isDirectExecution() {
+  if (!process.argv[1]) return false;
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return import.meta.url === `file://${process.argv[1]}`;
+  }
+}
+
+if (isDirectExecution()) {
   runCli().then((code) => {
     if (code !== 0) process.exitCode = code;
   });

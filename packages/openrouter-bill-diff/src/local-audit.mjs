@@ -533,6 +533,9 @@ export function formatLocalAuditMarkdown(result) {
     ...result.setup,
     "```",
     "",
+    "- **Browser CSV Autopsy (zero upload):** https://jarbird.com/bill-diff/?utm_source=cli_npm&utm_medium=markdown&utm_campaign=bill_diff",
+    "- **Starter credit ($1 free):** https://jarbird.com/app/signup?utm_source=cli_npm&utm_medium=markdown&utm_campaign=bill_diff",
+    "",
     `> ${result.disclosure}`,
   );
 
@@ -591,6 +594,8 @@ export function formatLocalAuditTerminal(result) {
     "  Privacy: Ordinary audited relays may observe prompts. Set header",
     "  X-Jarbird-ZDR: true (or provider.zdr: true) to pin sensitive calls",
     "  to OpenRouter Zero Data Retention at list price (https://jarbird.com/safety/).",
+    "  Browser CSV Autopsy: https://jarbird.com/bill-diff/?utm_source=cli_npm&utm_medium=terminal&utm_campaign=bill_diff",
+    "  Claim $1 starter credit: https://jarbird.com/app/signup?utm_source=cli_npm&utm_medium=terminal&utm_campaign=bill_diff",
     "  Shareable Markdown: re-run with --markdown",
     hr,
   );

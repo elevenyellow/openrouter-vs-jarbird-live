@@ -1,6 +1,6 @@
 {
   "name": "openrouter-bill-diff",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "mcpName": "io.github.elevenyellow/openrouter-bill-diff",
   "description": "Live Jarbird vs OpenRouter price comparator, local Claude Code & Codex bill auditor, and cache-aware MCP server (zero dependencies).",
   "type": "module",

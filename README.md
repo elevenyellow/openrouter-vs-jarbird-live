@@ -11,9 +11,9 @@
 
 ```bash
 # Audit your actual last 30 days of local Claude Code usage (100% local, zero telemetry, no API key)
-npx openrouter-bill-diff --claude-code
-# Or preview a realistic 30-day heavy Claude Code savings receipt immediately:
-npx openrouter-bill-diff --claude-code --demo
+brew install elevenyellow/tap/openrouter-bill-diff && openrouter-bill-diff --claude-code
+# Or run directly with npx (v0.2.1 release tarball):
+npx -y https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/download/v0.3.1/openrouter-bill-diff-0.2.1.tgz --claude-code --demo
 ```
 
 <!-- LIVE-SPREADS-START -->

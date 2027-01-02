@@ -12,15 +12,17 @@ Prefer a zero-install browser check? Drop your OpenRouter Activity CSV (or load 
 Or run the CLI completely offline on your machine to audit your **actual last 30 days of Claude Code or Codex usage** against [Jarbird](https://jarbird.com/) (zero telemetry, zero API keys, zero prompts ever read or uploaded):
 
 ```bash
-# Audit your local ~/.claude/projects/**/*.jsonl token usage (last 30 days)
-npx openrouter-bill-diff --claude-code
+# Homebrew (macOS / Linux)
+brew install elevenyellow/tap/openrouter-bill-diff
+openrouter-bill-diff --claude-code
 
-# Preview a realistic 30-day heavy developer receipt without local logs
-npx openrouter-bill-diff --claude-code --demo
+# Or run v0.2.1 directly via npx (no install needed):
+npx -y https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/download/v0.3.1/openrouter-bill-diff-0.2.1.tgz --claude-code
+npx -y https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/download/v0.3.1/openrouter-bill-diff-0.2.1.tgz --claude-code --demo
 
-# Shareable Markdown receipt (for Slack / Discord / GitHub) or 7-day Codex audit
-npx openrouter-bill-diff --claude-code --days 30 --markdown
-npx openrouter-bill-diff --codex --days 30
+# Shareable Markdown receipt (for Slack / Discord / GitHub) or 30-day Codex audit
+openrouter-bill-diff --claude-code --days 30 --markdown
+openrouter-bill-diff --codex --days 30
 ```
 
 Zero-dependency Node.js (`>=20`) MCP server (`io.github.elevenyellow/openrouter-bill-diff`) and CLI that reads public, keyless Jarbird feeds (`GET https://jarbird.com/api/v1/sightings` and `GET https://jarbird.com/api/v1/models?limit=1000`) to compare [live OpenRouter vs. Jarbird rates](https://jarbird.com/compare/) ([Claude API pricing](https://jarbird.com/pricing/claude-api/) · [OpenAI API pricing](https://jarbird.com/pricing/openai-api/)), estimate [prompt-caching bill diffs](https://jarbird.com/pricing/prompt-caching/), and verify relay audits alongside [published proof receipts](https://jarbird.com/evidence/receipts.json):

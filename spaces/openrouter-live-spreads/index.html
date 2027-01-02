@@ -150,7 +150,7 @@
           <input id="jb-cache-hit" type="range" min="0" max="95" step="1" value="50" />
         </div>
         <div class="control">
-          <label for="or-fee">OpenRouter Top-Up Fee vs. Jarbird 0% USDC/USDT Deposit Fee</label>
+          <label for="or-fee">OpenRouter Top-Up Fee vs. Jarbird 0% Stablecoin Deposit Fee</label>
           <select id="or-fee">
             <option value="5.5" selected>5.5% — OpenRouter Standard Card (+$0.80)</option>
             <option value="8.0">8.0% — OpenRouter Business</option>
@@ -222,13 +222,15 @@
     <footer>
       <strong>Engineering Disclosures &amp; Links</strong>
       <ul>
-        <li><strong>Prepaid funding:</strong> Jarbird accounts fund with prepaid USDC/USDT top-ups (<code>$1</code> minimum on Base, Polygon, or Arbitrum, <code>0%</code> deposit fee). There is no free starter credit.</li>
+        <li><strong>Starter credit &amp; prepaid funding:</strong> Verified Google sign-ins can claim a <code>$1</code> starter credit (no credit card required). Paid top-ups use native USDC (<code>$1</code> minimum on Base, Polygon, or Arbitrum; <code>$10</code> minimum on Ethereum) or Ethereum USDT (<code>$10</code> minimum) with <code>0%</code> deposit fee.</li>
         <li><strong>Pricing cap &amp; markup:</strong> <code>0%</code> beta markup, capped at OpenRouter list prices. Models with no below-list admitted relay route are billed at list price.</li>
         <li><strong>Failover boundary:</strong> Automatic relay failover runs <strong>before streaming starts</strong>.</li>
-        <li><strong>Relay privacy &amp; ZDR:</strong> Ordinary discount relays can observe and may log prompts and completions. Pass <code>{"provider": {"zdr": true}}</code> for private/PII workloads (<a href="https://jarbird.com/safety/">jarbird.com/safety/</a>).</li>
-        <li><strong>API scope:</strong> OpenAI-compatible <code>POST https://jarbird.com/api/v1/chat/completions</code> (does not serve Anthropic <code>/v1/messages</code> or <code>/api/v1/responses</code>).</li>
+        <li><strong>Relay privacy &amp; ZDR:</strong> Ordinary discount relays can observe and may log prompts and completions. Pass header <code>X-Jarbird-ZDR: true</code> (on <code>/anthropic</code>) or <code>{"provider": {"zdr": true}}</code> (on <code>/api/v1</code>) for private/PII workloads (<a href="https://jarbird.com/safety/">jarbird.com/safety/</a>).</li>
+        <li><strong>API scope:</strong> OpenAI-compatible <code>POST https://jarbird.com/api/v1/chat/completions</code> and <code>/api/v1/responses</code>, plus native Anthropic Messages at <code>https://jarbird.com/anthropic/v1/messages</code>.</li>
       </ul>
       <p>
+        <a href="https://jarbird.com/app/signup?utm_source=gh_pages&amp;utm_medium=live_spreads&amp;utm_campaign=bill_diff">Claim $1 Starter Credit</a> ·
+        <a href="https://jarbird.com/bill-diff/?utm_source=gh_pages&amp;utm_medium=live_spreads&amp;utm_campaign=bill_diff">CSV Bill Autopsy</a> ·
         <a href="https://jarbird.com/compare/">Live Comparator</a> ·
         <a href="https://jarbird.com/pricing/claude-api/">Claude API Pricing</a> ·
         <a href="https://jarbird.com/pricing/openai-api/">OpenAI API Pricing</a> ·
@@ -468,7 +470,7 @@
         summaryCard.appendChild(s1);
         const s2 = el("div", { className: "row" });
         s2.appendChild(el("span", { className: "muted" }, "Jarbird Deposit / Markup"));
-        s2.appendChild(el("span", { className: "mono good" }, "0% USDC/USDT fee · " + currentMeta.markup_rate + "% beta markup"));
+        s2.appendChild(el("span", { className: "mono good" }, "0% USDC fee · " + currentMeta.markup_rate + "% beta markup"));
         summaryCard.appendChild(s2);
         const s3 = el("div", { className: "row" });
         s3.appendChild(el("span", { className: "muted" }, "OpenRouter Credit Reload Fee"));
@@ -553,7 +555,7 @@
             row.id +
             " currently has no below-list admitted relay route, so Jarbird caps billing at OpenRouter list price (0% beta markup). Any savings shown come from avoiding OpenRouter's " +
             orFeePct +
-            "% top-up fee vs. Jarbird's 0% USDC/USDT deposit fee; if your OpenRouter cache hit rate (" +
+            "% top-up fee vs. Jarbird's 0% stablecoin deposit fee; if your OpenRouter cache hit rate (" +
             orHitPct +
             "%) exceeds Jarbird's (" +
             jbHitPct +

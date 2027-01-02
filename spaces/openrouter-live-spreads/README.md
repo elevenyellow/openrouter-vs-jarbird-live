@@ -18,7 +18,7 @@ Zero-backend, zero-dependency single-file HTML/CSS/JS web app that fetches publi
 
 - **Real-Time Claude Opus 5.6 & Sonnet 5.6 vs. OpenRouter Real-Time List & 24h `:batch`:** Side-by-side synchronous spot rates against both OpenRouter's standard list tier and its 24-hour async `:batch` tier.
 - **Prompt-Cache Break-Even Slider:** Compare a warm pinned OpenRouter cache hit rate against a relay's achieved cache hit rate to see the exact crossover point where Jarbird saves money—or where a warm single-upstream cache still costs less.
-- **OpenRouter Top-Up Fee Drag vs. Jarbird 0% USDC/USDT Deposit Fee:** Models OpenRouter's `5.5%` Standard card, `8.0%` Business, or `5.0%` Crypto reload fee against Jarbird's prepaid USDC/USDT top-ups (`$1` minimum on Base, Polygon, or Arbitrum, `0%` deposit fee, `0%` beta markup capped at OpenRouter list).
+- **OpenRouter Top-Up Fee Drag vs. Jarbird 0% Stablecoin Deposit Fee:** Models OpenRouter's `5.5%` Standard card, `8.0%` Business, or `5.0%` Crypto reload fee against Jarbird's prepaid native USDC (`$1` minimum on Base, Polygon, or Arbitrum; `$10` minimum on Ethereum) and Ethereum USDT (`$10` minimum) top-ups (`0%` deposit fee, `0%` beta markup capped at OpenRouter list, plus a `$1` starter credit on verified Google sign-in).
 - **Zero Data Retention (`provider.zdr: true`) Lane Split:** Model any percentage of private/PII traffic routed strictly off ordinary discount relays at OpenRouter list price.
 
 ## Deploy Anywhere

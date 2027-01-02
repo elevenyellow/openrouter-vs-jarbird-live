@@ -41,6 +41,8 @@
       "Check prompt-cache break-even and ZDR routing rules for my workload"
     ],
     "brandColor": "#0f172a",
-    "screenshots": []
+    "screenshots": [],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
   }
 }

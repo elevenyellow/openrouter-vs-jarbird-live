@@ -17,16 +17,16 @@ npx -y https://github.com/elevenyellow/openrouter-vs-jarbird-live/releases/downl
 ```
 
 <!-- LIVE-SPREADS-START -->
-### Live Flagship Spreads (`2027-01-01T13:02:24Z`, `0%` beta markup)
+### Live Flagship Spreads (`2027-01-02T12:56:14Z`, `0%` beta markup)
 
 | Model | OpenRouter List (In / Out) | Jarbird Live (In / Out) | Savings | Cache Read (JB / OR) |
 | --- | --- | --- | --- | --- |
-| [`anthropic/claude-opus-5.6`](https://jarbird.com/docs/models/anthropic/claude-opus-5.6/) | $4.00 / $20.00 | **$1.75 / $8.74** | **-56.3%** | $0.087 / $0.200 |
-| [`anthropic/claude-sonnet-5.6`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.6/) | $2.00 / $10.00 | **$0.874 / $4.37** | **-56.3%** | $0.044 / $0.100 |
-| [`anthropic/claude-opus-5.5`](https://jarbird.com/docs/models/anthropic/claude-opus-5.5/) | $4.00 / $20.00 | **$2.13 / $10.63** | **-46.8%** | $0.106 / $0.200 |
-| [`anthropic/claude-sonnet-5.5`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.5/) | $2.00 / $10.00 | **$1.07 / $5.37** | **-46.3%** | $0.054 / $0.100 |
-| [`openai/gpt-6.3-astra`](https://jarbird.com/docs/models/openai/gpt-6.3-astra/) | $8.00 / $40.00 | **$4.68 / $23.42** | **-41.5%** | $0.234 / $0.400 |
-| [`openai/gpt-6.1-sol`](https://jarbird.com/docs/models/openai/gpt-6.1-sol/) | $2.00 / $10.00 | **$0.902 / $4.51** | **-54.9%** | $0.045 / $0.100 |
+| [`anthropic/claude-opus-5.6`](https://jarbird.com/docs/models/anthropic/claude-opus-5.6/) | $4.00 / $20.00 | **$1.99 / $9.93** | **-50.4%** | $0.099 / $0.200 |
+| [`anthropic/claude-sonnet-5.6`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.6/) | $2.00 / $10.00 | **$0.993 / $4.96** | **-50.4%** | $0.050 / $0.100 |
+| [`anthropic/claude-opus-5.5`](https://jarbird.com/docs/models/anthropic/claude-opus-5.5/) | $4.00 / $20.00 | **$2.57 / $12.63** | **-36.6%** | $0.129 / $0.200 |
+| [`anthropic/claude-sonnet-5.5`](https://jarbird.com/docs/models/anthropic/claude-sonnet-5.5/) | $2.00 / $10.00 | **$1.31 / $6.54** | **-34.6%** | $0.065 / $0.100 |
+| [`openai/gpt-6.3-astra`](https://jarbird.com/docs/models/openai/gpt-6.3-astra/) | $8.00 / $40.00 | **$8.00 / $40.00** | **0.0% (list-capped)** | $0.400 / $0.400 |
+| [`openai/gpt-6.1-sol`](https://jarbird.com/docs/models/openai/gpt-6.1-sol/) | $2.00 / $10.00 | **$1.39 / $6.93** | **-30.7%** | $0.069 / $0.100 |
 
 _Auto-updated daily at 13:05 UTC from [`GET https://jarbird.com/api/v1/sightings`](https://jarbird.com/api/v1/sightings). Full table in [`LIVE-PRICES.md`](./LIVE-PRICES.md). Ordinary relays may observe prompts; pass `{"provider": {"zdr": true}}` to pin sensitive traffic to OpenRouter ZDR ([safety](https://jarbird.com/safety/))._
 <!-- LIVE-SPREADS-END -->

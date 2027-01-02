@@ -1,5 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { Writable } from "node:stream";
 import { runCli } from "../bin/cli.mjs";
 import { createMockClient } from "./fixtures.mjs";
@@ -54,4 +59,17 @@ test("CLI compare, diff, and audit commands return clean JSON and Markdown", asy
   assert.equal(code3, 0);
   assert.match(c3.text(), /kestrel/);
   assert.match(c3.text(), /quarantined/);
+});
+
+test("CLI executes when invoked through an npx-style symlink", () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "openrouter-bill-diff-symlink-"));
+  const cliTarget = fileURLToPath(new URL("../bin/cli.mjs", import.meta.url));
+  const symlinkPath = path.join(tmpDir, "openrouter-bill-diff");
+  try {
+    fs.symlinkSync(cliTarget, symlinkPath);
+    const out = execFileSync(process.execPath, [symlinkPath, "--version"], { encoding: "utf8" });
+    assert.match(out, /openrouter-bill-diff 0\.2\.1/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

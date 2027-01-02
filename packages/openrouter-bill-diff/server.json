@@ -3,19 +3,19 @@
   "name": "io.github.elevenyellow/openrouter-bill-diff",
   "title": "OpenRouter vs. Jarbird Live Bill Diff",
   "description": "Zero-dep MCP server for live Jarbird vs OpenRouter prices, cache bill diffs & ZDR split.",
-  "websiteUrl": "https://jarbird.com/compare/",
+  "websiteUrl": "https://jarbird.com/bill-diff/",
   "repository": {
     "url": "https://github.com/elevenyellow/openrouter-vs-jarbird-live",
     "source": "github",
     "subfolder": "packages/openrouter-bill-diff"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "openrouter-bill-diff",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

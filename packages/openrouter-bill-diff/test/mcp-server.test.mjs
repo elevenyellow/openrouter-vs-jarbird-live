@@ -88,7 +88,7 @@ test("MCP server handles initialize, tools/list with read-only annotations, all 
 
   assert.equal(byId.get(1).result.protocolVersion, "2025-03-26");
   assert.equal(byId.get(1).result.serverInfo.name, "openrouter-bill-diff");
-  assert.equal(byId.get(1).result.serverInfo.version, "0.2.0");
+  assert.equal(byId.get(1).result.serverInfo.version, "0.2.1");
 
   const tools = byId.get(2).result.tools;
   const toolNames = tools.map((t) => t.name);
